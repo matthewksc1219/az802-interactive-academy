@@ -1,0 +1,12 @@
+dist/
+__pycache__/
+*.pyc
+.DS_Store
+*.zip
+*.muse-github-snapshot-sync.json
+*.muse-github-snapshot-sync.json.tmp-*
+# 用家進度備份與 Key 永不入倉庫
+*progress*.json
+*backup*.json
+.env
+*.env
