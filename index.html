@@ -336,6 +336,33 @@ button,a,label.btn{touch-action:manipulation}
 .speaking{background:var(--amberbg);border-radius:10px;padding:6px 10px;transition:background .3s}
 .unlockbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 .unlockbar .btn{min-height:60px;font-size:1.08em;flex:1 1 260px}
+
+/* ---------- 我的筆記中心 ---------- */
+.mn-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:16px}
+.mn-card{background:var(--panel2);border:1.5px solid var(--line);border-radius:14px;padding:16px;min-width:0}
+.mn-card.pinned{border-color:var(--amber)}
+.mn-card h4{margin:6px 0}
+.mn-body{white-space:pre-wrap;overflow-wrap:anywhere}
+.mn-img{width:100%;height:auto;border-radius:12px;border:1px solid var(--line);background:#fff;cursor:zoom-in}
+.mn-card audio{width:100%;min-height:48px}
+.mn-overlay{position:fixed;inset:0;z-index:300;background:rgba(6,18,32,.62);overflow:auto;padding:14px;padding-bottom:calc(14px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+.mn-sheet{max-width:880px;margin:0 auto;background:var(--panel);color:var(--ink);border-radius:18px;padding:20px;box-shadow:var(--shadow)}
+.mn-sheet h3{margin-top:0}
+.mn-types{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:12px 0}
+.mn-types .btn{min-height:58px;font-size:1.02em;padding:8px 4px}
+@media(max-width:640px){.mn-types{grid-template-columns:repeat(2,1fr)}.mn-sheet{padding:16px}}
+#mnCanvas{width:100%;height:auto;background:#fff;border:2px solid var(--line);border-radius:14px;touch-action:none;display:block}
+.mn-tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}
+.mn-tools .btn{min-height:48px}
+.mn-swatch{width:48px;height:48px;border-radius:12px;border:3px solid var(--line);padding:0}
+.mn-swatch[aria-pressed=true]{border-color:var(--blue2);outline:3px solid var(--blue2);outline-offset:1px}
+.mn-tools input[type=range]{flex:1 1 140px;min-height:48px}
+.mn-lightbox{position:fixed;inset:0;z-index:320;background:rgba(4,10,18,.94);overflow:auto;padding:14px;text-align:center}
+.mn-lightbox img{max-width:100%;height:auto;background:#fff;border-radius:10px}
+.mn-lightbox .btnrow{max-width:640px;margin:10px auto}
+.mn-meter{height:12px;background:var(--panel2);border:1px solid var(--line);border-radius:999px;overflow:hidden}
+.mn-meter>i{display:block;height:100%;background:linear-gradient(90deg,var(--blue),var(--cyan))}
+@media print{.topbar,.thumbbar,aside.nav,.footer,.mn-noprint{display:none!important}.layout{display:block;padding:0}.card{box-shadow:none;border:none}}
 </style>
 </head>
 <body>
@@ -387,8 +414,8 @@ button,a,label.btn{touch-action:manipulation}
 "use strict";
 /* ============ state: localStorage 自動持久化 + JSON 跨裝置備份 ============ */
 var LS_KEY="az802-progress-v1",LS_AGENTS_KEY="az802-agents-v1";
-var STATE_KEYS=["examDate","done","watched","notes","wrong","cards","mockScores","quizBest","quizState","retrain","srs","coverage","activity","battle","labDone","confStats","clearedWrong","dailyMins","dailyDone","a11y","wrongCause","causeLog","vocabBook","feynman","examSim","pomo","guard","postExam","booking","offline","labChecks","weakQuiz","mockReview","emergency","officialScores","dictation","weekly","updatesSeen","aiCoach","aiDaily","audit","caseDrill","psDrill","depMap","micro","searchHist","forecast","freshness","badges","migrate","planner","prefs","cloud","batch4","cardMeta","caseLab","memory","calm","zero","practice","resources","labs","guided","virtualLab","officialNotes","plus10","tools10","timing","guidedClass","final10","hkBooking","improve"];
-function defaultState(){return {examDate:"",done:{},watched:{},notes:{},wrong:[],cards:{},mockScores:[],quizBest:{},quizState:{},retrain:{},srs:{},coverage:{},activity:{},battle:{},labDone:{},confStats:{sureRight:0,sureWrong:0,unsureRight:0,unsureWrong:0,guessRight:0,guessWrong:0},clearedWrong:0,dailyMins:60,dailyDone:{},a11y:{big:false,contrast:false,nomotion:false},wrongCause:{},causeLog:[],vocabBook:{},feynman:{mod:0,concept:0,text:"",attempts:[]},examSim:{set:0,idx:0,ans:{},conf:{},flags:{},locked:{},done:false,caseTab:"overview",learnQ:"",score:null},pomo:{focus:25,rest:5,sessions:0,totalMins:0},guard:{cards:2,used:{}},postExam:{},booking:{},offline:{},labChecks:{},weakQuiz:{history:[]},mockReview:[],emergency:{},officialScores:[],dictation:{attempts:0,correct:0,idx:0},weekly:{},updatesSeen:{},aiCoach:{roles:{concept:0,diagnose:0,lab:0,english:0,strategy:0},log:[]},aiDaily:{},audit:{},caseDrill:{history:[]},psDrill:{stats:{}},depMap:{},micro:{sessions:0,correct:0,last:""},searchHist:{recent:[]},forecast:{},freshness:{checked:{}},badges:{earned:{},certName:""},migrate:{steps:{},lastBackup:""},planner:{dailyMins:90},prefs:{name:"",remindOn:false,remindTime:"20:00",lastRemind:"",theme:"system",fontSize:"normal",startPage:"home",thumb:["home","quiz","cards","weakquiz"],homeCards:["videos","planner","micro","search","cloud","prefs"],homeHidden:{},intensity:"standard",priority:"weak",videoSpeed:"1.25",quizBatch:10,confOn:true,speakOn:true,speakRate:0.95,speakPitch:1,speakRateEn:0.85,speakPitchEn:1,voiceYue:"",voiceEn:"",zeroBase:true,memoryMode:true,calmMode:true},cloud:{lastSync:"",lastProvider:"",gClientId:"",msClientId:"",siteUrl:""},caseLab:{done:{},history:[],wrong:[],current:null},memory:{recall:{},diary:[],custom:[],bedtime:{},weekly:[],chunks:{},palace:{}},calm:{level:0,checks:{},history:[]},zero:{done:{},understand:{}},practice:{history:[],levels:{},current:null,size:10},resources:{done:{}},labs:{done:{},current:null},guided:{idx:0,hints:0,mode:"guided",done:0},virtualLab:{env:null,taskId:"identity",tool:"server",completed:{},history:[],log:[]},officialNotes:{mod:-1,q:"",hide:"none",done:{},revealed:{}},plus10:{examChecks:{},bookingChecks:{},noteTags:{},fatigue:{lightDay:false,breakEvery:25,lastBreak:""},englishBest:0,psBest:0,mode:"onvue"},tools10:{fsmo:{},essenceMod:0,psQ:"",eventQ:""},timing:{sessions:[],drill:null,budget:90,target:{q:50,mins:100,check:10}},guidedClass:{history:[],current:null,mins:60},final10:{diag:null,dict:{idx:0,score:0,streak:0,best:0,total:0},checks:{},tour:0,certMod:0},hkBooking:{checks:{}},batch4:{variant:{},voice:{idx:0,sessions:0,attempts:0,correct:0,rate:0.95},calibration:{},warRoom:{checks:{}},mentor:{last:""},offlinePack:{version:"",downloaded:"",seen:""},shareImg:{last:"",count:0},vocabSRS:{},routePlan:{target:"",checks:{}},mergeLog:[]},cardMeta:{},improve:{qStats:{},vmChecks:{},sandboxChecks:{},aiVerify:{},community:{}}}}
+var STATE_KEYS=["examDate","done","watched","notes","wrong","cards","mockScores","quizBest","quizState","retrain","srs","coverage","activity","battle","labDone","confStats","clearedWrong","dailyMins","dailyDone","a11y","wrongCause","causeLog","vocabBook","feynman","examSim","pomo","guard","postExam","booking","offline","labChecks","weakQuiz","mockReview","emergency","officialScores","dictation","weekly","updatesSeen","aiCoach","aiDaily","audit","caseDrill","psDrill","depMap","micro","searchHist","forecast","freshness","badges","migrate","planner","prefs","cloud","batch4","cardMeta","caseLab","memory","calm","zero","practice","resources","labs","guided","virtualLab","officialNotes","plus10","tools10","timing","guidedClass","final10","hkBooking","improve","myNotes"];
+function defaultState(){return {examDate:"",done:{},watched:{},notes:{},wrong:[],cards:{},mockScores:[],quizBest:{},quizState:{},retrain:{},srs:{},coverage:{},activity:{},battle:{},labDone:{},confStats:{sureRight:0,sureWrong:0,unsureRight:0,unsureWrong:0,guessRight:0,guessWrong:0},clearedWrong:0,dailyMins:60,dailyDone:{},a11y:{big:false,contrast:false,nomotion:false},wrongCause:{},causeLog:[],vocabBook:{},feynman:{mod:0,concept:0,text:"",attempts:[]},examSim:{set:0,idx:0,ans:{},conf:{},flags:{},locked:{},done:false,caseTab:"overview",learnQ:"",score:null},pomo:{focus:25,rest:5,sessions:0,totalMins:0},guard:{cards:2,used:{}},postExam:{},booking:{},offline:{},labChecks:{},weakQuiz:{history:[]},mockReview:[],emergency:{},officialScores:[],dictation:{attempts:0,correct:0,idx:0},weekly:{},updatesSeen:{},aiCoach:{roles:{concept:0,diagnose:0,lab:0,english:0,strategy:0},log:[]},aiDaily:{},audit:{},caseDrill:{history:[]},psDrill:{stats:{}},depMap:{},micro:{sessions:0,correct:0,last:""},searchHist:{recent:[]},forecast:{},freshness:{checked:{}},badges:{earned:{},certName:""},migrate:{steps:{},lastBackup:""},planner:{dailyMins:90},prefs:{name:"",remindOn:false,remindTime:"20:00",lastRemind:"",theme:"system",fontSize:"normal",startPage:"home",thumb:["home","quiz","cards","weakquiz"],homeCards:["videos","planner","micro","search","cloud","prefs"],homeHidden:{},intensity:"standard",priority:"weak",videoSpeed:"1.25",quizBatch:10,confOn:true,speakOn:true,speakRate:0.95,speakPitch:1,speakRateEn:0.85,speakPitchEn:1,voiceYue:"",voiceEn:"",zeroBase:true,memoryMode:true,calmMode:true},cloud:{lastSync:"",lastProvider:"",gClientId:"",msClientId:"",siteUrl:""},caseLab:{done:{},history:[],wrong:[],current:null},memory:{recall:{},diary:[],custom:[],bedtime:{},weekly:[],chunks:{},palace:{}},calm:{level:0,checks:{},history:[]},zero:{done:{},understand:{}},practice:{history:[],levels:{},current:null,size:10},resources:{done:{}},labs:{done:{},current:null},guided:{idx:0,hints:0,mode:"guided",done:0},virtualLab:{env:null,taskId:"identity",tool:"server",completed:{},history:[],log:[]},officialNotes:{mod:-1,q:"",hide:"none",done:{},revealed:{}},plus10:{examChecks:{},bookingChecks:{},noteTags:{},fatigue:{lightDay:false,breakEvery:25,lastBreak:""},englishBest:0,psBest:0,mode:"onvue"},tools10:{fsmo:{},essenceMod:0,psQ:"",eventQ:""},timing:{sessions:[],drill:null,budget:90,target:{q:50,mins:100,check:10}},guidedClass:{history:[],current:null,mins:60},final10:{diag:null,dict:{idx:0,score:0,streak:0,best:0,total:0},checks:{},tour:0,certMod:0},hkBooking:{checks:{}},batch4:{variant:{},voice:{idx:0,sessions:0,attempts:0,correct:0,rate:0.95},calibration:{},warRoom:{checks:{}},mentor:{last:""},offlinePack:{version:"",downloaded:"",seen:""},shareImg:{last:"",count:0},vocabSRS:{},routePlan:{target:"",checks:{}},mergeLog:[]},cardMeta:{},improve:{qStats:{},vmChecks:{},sandboxChecks:{},aiVerify:{},community:{}},myNotes:{items:[]}}}
 var storageOK=true,storageWarned=false;
 function lsTest(){try{localStorage.setItem("__az802_test__","1");localStorage.removeItem("__az802_test__");return true}catch(e){return false}}
 storageOK=lsTest();
@@ -483,10 +510,12 @@ function openExamDate(){
   var inp=$("examDate");if(inp)setTimeout(function(){inp.focus()},60);
 }
 function exportJSON(){
-  /* 匯出備份封包（進度＋個人化＋摘要＋時間戳）；AI Key / Client ID 永遠唔入匯出檔 */
-  downloadBlob(new Blob([JSON.stringify(backupEnvelope(),null,2)],{type:"application/json"}),
-    "az802-backup-"+new Date().toISOString().slice(0,10)+".json");
-  markSynced("匯出備份檔");
+  /* 匯出備份封包（進度＋個人化＋我的筆記文字/圖片＋摘要）；語音唔入；AI Key / Client ID 永遠唔入匯出檔 */
+  mnBackupEnvelopeWithMedia(function(env){
+    downloadBlob(new Blob([JSON.stringify(env,null,2)],{type:"application/json"}),
+      "az802-backup-"+new Date().toISOString().slice(0,10)+".json");
+    markSynced("匯出備份檔");
+  });
 }
 function importJSON(file){
   var r=new FileReader();
@@ -860,6 +889,7 @@ function renderNav(){
   h+=navBtn("labs","🧪 Lab 庫（30+）");
   h+=navBtn("virtuallab","🖥️ 虛擬設定 Lab（親手設定）");
   h+=navBtn("officialnotes","📘 官方筆記重點（中英對照）");
+  h+=navBtn("mynotes","📝 我的筆記（打字／手寫／圖片／語音）");
   h+=navBtn("plus10","🚀 十項加強中心");
   h+=navBtn("tools10","🧰 十個溫習工具（計算器）");
   h+=navBtn("timing","⏱️ 考試計時分析（每題秒數）");
@@ -1028,6 +1058,7 @@ function renderView(v){
   else if(route.zone==="hkbooking")v.innerHTML=viewHKBooking();
  else if(route.zone==="improve")v.innerHTML=viewImprove();
   else if(route.zone==="optimize")v.innerHTML=viewOptimize();
+  else if(route.zone==="mynotes"){v.innerHTML=viewMyNotes();mnRefreshStorage()}
  if(typeof freshStripHTML==="function")v.insertAdjacentHTML("beforeend",freshStripHTML());
   if(document.getElementById("drawCanvas")&&typeof initDrawCanvas==="function")initDrawCanvas();
   if(document.getElementById("drillClock")&&typeof startTimingDrillClock==="function")startTimingDrillClock();
@@ -1050,7 +1081,7 @@ function viewHome(){
   h+='<p class="lead">專為零基礎、以繁體中文學習、全英文應考嘅你設計：唔假設你識任何 Windows Server/網絡知識，由生活比喻同基礎概念慢慢嚟。IP/DNS/DHCP 等基礎照樣由頭講清；「承接 CCNA」只係可選快速通道，識網絡先跳。重點：AD DS 與混合身份、儲存體與檔案服務、監控與排錯。</p>';
   if(d===null)h+='<p><button class="btn" onclick="openExamDate()">📅 設定目標考試日期，啟動倒數配速</button></p>';
   h+=dailyCard();
-  h+='<div class="btnrow" style="margin:10px 0"><button class="btn primary" onclick="go(\'caselab\')">📂 Case 處理室</button><button class="btn" onclick="go(\'practice\')">🎒 每日練習包</button><button class="btn" onclick="go(\'memory\')">🧠 記憶中心</button><button class="btn" onclick="go(\'zero\')">🌱 零基礎路徑</button><button class="btn" onclick="go(\'calm\')">🧘 定神訓練</button><button class="btn" onclick="go(\'virtuallab\')">🖥️ 虛擬設定 Lab</button><button class="btn" onclick="go(\'officialnotes\')">📘 官方筆記中英對照</button><button class="btn" onclick="go(\'plus10\')">🚀 十項加強</button><button class="btn" onclick="go(\'tools10\')">🧰 十個溫習工具</button><button class="btn" onclick="go(\'timing\')">⏱️ 計時分析</button><button class="btn primary" onclick="go(\'classroom\')">🎓 課堂式學習</button><button class="btn" onclick="go(\'final10\')">🌟 診斷・每日考點</button><button class="btn" onclick="go(\'hkbooking\')">🇭🇰 香港報名指引</button><button class="btn" onclick="go(\'voice\')">🎧 語音溫習</button><button class="btn" onclick="go(\'warroom\')">⚔️ 作戰室</button><button class="btn" onclick="go(\'mentor\')">🧑‍🏫 導師報告</button><button class="btn" onclick="go(\'cloud\')">🔀 智能合併</button><button class="btn primary" onclick="go(\'improve\')">🔧 下一輪改善中心</button></div>';
+  h+='<div class="btnrow" style="margin:10px 0"><button class="btn primary" onclick="go(\'caselab\')">📂 Case 處理室</button><button class="btn" onclick="go(\'practice\')">🎒 每日練習包</button><button class="btn" onclick="go(\'memory\')">🧠 記憶中心</button><button class="btn" onclick="go(\'zero\')">🌱 零基礎路徑</button><button class="btn" onclick="go(\'calm\')">🧘 定神訓練</button><button class="btn" onclick="go(\'virtuallab\')">🖥️ 虛擬設定 Lab</button><button class="btn" onclick="go(\'officialnotes\')">📘 官方筆記中英對照</button><button class="btn" onclick="go(\'plus10\')">🚀 十項加強</button><button class="btn" onclick="go(\'tools10\')">🧰 十個溫習工具</button><button class="btn" onclick="go(\'timing\')">⏱️ 計時分析</button><button class="btn primary" onclick="go(\'classroom\')">🎓 課堂式學習</button><button class="btn" onclick="go(\'final10\')">🌟 診斷・每日考點</button><button class="btn" onclick="go(\'hkbooking\')">🇭🇰 香港報名指引</button><button class="btn" onclick="go(\'voice\')">🎧 語音溫習</button><button class="btn" onclick="go(\'warroom\')">⚔️ 作戰室</button><button class="btn" onclick="go(\'mentor\')">🧑‍🏫 導師報告</button><button class="btn" onclick="go(\'cloud\')">🔀 智能合併</button><button class="btn primary" onclick="go(\'mynotes\')">📝 我的筆記</button><button class="btn primary" onclick="go(\'improve\')">🔧 下一輪改善中心</button></div>';
   h+=homeCardsHTML();
   if(backupAge()===null||backupAge()>7)h+='<div class="callout">🧳 備份提醒：'+(backupAge()===null?"未記錄過備份":"上次備份係 "+backupAge()+" 日前")+'，建議匯出 JSON 保險。<p><button class="btn small" onclick="go(\'migrate\')">去備份遷移精靈</button></p></div>';
   if(battle14Active())h+='<div class="callout"><strong>⚔️ 最後 14 日作戰模式已啟動</strong>（剩 '+daysLeft()+' 日）：唔學全新內容，專攻錯題清零、模擬考、延遲重測同考場策略。<p><button class="btn primary" onclick="go(\'warroom\')">入考試日作戰室</button></p></div>';
@@ -1177,7 +1208,8 @@ function viewModule(i,tab){
     +(typeof zeroIntroHTML==="function"?zeroIntroHTML(i):"")
     +'<p><button class="btn '+(S.done[m.id]?"":"primary")+'" aria-pressed="'+!!S.done[m.id]+'" onclick="toggleDone('+i+')">'
     +(S.done[m.id]?"✓ 已完成此模塊（按此取消）":"標記完成此模塊")+'</button> '
-    +'<button class="btn" onclick="speakModule('+i+')">🔊 廣東話朗讀本模塊重點</button></p>'
+    +'<button class="btn" onclick="speakModule('+i+')">🔊 廣東話朗讀本模塊重點</button> '
+    +mnAddBtn({kind:"module",label:m.code+" "+m.title,zone:"mod",mod:i,tab:tab},"📝 加筆記（打字／手寫／圖片／語音）")+'</p>'
     +'<div class="tabs" role="tablist" aria-label="模塊分頁">';
   TABNAMES.forEach(function(t,ti){
     h+='<button class="tabbtn" role="tab" aria-selected="'+(tab===ti)+'" onclick="go(\'mod\','+i+','+ti+')">'+t+'</button>';
@@ -1188,7 +1220,10 @@ function viewModule(i,tab){
   else if(tab===2)h+=tabLab(m,i);
   else if(tab===3)h+=tabHK(m);
   else h+=tabQuiz(m,i);
-  h+='<label class="flabel" for="note-'+m.id+'">✏️ 個人筆記（自動儲存喺裝置，匯出 JSON 時一齊備份）</label>'
+  h+='<div class="btnrow" style="margin-top:16px">'
+    +mnAddBtn({kind:"module",label:m.code+" "+m.title,zone:"mod",mod:i,tab:tab},"📝 加新筆記到我的筆記中心")
+    +'<button class="btn" onclick="go(\'mynotes\')">📝 我的筆記中心（本模塊 '+mnItems().filter(function(n){return n.src&&n.src.mod===i}).length+' 則）</button></div>';
+  h+='<label class="flabel" for="note-'+m.id+'">✏️ 模塊快速筆記（自動儲存喺裝置，匯出 JSON 時一齊備份；手寫／圖片／語音請用上面「加新筆記」）</label>'
     +'<textarea id="note-'+m.id+'" placeholder="寫低你嘅理解、易錯位、Lab 問題…" oninput="S.notes[\''+m.id+'\']=this.value;touchActivity()">'+esc(S.notes[m.id]||"")+'</textarea>';
   h+='</section>';
   return h;
@@ -1253,7 +1288,8 @@ function speakText(txt){
 function tabTheory(m,i){
   var h='<h3>核心考點精煉卡</h3><div class="grid">';
   m.concepts.forEach(function(c){
-    h+='<div class="mini"><h4>'+esc(c[0])+'</h4><p>'+esc(c[1])+'</p><span class="tag">🎯 題眼：'+esc(c[2])+'</span></div>';
+    h+='<div class="mini"><h4>'+esc(c[0])+'</h4><p>'+esc(c[1])+'</p><span class="tag">🎯 題眼：'+esc(c[2])+'</span>'
+      +'<p>'+mnAddBtn({kind:"concept",label:m.code+" 考點："+c[0],zone:"mod",mod:i,tab:0})+'</p></div>';
   });
   h+='</div><h3>Microsoft Learn 概念原文關鍵句（中文意譯＋題眼）</h3>'
     +'<div class="callout blue">官方文件以英文為準，呢度抽出考試最常變成題幹嘅關鍵句式俾你認樣；原文請去 <a href="https://learn.microsoft.com/en-us/credentials/certifications/resources/study-guides/az-802" target="_blank" rel="noopener">AZ-802 Study Guide</a> 對照。見到 <code>'+esc(m.concepts[0][2])+'</code> 呢類字眼，就係考緊「'+esc(m.concepts[0][0])+'」。</div>'
@@ -1381,7 +1417,9 @@ function renderQ(m,mi,q,qi,ctx){
   var curAns=(ctx==="mock"?mockAns:ctx==="sim"?simAns:ctx==="weak"?weakAns:quizAns)[qi]||[];
   var curConf=(ctx==="mock"?mockConf:ctx==="sim"?simConf:ctx==="weak"?weakConf:quizConf)[qi]||"";
   h+='<div class="qcard" id="qc-'+id+'"><div class="qhead"><span class="tag blue">第 '+(qi+1)+' 題</span><span class="tag">'+qTypeLabel(q.t)+'</span><span class="tag">'+diffLabel(q.diff)+'</span><span class="tag blue">考點：'+esc(qPointLabel(mi,q))+'</span>'+personalDiffTag(q)
-    +'<button class="btn small" onclick="document.getElementById(\'hint-'+id+'\').classList.toggle(\'show\')">🛡️ 三刀流題眼提示</button></div>'
+    +'<button class="btn small" onclick="document.getElementById(\'hint-'+id+'\').classList.toggle(\'show\')">🛡️ 三刀流題眼提示</button>'
+    +((ctx==="mock"||ctx==="sim")?"":mnAddBtn({kind:"question",label:MODULES[mi].code+" 第 "+(qi+1)+" 題："+String(q.q).slice(0,70),zone:"mod",mod:mi,tab:4}))
+    +'</div>'
     +'<p><strong>'+vocabify(q.q)+'</strong></p>'
     +'<div class="hint" id="hint-'+id+'">🎯 題眼關鍵字：<code>'+esc(q.key)+'</code>。第一刀圈題眼，第二刀刪絕對化選項，第三刀對功能唯一性。</div>';
   if(q.t==="y"){
@@ -4369,6 +4407,7 @@ function cancelPending(){pendingRestore=null;render();toast("已保留現有進�
 function applyImportedState(o){
   var keepG=cloudState().gClientId,keepMs=cloudState().msClientId;
   STATE_KEYS.forEach(function(k){if(o[k]!==undefined)S[k]=o[k]});
+  if(typeof mnAbsorbImportedMedia==="function")mnAbsorbImportedMedia();
   cloudState().gClientId=keepG;cloudState().msClientId=keepMs;
   var i=$("examDate");if(i)i.value=S.examDate||"";
   applyPrefs();save();updateTop();renderNav();
@@ -4427,6 +4466,15 @@ function mergeStates(cur,inc,prefsChoice){
   Object.keys(cur.notes||{}).forEach(function(k){
     if(!out.notes[k]||String(cur.notes[k]).length>String(out.notes[k]).length)out.notes[k]=cur.notes[k];
   });
+  /* 我的筆記逐則聯集：同 id 取較新 updated，兩邊都唔冚走 */
+  (function(){
+    var map={};
+    ((inc.myNotes&&inc.myNotes.items)||[]).concat((cur.myNotes&&cur.myNotes.items)||[]).forEach(function(n){
+      if(!n||!n.id)return;
+      if(!map[n.id]||String(n.updated||"")>String(map[n.id].updated||""))map[n.id]=n;
+    });
+    out.myNotes={items:Object.keys(map).map(function(k){return map[k]})};
+  })();
   function unionArr(a,b){
     var seen2={},res=[];
     (a||[]).concat(b||[]).forEach(function(m){
@@ -4559,10 +4607,12 @@ function conflictPanelHTML(){
 }
 /* ---------- 第一層：即用（匯出／分享／同步資料夾） ---------- */
 function cloudDownloadBackup(){
-  downloadBlob(new Blob([JSON.stringify(backupEnvelope(),null,2)],{type:"application/json"}),
-    "az802-backup-"+todayStr()+".json");
-  markSynced("匯出備份檔");render();
-  toast("⬇ 備份檔已匯出（不含 AI Key／Client ID）。上載去你自己 Drive / OneDrive 就完成同步。");
+  mnBackupEnvelopeWithMedia(function(env){
+    downloadBlob(new Blob([JSON.stringify(env,null,2)],{type:"application/json"}),
+      "az802-backup-"+todayStr()+".json");
+    markSynced("匯出備份檔");render();
+    toast("⬇ 備份檔已匯出（連筆記文字＋圖片；語音唔入；不含 AI Key／Client ID）。上載去你自己 Drive / OneDrive 就完成同步。");
+  });
 }
 function cloudShareBackup(){
   var file;
@@ -4819,7 +4869,7 @@ function viewCloud(){
 
 
 /* ============ 第四批十項（按優先次序，2026-12-19）============ */
-var APP_VERSION="v15",APP_VERSION_LABEL="v15 iPad 優化：直橫向版面・語音・雙聲音選擇（2026-12-19）";
+var APP_VERSION="v16",APP_VERSION_LABEL="v16 我的筆記中心：打字／手寫／圖片／語音＋出處跳轉＋備份小冊（2026-12-19）";
 function b4(){
   var st=b3("batch4",{});
   var def={variant:{},voice:{idx:0,sessions:0,attempts:0,correct:0,rate:0.95},
@@ -5554,7 +5604,8 @@ function viewCaseLab(){
    +(d?'<span class="tag green">✓ 已完成 '+d.best+'%</span>':'<span class="tag">未做</span>')
    +'<h4>'+esc(c.title)+'</h4><p>'+esc(c.topic)+'｜'+c.qs.length+' 題（單選/多選/Yes-No/排序）</p>'
    +'<div class="btnrow"><button class="btn primary" onclick="startCase(\''+c.id+'\',\'guided\')">🧭 引導模式</button>'
-   +'<button class="btn" onclick="startCase(\''+c.id+'\',\'exam\')">⏱️ 考試模式</button></div></div>';
+   +'<button class="btn" onclick="startCase(\''+c.id+'\',\'exam\')">⏱️ 考試模式</button>'
+    +mnAddBtn({kind:"case",label:"Case："+c.title,zone:"caselab",mod:c.mod})+'</div></div>';
   });
   h+='</div>';
   if(st.history.length)h+='<h3>Case 練習紀錄</h3><ul>'+st.history.slice(-8).reverse().map(function(x){return '<li>'+esc(x.date)+'｜'+esc(x.title)+'｜'+(x.mode==="exam"?"考試":"引導")+'模式｜'+x.score+'%</li>'}).join("")+'</ul>';
@@ -5580,7 +5631,8 @@ function quitCase(){clearInterval(caseTimerInt);var st=caseState();st.current=nu
 function caseQuestionHTML(c,cur,q){
  var ans=cur.ans[cur.idx],locked=!!cur.locked[cur.idx];
  var typeName={s:"單選",m:"多選（揀啱數量）",y:"Yes/No 連續判斷（提交後鎖定）",o:"排序（按次序撳選項）"}[q.t];
- var h='<div class="qcard"><div class="qhead"><span class="tag">'+typeName+'</span><span class="tag blue">考點：'+esc(q.point)+'</span></div>'
+ var h='<div class="qcard"><div class="qhead"><span class="tag">'+typeName+'</span><span class="tag blue">考點：'+esc(q.point)+'</span>'
+  +mnAddBtn({kind:"case",label:"Case「"+c.title+"」第 "+(cur.idx+1)+" 題（"+q.point+"）",zone:"caselab",mod:c.mod})+'</div>'
  +'<h3 style="margin-top:6px">'+esc(q.q)+'</h3>';
  if(cur.mode==="guided")h+='<div class="hint show">💡 引導提示：'+esc(q.hint)+'</div>';
  h+='<p><button class="btn small" onclick="caseCoachHint()">🤖 AI Case 教練分級提示（唔爆答案）</button></p><div id="caseHintBox"></div>';
@@ -6752,7 +6804,8 @@ function labListHTML(){
   return '<div class="mini"><span class="tag">'+MODULES[l.mod].code+'</span><span class="tag blue">'+esc(l.diff)+'</span><span class="tag">'+esc(l.type)+'｜約 '+l.mins+' 分鐘</span>'
   +(st.done[l.id]?'<span class="tag green">✓ 已完成</span>':"")
   +'<h4>'+esc(l.title)+'</h4><p>'+esc(l.goal)+'<br><small>環境：'+esc(l.env)+'</small></p>'
-  +'<button class="btn primary" onclick="openLab(\''+l.id+'\')">開始 Lab</button></div>';
+  +'<div class="btnrow"><button class="btn primary" onclick="openLab(\''+l.id+'\')">開始 Lab</button>'
+  +mnAddBtn({kind:"lab",label:"Lab："+l.title,zone:"labs",mod:l.mod,labId:l.id})+'</div></div>';
  }).join("")+'</div>';
 }
 function renderLabList(){var el=$("labList");if(el)el.innerHTML=labListHTML()}
@@ -6777,7 +6830,9 @@ function labDetailHTML(id){
  }
  h+='<h4>完成後 3 題快測</h4><div class="btnrow"><button class="btn" onclick="go(\'mod\','+lab.mod+',4)">去模塊題庫快測</button>'
  +'<button class="btn primary" onclick="finishLab(\''+lab.id+'\')">'+(st.done[lab.id]?"✓ 已完成（再標記）":"標記 Lab 完成")+'</button>'
- +'<button class="btn" onclick="labState().current=null;save();render()">返 Lab 清單</button></div></div>';
+ +'<button class="btn" onclick="labState().current=null;save();render()">返 Lab 清單</button>'
+  +mnAddBtn({kind:"lab",label:"Lab："+lab.title,zone:"labs",mod:lab.mod,labId:lab.id},"📝 加 Lab 筆記（影低輸出／手寫步驟）")
+  +'</div></div>';
  return h;
 }
 function labTrouble(mod,oi){
@@ -7177,6 +7232,7 @@ function viewVirtualLab(){
    +'<button class="btn '+(st.taskId===t.id?'primary':'')+'" onclick="vlabLoadTask(\''+t.id+'\')">'+(st.taskId===t.id?'重新載入任務':'開始任務')+'</button></div>';
   }).join("")
  +'</div><div class="qcard"><h3>'+task.icon+' '+esc(task.title)+'</h3><p><strong>目標：</strong>'+esc(task.goal)+'</p>'
+ +'<p>'+mnAddBtn({kind:"vlab",label:"虛擬 Lab 任務："+task.title,zone:"virtuallab"},"📝 加筆記")+'</p>'
  +'<h4>自動核對清單（做啱即刻打勾）</h4><ul>'
  +task.checks.map(function(c){var ok=false;try{ok=c[1](env)}catch(e){}
    return '<li>'+(ok?'✅':'⬜')+' '+esc(c[0])+'</li>'}).join("")
@@ -7638,7 +7694,9 @@ function noteListHTML(list){
   +'<div class="btnrow"><button class="btn" onclick="noteToCard(\''+n.id+'\')">🎧 轉翻卡＋間隔重溫</button>'
   +'<button class="btn" onclick="noteToPractice('+n.mod+')">🎒 去練習題</button>'
   +'<button class="btn" onclick="go(\'tables\')">📊 去對照表</button>'
-  +'<button class="btn" onclick="go(\'mod\','+n.mod+',0)">📚 入模塊理論</button></div></article>';
+  +'<button class="btn" onclick="go(\'mod\','+n.mod+',0)">📚 入模塊理論</button>'
+   +mnAddBtn({kind:"official",label:MODULES[n.mod].code+" 官方重點："+n.title,zone:"officialnotes",mod:n.mod},"📝 加自己筆記")
+   +'</div></article>';
  }).join("");
 }
 function renderNoteList(){
@@ -8151,7 +8209,7 @@ function speakEssence(){speakText(essenceText(toolsState().essenceMod))}
 /* ============ init ============ */
 $("examDate").addEventListener("change",function(){S.examDate=this.value;touchActivity();updateTop();renderNav();
   if(route.zone==="home"||route.zone==="battle")render()});
-$("exportBtn").addEventListener("click",function(){exportJSON();toast("⬇ 進度 JSON 已匯出（不含任何 AI Key），可匯入其他裝置。")});
+$("exportBtn").addEventListener("click",function(){exportJSON();toast("⬇ 正在準備進度 JSON（連筆記圖片，不含任何 AI Key）…")});
 $("importFile").addEventListener("change",function(){if(this.files[0])importJSON(this.files[0]);this.value=""});
 $("fontBtn").addEventListener("click",function(){toggleBig(this)});
 function closeNav(){$("sidenav").classList.remove("open");$("scrim").classList.remove("show");$("menuBtn").setAttribute("aria-expanded","false")}
@@ -8312,7 +8370,7 @@ function aiVerifyHTML(){return '<p>所有 AI 回答（蘇格拉底導師、錯�
 +'<a class="btn" href="'+LEARN_URL+'" target="_blank" rel="noopener">📘 官方 Study Guide ↗</a>'
 +'<button class="btn" onclick="go(\'officialnotes\')">📘 官方筆記中英對照</button></div>'}
 /* --- 5) 內容新鮮度 --- */
-var ZONE_NAMES={home:"課程總覽",mod:"核心模塊",mock:"模擬考場",cards:"翻卡錯題",ai:"AI 分析",aistudy:"AI 導師",virtuallab:"虛擬 Lab",labs:"Lab 庫",officialnotes:"官方筆記",resources:"資源中心",hkbooking:"香港報名",improve:"改善中心",optimize:"優化建議",cloud:"雲端同步",prefs:"個人化"};
+var ZONE_NAMES={home:"課程總覽",mod:"核心模塊",mock:"模擬考場",cards:"翻卡錯題",ai:"AI 分析",aistudy:"AI 導師",virtuallab:"虛擬 Lab",labs:"Lab 庫",officialnotes:"官方筆記",mynotes:"我的筆記",resources:"資源中心",hkbooking:"香港報名",improve:"改善中心",optimize:"優化建議",cloud:"雲端同步",prefs:"個人化"};
 function freshStripHTML(){var name=ZONE_NAMES[route.zone]||"本專區";
 return '<section class="card" style="padding:14px 18px"><p style="margin:0"><small>🗓️ <strong>'+esc(name)+'</strong>內容核實日期：'+VERIFIED_DATE+'（'+daysSince(VERIFIED_DATE)+' 日前）｜考綱修訂提示：逢星期一、四掃描官方更新；如 Microsoft Study Guide 有修訂，以官方最新版為準，平台會跟住更新覆蓋地圖。'
 +' <button class="btn small" onclick="go(\'freshness\')">睇逐考點新鮮度</button></small></p></section>'}
@@ -9089,6 +9147,586 @@ function checkForUpdate(){
     }).catch(function(){/* 離線或未有 version.json：靜默，唔騷擾 */});
   }catch(e){/* 靜默降級 */}
 }
+
+/* ============ 我的筆記中心：打字／手寫／圖片／語音（2026-12-19）============
+   文字與出處存 localStorage（入一般備份）；圖片／手寫／錄音存 IndexedDB（唔上傳伺服器）。
+   一般匯出 JSON 與筆記備份會附圖片；語音只存裝置、唔入備份（介面明示）。AI Key 永遠唔入任何匯出。 */
+function mnSafeId(v){return typeof v==="string"&&/^[A-Za-z0-9_-]{1,64}$/.test(v)}
+function mnState(){
+ if(!S.myNotes||typeof S.myNotes!=="object"||!Array.isArray(S.myNotes.items))S.myNotes={items:[]};
+ /* 匯入備份嘅 id/mediaId 一律驗證，唔合格式即重新產生，杜絕 inline handler 注入 */
+ S.myNotes.items.forEach(function(n){
+  if(!n||typeof n!=="object")return;
+  if(!mnSafeId(n.id))n.id=mnId();
+  if(n.mediaId&&!mnSafeId(n.mediaId))n.mediaId="";
+  if(!Array.isArray(n.tags))n.tags=[];
+  if(typeof n.title!=="string")n.title=String(n.title||"未命名筆記");
+  if(typeof n.body!=="string")n.body="";
+  if(["text","hand","image","voice"].indexOf(n.type)<0)n.type="text";
+ });
+ return S.myNotes;
+}
+function mnItems(){return mnState().items}
+function mnId(){return "mn"+Date.now().toString(36)+Math.random().toString(36).slice(2,8)}
+function mnTypeLabel(t){return {text:"✏️ 打字",hand:"🖊️ 手寫",image:"🖼️ 圖片",voice:"🎙️ 語音"}[t]||t}
+var MN_MEDIA={},MN_HYDRATED=false,MN_HYDRATING=false;
+function mnDb(){
+ return new Promise(function(res,rej){
+  if(!("indexedDB" in window)){rej(new Error("no-idb"));return}
+  var rq=indexedDB.open("az802-notes-v1",1);
+  rq.onupgradeneeded=function(){rq.result.createObjectStore("media")};
+  rq.onsuccess=function(){res(rq.result)};
+  rq.onerror=function(){rej(rq.error)};
+ });
+}
+function mnValidMedia(dataUrl,kind){
+ if(typeof dataUrl!=="string"||dataUrl.length>12*1048576)return false;
+ if(kind==="voice")return /^data:audio\/(mp4|webm|mpeg|ogg|x-m4a|aac)(;codecs=[a-z0-9.,_-]+)?;base64,[A-Za-z0-9+/=]+$/i.test(dataUrl);
+ return /^data:image\/(png|jpeg|webp|gif);base64,[A-Za-z0-9+/=]+$/i.test(dataUrl);
+}
+function mnMediaPut(id,dataUrl,kind){
+ if(!mnValidMedia(dataUrl,kind))return Promise.resolve(false);
+ MN_MEDIA[id]={dataUrl:dataUrl,kind:kind,bytes:Math.round(dataUrl.length*0.75)};
+ return mnDb().then(function(db){return new Promise(function(res,rej){
+  var tx=db.transaction("media","readwrite");tx.objectStore("media").put(MN_MEDIA[id],id);
+  tx.oncomplete=function(){res(true)};tx.onerror=function(){rej(tx.error)};
+ })}).catch(function(){return false});
+}
+function mnMediaDelete(id){
+ delete MN_MEDIA[id];
+ return mnDb().then(function(db){return new Promise(function(res){
+  var tx=db.transaction("media","readwrite");tx.objectStore("media").delete(id);
+  tx.oncomplete=function(){res(true)};tx.onerror=function(){res(false)};
+ })}).catch(function(){return false});
+}
+function mnHydrate(cb){
+ if(MN_HYDRATED){if(cb)cb();return}
+ if(MN_HYDRATING)return;MN_HYDRATING=true;
+ mnDb().then(function(db){return new Promise(function(res){
+  var out={},store=db.transaction("media","readonly").objectStore("media");
+  var rq=store.openCursor();
+  rq.onsuccess=function(){var c=rq.result;if(c){out[c.key]=c.value;c.continue()}else res(out)};
+  rq.onerror=function(){res(out)};
+ })}).then(function(out){
+  Object.keys(out).forEach(function(k){if(!MN_MEDIA[k])MN_MEDIA[k]=out[k]});
+  MN_HYDRATED=true;MN_HYDRATING=false;if(cb)cb();
+ }).catch(function(){MN_HYDRATED=true;MN_HYDRATING=false;if(cb)cb()});
+}
+function mnMediaBytes(){var n=0;Object.keys(MN_MEDIA).forEach(function(k){n+=MN_MEDIA[k].bytes||Math.round((MN_MEDIA[k].dataUrl||"").length*0.75)});return n}
+function mnFmtBytes(n){if(n<1024)return n+" B";if(n<1048576)return (n/1024).toFixed(0)+" KB";return (n/1048576).toFixed(1)+" MB"}
+/* 各處「加筆記」掣：src={kind,label,zone,mod,tab,labId}，筆記自動連返出處 */
+function mnAddBtn(src,label){
+ return '<button type="button" class="btn small" data-mn-src="'+esc(JSON.stringify(src))+'" onclick="openNoteFromBtn(this)">'+(label||"📝 加筆記")+'</button>';
+}
+function openNoteFromBtn(btn){
+ var src=null;try{src=JSON.parse(btn.getAttribute("data-mn-src"))}catch(e){}
+ openNoteEditor(src,"text",null);
+}
+var mnEdit=null,mnConfirmFn=null,mnRec=null,mnRecChunks=[],mnRecTimer=null,mnRecSecs=0;
+function mnConfirm(msg,fn){
+ mnConfirmFn=fn;
+ var old=$("mnConfirmBox");if(old)old.remove();
+ var d=document.createElement("div");d.className="mn-overlay";d.id="mnConfirmBox";d.setAttribute("role","alertdialog");d.setAttribute("aria-label","確認");
+ d.innerHTML='<div class="mn-sheet" style="max-width:520px"><h3>⚠️ 請確認</h3><p>'+esc(msg)+'</p>'
+  +'<div class="btnrow"><button class="btn danger bigbtn" onclick="mnConfirmYes()">確定</button>'
+  +'<button class="btn bigbtn" onclick="document.getElementById(\'mnConfirmBox\').remove()">取消，保留</button></div></div>';
+ document.body.appendChild(d);
+}
+function mnConfirmYes(){var b=$("mnConfirmBox");if(b)b.remove();if(mnConfirmFn){var f=mnConfirmFn;mnConfirmFn=null;f()}}
+function openNoteEditor(src,type,editId){
+ var item=editId?mnItems().filter(function(x){return x.id===editId})[0]:null;
+ mnEdit={id:item?item.id:null,type:item?item.type:(type||"text"),
+  src:item?item.src:(src||{kind:"free",label:"自由筆記",zone:"mynotes"}),
+  title:item?item.title:"",body:item?item.body:"",tags:item?(item.tags||[]).join(", "):"",
+  pinned:item?!!item.pinned:false,mediaData:null,mediaKind:null,
+  strokes:[],color:"#0b5cad",width:6,eraser:false,clearArmed:false,imgInfo:""};
+ var old=$("mnEditor");if(old)old.remove();
+ var d=document.createElement("div");d.className="mn-overlay";d.id="mnEditor";d.setAttribute("role","dialog");d.setAttribute("aria-label","筆記編輯器");
+ document.body.appendChild(d);
+ mnRenderEditor();
+ mnHydrate(function(){if(mnEdit&&$("mnEditor")){mnSyncFields();mnRenderEditor()}});
+}
+function mnCloseEditor(){
+ if(mnRec&&mnRec.state==="recording"){try{mnRec.stop()}catch(e){}}
+ if(mnRecTimer)clearInterval(mnRecTimer);mnRecTimer=null;
+ var d=$("mnEditor");if(d)d.remove();mnEdit=null;
+}
+function mnSyncFields(){
+ if(!mnEdit)return;
+ var t=$("mnTitle"),b=$("mnBody"),g=$("mnTags");
+ if(t)mnEdit.title=t.value;if(b)mnEdit.body=b.value;if(g)mnEdit.tags=g.value;
+}
+function mnSetType(t){mnSyncFields();mnEdit.type=t;mnRenderEditor()}
+function mnTogglePinEdit(){mnSyncFields();mnEdit.pinned=!mnEdit.pinned;mnRenderEditor()}
+function mnRenderEditor(){
+ var d=$("mnEditor");if(!d||!mnEdit)return;
+ var e=mnEdit,item=e.id?mnItems().filter(function(x){return x.id===e.id})[0]:null;
+ var types=[["text","✏️ 打字"],["hand","🖊️ 手寫"],["image","🖼️ 圖片"],["voice","🎙️ 語音"]];
+ var h='<div class="mn-sheet"><h3>'+(e.id?"✏️ 編輯筆記":"📝 新增筆記")+'</h3>'
+  +'<p><span class="tag blue">出處：'+esc(e.src&&e.src.label?e.src.label:"自由筆記")+'</span>'
+  +(e.pinned?'<span class="tag">📌 已置頂</span>':"")+'</p>'
+  +(e.id?"":'<div class="mn-types" role="tablist" aria-label="筆記類型">'+types.map(function(t){
+     return '<button type="button" class="btn'+(e.type===t[0]?" primary":"")+'" aria-selected="'+(e.type===t[0])+'" onclick="mnSetType(\''+t[0]+'\')">'+t[1]+'</button>'}).join("")+'</div>')
+  +'<label class="flabel" for="mnTitle">標題</label>'
+  +'<input type="text" id="mnTitle" value="'+esc(e.title)+'" placeholder="例：RODC 密碼複寫易錯位">'
+  +'<div id="mnTypeArea">'+mnTypeAreaHTML(item)+'</div>'
+  +'<label class="flabel" for="mnBody">'+(e.type==="text"?"正文":"文字說明（可選，方便搜尋）")+'</label>'
+  +'<textarea id="mnBody" placeholder="寫低你嘅理解、易錯位、口訣…">'+esc(e.body)+'</textarea>'
+  +'<label class="flabel" for="mnTags">標籤（用逗號分開）</label>'
+  +'<input type="text" id="mnTags" value="'+esc(e.tags)+'" placeholder="例：弱點, Mod 02, 考前必睇">'
+  +'<div class="btnrow" style="margin-top:14px">'
+  +'<button type="button" class="btn" aria-pressed="'+e.pinned+'" onclick="mnTogglePinEdit()">📌 '+(e.pinned?"取消置頂":"置頂")+'</button>'
+  +'<button type="button" class="btn primary bigbtn" onclick="mnSaveNote()">💾 儲存筆記</button>'
+  +'<button type="button" class="btn bigbtn" onclick="mnCloseEditor()">取消</button></div>'
+  +'<p><small>筆記只存呢部裝置，唔上傳伺服器。圖片／手寫會本機壓縮入 IndexedDB；語音只存裝置、唔入備份匯出。</small></p></div>';
+ d.innerHTML=h;
+ if(e.type==="hand")mnInitCanvas();
+}
+function mnExistingMediaHTML(item){
+ if(!item||!item.mediaId)return "";
+ var m=MN_MEDIA[item.mediaId];
+ if(!m)return '<div class="callout blue">現有媒體載入中…（如一直載入唔到，可能係換咗裝置而未匯入筆記備份）</div>';
+ if(item.type==="voice")return '<p>現有錄音：</p><audio controls src="'+esc(m.dataUrl)+'" style="width:100%"></audio><p><small>重新錄音會取代舊錄音。</small></p>';
+ return '<p>現有圖片：</p><img class="mn-img" src="'+esc(m.dataUrl)+'" alt="筆記現有圖片"><p><small>重新上載／重畫會取代舊圖；唔郁就保留。</small></p>';
+}
+function mnTypeAreaHTML(item){
+ var e=mnEdit;
+ if(e.type==="text")return '<div class="callout blue">打字筆記：標題＋正文＋標籤，之後喺「我的筆記」搜尋、置頂、轉翻卡都得。</div>';
+ if(e.type==="hand"){
+  var cols=["#0b5cad","#10233c","#b42318","#137547","#9a6200","#7c3aed"];
+  return mnExistingMediaHTML(item)
+   +'<p><strong>🖊️ 手寫畫布</strong>（Apple Pencil 筆壓愈大線愈粗、自動防手掌誤觸；手指都畫得）</p>'
+   +'<canvas id="mnCanvas" width="1200" height="800" aria-label="手寫筆記畫布"></canvas>'
+   +'<div class="mn-tools" role="group" aria-label="畫筆工具">'
+   +cols.map(function(c){return '<button type="button" class="mn-swatch" style="background:'+c+'" aria-label="筆色 '+c+'" aria-pressed="'+(!e.eraser&&e.color===c)+'" onclick="mnSetColor(\''+c+'\')"></button>'}).join("")
+   +'<label>筆粗 <input type="range" min="2" max="24" value="'+e.width+'" aria-label="筆粗" oninput="mnEdit.width=parseInt(this.value,10)"></label></div>'
+   +'<div class="btnrow"><button type="button" class="btn" aria-pressed="'+e.eraser+'" onclick="mnToggleEraser()">🧽 橡皮'+(e.eraser?"（使用中）":"")+'</button>'
+   +'<button type="button" class="btn" onclick="mnUndoStroke()">↩️ 復原一筆</button>'
+   +'<button type="button" class="btn danger" onclick="mnClearCanvas(this)">'+(e.clearArmed?"⚠️ 再撳一次確定清除":"🧹 清除畫布")+'</button></div>';
+ }
+ if(e.type==="image"){
+  return mnExistingMediaHTML(item)
+   +'<div class="btnrow"><label class="btn primary bigbtn" for="mnImgFile" style="cursor:pointer">🖼️ 相簿揀相上載</label>'
+   +'<label class="btn bigbtn" for="mnCamFile" style="cursor:pointer">📷 影相上載</label></div>'
+   +'<input type="file" id="mnImgFile" accept="image/*" style="display:none" onchange="mnPickImage(this)">'
+   +'<input type="file" id="mnCamFile" accept="image/*" capture="environment" style="display:none" onchange="mnPickImage(this)">'
+   +'<div id="mnImgPreview">'+(e.mediaData?'<img class="mn-img" src="'+esc(e.mediaData)+'" alt="上載圖片預覽">':"")+'</div>'
+   +'<p id="mnImgInfo" role="status">'+esc(e.imgInfo||"圖片會喺裝置本機壓縮儲存，唔上傳伺服器。")+'</p>';
+ }
+ /* voice */
+ var supported=!!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia&&window.MediaRecorder);
+ return mnExistingMediaHTML(item)
+  +(supported
+    ?'<div class="btnrow"><button type="button" class="btn primary bigbtn" id="mnRecBtn" onclick="mnRecToggle()">🎙️ 開始錄音</button></div>'
+     +'<p id="mnRecInfo" role="status">錄音存喺裝置 IndexedDB，可播可刪；唔入備份匯出（換裝置唔會跟過去）。最長 3 分鐘自動停。</p>'
+     +'<div id="mnRecPreview">'+(e.mediaData?'<audio controls src="'+esc(e.mediaData)+'" style="width:100%"></audio>':"")+'</div>'
+    :'<div class="callout red">⚠️ 呢部裝置／瀏覽器唔支援網頁錄音（需要麥克風權限同 MediaRecorder）。可改用打字或手寫筆記；用 Safari 開並允許麥克風再試。</div>');
+}
+function mnSetColor(c){mnSyncFields();mnEdit.color=c;mnEdit.eraser=false;mnRenderEditor()}
+function mnToggleEraser(){mnSyncFields();mnEdit.eraser=!mnEdit.eraser;mnRenderEditor()}
+function mnUndoStroke(){if(mnEdit.strokes.length){mnEdit.strokes.pop();mnRedrawCanvas()}else toast("未有筆畫可復原。")}
+function mnClearCanvas(btn){
+ if(!mnEdit.clearArmed){mnEdit.clearArmed=true;btn.textContent="⚠️ 再撳一次確定清除";setTimeout(function(){if(mnEdit)mnEdit.clearArmed=false},4000);return}
+ mnEdit.strokes=[];mnEdit.clearArmed=false;mnRedrawCanvas();toast("🧹 畫布已清除。");
+}
+function mnRedrawCanvas(){
+ var c=$("mnCanvas");if(!c)return;var ctx=c.getContext("2d");
+ ctx.fillStyle="#ffffff";ctx.fillRect(0,0,c.width,c.height);
+ ctx.lineCap="round";ctx.lineJoin="round";
+ mnEdit.strokes.forEach(function(st){
+  ctx.strokeStyle=st.c;
+  for(var i=1;i<st.pts.length;i++){
+   ctx.lineWidth=st.w*(st.pts[i][2]||1);
+   ctx.beginPath();ctx.moveTo(st.pts[i-1][0],st.pts[i-1][1]);ctx.lineTo(st.pts[i][0],st.pts[i][1]);ctx.stroke();
+  }
+  if(st.pts.length===1){ctx.lineWidth=st.w;ctx.beginPath();ctx.arc(st.pts[0][0],st.pts[0][1],st.w/2,0,7);ctx.fillStyle=st.c;ctx.fill()}
+ });
+}
+function mnInitCanvas(){
+ var c=$("mnCanvas");if(!c||c._mnBound)return;c._mnBound=true;
+ mnRedrawCanvas();
+ var drawing=false,penActive=false,cur=null;
+ function pos(e){var r=c.getBoundingClientRect();return [(e.clientX-r.left)*c.width/r.width,(e.clientY-r.top)*c.height/r.height,(e.pointerType==="pen"&&e.pressure>0)?0.5+e.pressure:1]}
+ c.addEventListener("pointerdown",function(e){
+  if(e.pointerType==="touch"&&penActive)return;
+  if(e.pointerType==="pen")penActive=true;
+  drawing=true;mnEdit.clearArmed=false;
+  cur={c:mnEdit.eraser?"#ffffff":mnEdit.color,w:mnEdit.eraser?mnEdit.width*3:mnEdit.width,pts:[pos(e)]};
+  mnEdit.strokes.push(cur);
+  try{c.setPointerCapture(e.pointerId)}catch(_){}
+  mnRedrawCanvas();e.preventDefault();
+ });
+ c.addEventListener("pointermove",function(e){
+  if(!drawing||!cur||(e.pointerType==="touch"&&penActive))return;
+  cur.pts.push(pos(e));mnRedrawCanvas();e.preventDefault();
+ });
+ ["pointerup","pointercancel"].forEach(function(ev){
+  c.addEventListener(ev,function(e){drawing=false;cur=null;if(e.pointerType==="pen")penActive=false});
+ });
+}
+function mnCompressImage(file,cb){
+ if(file.size>20*1048576){cb(null,"⚠️ 圖片太大（"+mnFmtBytes(file.size)+"，上限 20 MB），請揀細啲嘅相或先截圖再上載。");return}
+ var url=URL.createObjectURL(file),img=new Image();
+ img.onload=function(){
+  URL.revokeObjectURL(url);
+  var maxDim=1400,scale=Math.min(1,maxDim/Math.max(img.naturalWidth,img.naturalHeight));
+  var quality=0.78,dataUrl="";
+  for(var attempt=0;attempt<5;attempt++){
+   var cv=document.createElement("canvas");
+   cv.width=Math.max(1,Math.round(img.naturalWidth*scale));
+   cv.height=Math.max(1,Math.round(img.naturalHeight*scale));
+   var ctx=cv.getContext("2d");ctx.fillStyle="#fff";ctx.fillRect(0,0,cv.width,cv.height);
+   ctx.drawImage(img,0,0,cv.width,cv.height);
+   dataUrl=cv.toDataURL("image/jpeg",quality);
+   if(dataUrl.length*0.75<700*1024)break;
+   scale*=0.75;quality=Math.max(0.5,quality-0.1);
+  }
+  var bytes=Math.round(dataUrl.length*0.75);
+  cb(dataUrl,"✅ 已本機壓縮：原圖 "+mnFmtBytes(file.size)+" → 儲存 "+mnFmtBytes(bytes)
+    +(bytes>900*1024?"。⚠️ 壓縮後仍然偏大，會佔較多裝置空間，建議之後匯出備份保險。":"。唔會上傳伺服器。"));
+ };
+ img.onerror=function(){URL.revokeObjectURL(url);cb(null,"⚠️ 讀唔到呢張圖片（格式可能唔支援，例如部分 HEIC）。請喺相簿分享／截圖轉成 JPG 或 PNG 再上載。")};
+ img.src=url;
+}
+function mnPickImage(input){
+ var file=input.files&&input.files[0];if(!file)return;
+ var info=$("mnImgInfo");if(info)info.textContent="⏳ 本機壓縮中…";
+ mnCompressImage(file,function(dataUrl,msg){
+  mnEdit.imgInfo=msg;
+  if(dataUrl){mnEdit.mediaData=dataUrl;mnEdit.mediaKind="image"}
+  var pv=$("mnImgPreview");if(pv&&dataUrl)pv.innerHTML='<img class="mn-img" src="'+esc(dataUrl)+'" alt="上載圖片預覽">';
+  var i2=$("mnImgInfo");if(i2)i2.textContent=msg;
+  if(!dataUrl)toast(msg);
+ });
+ input.value="";
+}
+function mnRecToggle(){
+ if(mnRec&&mnRec.state==="recording"){mnRec.stop();return}
+ navigator.mediaDevices.getUserMedia({audio:true}).then(function(stream){
+  mnRecChunks=[];mnRecSecs=0;
+  var mime="";
+  ["audio/mp4","audio/webm;codecs=opus","audio/webm"].forEach(function(m){
+   if(!mime&&window.MediaRecorder&&MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(m))mime=m;
+  });
+  mnRec=mime?new MediaRecorder(stream,{mimeType:mime}):new MediaRecorder(stream);
+  mnRec.ondataavailable=function(ev){if(ev.data&&ev.data.size)mnRecChunks.push(ev.data)};
+  mnRec.onstop=function(){
+   stream.getTracks().forEach(function(t){t.stop()});
+   if(mnRecTimer)clearInterval(mnRecTimer);mnRecTimer=null;
+   var blob=new Blob(mnRecChunks,{type:mnRec.mimeType||"audio/mp4"});
+   var r=new FileReader();
+   r.onload=function(){
+    if(mnEdit){mnEdit.mediaData=r.result;mnEdit.mediaKind="voice"}
+    var pv=$("mnRecPreview");if(pv)pv.innerHTML='<audio controls src="'+esc(r.result)+'" style="width:100%"></audio>';
+    var info=$("mnRecInfo");if(info)info.textContent="✅ 錄音完成（"+mnFmtBytes(blob.size)+"），撳「儲存筆記」先會存入裝置。語音唔入備份匯出。";
+    var btn=$("mnRecBtn");if(btn)btn.textContent="🎙️ 重新錄音";
+   };
+   r.readAsDataURL(blob);
+  };
+  mnRec.start();
+  var btn=$("mnRecBtn");if(btn)btn.textContent="⏹️ 停止錄音（0:00）";
+  mnRecTimer=setInterval(function(){
+   mnRecSecs++;
+   var b=$("mnRecBtn");if(b)b.textContent="⏹️ 停止錄音（"+Math.floor(mnRecSecs/60)+":"+String(mnRecSecs%60).padStart(2,"0")+"）";
+   if(mnRecSecs>=180&&mnRec&&mnRec.state==="recording")mnRec.stop();
+  },1000);
+ }).catch(function(){
+  var info=$("mnRecInfo");
+  if(info)info.textContent="⚠️ 攞唔到麥克風權限。請喺瀏覽器設定允許呢個網站用麥克風，再撳開始錄音；或者改用打字／手寫。";
+  toast("⚠️ 麥克風權限未允許，未能錄音。");
+ });
+}
+function mnParseTags(s){
+ return String(s||"").split(/[,，、]/).map(function(x){return x.trim().replace(/^#/,"")}).filter(Boolean).slice(0,12);
+}
+function mnSaveNote(){
+ mnSyncFields();var e=mnEdit;
+ var item=e.id?mnItems().filter(function(x){return x.id===e.id})[0]:null;
+ var title=e.title.trim(),body=e.body.trim();
+ if(e.type==="text"&&!title&&!body){toast("⚠️ 打字筆記要至少寫標題或正文先儲存。");return}
+ if(e.type==="hand"&&!e.strokes.length&&!item){toast("⚠️ 畫布仲係空白，畫幾筆先儲存。");return}
+ if(e.type==="image"&&!e.mediaData&&!item){toast("⚠️ 未揀圖片，請先相簿揀相或影相上載。");return}
+ if(e.type==="voice"&&!e.mediaData&&!item){toast("⚠️ 未錄音，請先錄一段先儲存。");return}
+ if(!title)title=(e.src&&e.src.label?e.src.label:mnTypeLabel(e.type)+"筆記")+"（"+new Date().toISOString().slice(0,10)+"）";
+ var now=new Date().toISOString();
+ if(!item){
+  item={id:mnId(),type:e.type,title:title,body:body,tags:mnParseTags(e.tags),pinned:e.pinned,
+   src:e.src,mediaId:"",created:now,updated:now};
+  mnItems().unshift(item);
+ }else{
+  item.title=title;item.body=body;item.tags=mnParseTags(e.tags);item.pinned=e.pinned;item.updated=now;
+ }
+ var mediaData=e.mediaData,mediaKind=e.mediaKind;
+ if(e.type==="hand"&&e.strokes.length){
+  var c=$("mnCanvas");
+  if(c){mediaData=c.toDataURL("image/png");mediaKind="hand"}
+ }
+ function finish(){
+  save();touchActivity();mnCloseEditor();
+  toast("✅ 筆記已儲存喺裝置："+title);
+  if(route.zone==="mynotes")render();
+ }
+ if(mediaData){
+  var mid=item.mediaId||mnId();item.mediaId=mid;
+  mnMediaPut(mid,mediaData,mediaKind||e.type).then(function(ok){
+   if(!ok)toast("⚠️ IndexedDB 寫入失敗，圖片／錄音可能只保留今次開啟期間，請匯出筆記備份保險。");
+   finish();
+  });
+ }else finish();
+}
+/* ---------- 筆記中心 ---------- */
+var mnQ="",mnFilter="all",mnTag="";
+function viewMyNotes(){
+ mnHydrate(function(){if(route.zone==="mynotes"){mnRenderList();mnRefreshStorage()}});
+ var items=mnItems();
+ var oldCount=Object.keys(S.notes||{}).filter(function(k){return String(S.notes[k]||"").trim()}).length;
+ var h='<section class="card"><h2>📝 我的筆記中心</h2>'
+  +'<p class="lead">打字、手寫（Apple Pencil／手指）、上載圖片、語音錄音，全部存喺呢部裝置，唔上傳伺服器。每個模塊、考點、題目、Case、Lab 都有「📝 加筆記」掣，筆記會自動連返出處，一撳跳返去。</p>'
+  +'<div class="btnrow"><button class="btn primary bigbtn" onclick="openNoteEditor(null,\'text\',null)">✏️ 打字筆記</button>'
+  +'<button class="btn bigbtn" onclick="openNoteEditor(null,\'hand\',null)">🖊️ 手寫筆記</button>'
+  +'<button class="btn bigbtn" onclick="openNoteEditor(null,\'image\',null)">🖼️ 上載圖片</button>'
+  +'<button class="btn bigbtn" onclick="openNoteEditor(null,\'voice\',null)">🎙️ 語音筆記</button></div>'
+  +'<div id="mnStorage" style="margin-top:14px">'+mnStorageHTML()+'</div>'
+  +(oldCount?'<div class="callout blue">你之前喺模塊頁底寫咗 '+oldCount+' 格舊筆記。<button class="btn small" onclick="mnMigrateOld()">匯入嚟筆記中心（保留原文）</button></div>':"")
+  +'<label class="flabel" for="mnSearch">搜尋筆記（標題／正文／標籤／出處）</label>'
+  +'<input type="text" id="mnSearch" value="'+esc(mnQ)+'" placeholder="例：RODC、弱點、Mod 02" oninput="mnQ=this.value;mnRenderList()">'
+  +'<div class="tabs" role="tablist" aria-label="筆記篩選">'
+  +[["all","全部"],["pinned","📌 置頂"],["text","✏️ 打字"],["hand","🖊️ 手寫"],["image","🖼️ 圖片"],["voice","🎙️ 語音"]].map(function(f){
+    return '<button class="tabbtn" aria-selected="'+(mnFilter===f[0])+'" onclick="mnSetFilter(\''+f[0]+'\')">'+f[1]+'</button>'}).join("")
+  +'</div><div id="mnTagRow">'+mnTagRowHTML()+'</div>'
+  +'<div id="mnList">'+mnListHTML()+'</div>'
+  +'<h3>備份、列印與重溫</h3>'
+  +'<div class="btnrow"><button class="btn" onclick="mnExportNotes()">⬇ 匯出筆記備份（文字＋圖片）</button>'
+  +'<label class="btn" for="mnImportFile" style="cursor:pointer">⬆ 匯入筆記備份</label>'
+  +'<input type="file" id="mnImportFile" accept="application/json,.json" style="display:none" onchange="mnImportNotes(this)">'
+  +'<button class="btn" onclick="mnBooklet()">🖨️ 下載列印筆記小冊（HTML）</button></div>'
+  +'<p><small>一般「匯出進度 JSON」亦會附筆記文字＋圖片（唔含 AI Key）；語音筆記只存裝置、唔入任何備份，換裝置前請留意。雲端同步／加密備份只含筆記文字，圖片請用上面筆記備份。小冊下載後用瀏覽器開啟再列印／存 PDF。</small></p>'
+  +'</section>';
+ return h;
+}
+function mnSetFilter(f){mnFilter=f;render()}
+function mnSetTag(t){mnTag=(mnTag===t?"":t);render()}
+function mnTagRowHTML(){
+ var tags={};mnItems().forEach(function(n){(n.tags||[]).forEach(function(t){tags[t]=(tags[t]||0)+1})});
+ var keys=Object.keys(tags).sort();
+ if(!keys.length)return "";
+ return '<p>標籤篩選：'+keys.map(function(t){
+  return '<button class="btn small" aria-pressed="'+(mnTag===t)+'" data-mn-tag="'+esc(t)+'" onclick="mnSetTag(this.getAttribute(\'data-mn-tag\'))">#'+esc(t)+'（'+tags[t]+'）</button>'}).join(" ")+'</p>';
+}
+function mnFiltered(){
+ var q=mnQ.trim().toLowerCase();
+ return mnItems().filter(function(n){
+  if(mnFilter==="pinned"&&!n.pinned)return false;
+  if(["text","hand","image","voice"].indexOf(mnFilter)>=0&&n.type!==mnFilter)return false;
+  if(mnTag&&(n.tags||[]).indexOf(mnTag)<0)return false;
+  if(q){
+   var hay=(n.title+" "+n.body+" "+(n.tags||[]).join(" ")+" "+(n.src?n.src.label:"")).toLowerCase();
+   if(hay.indexOf(q)<0)return false;
+  }
+  return true;
+ }).sort(function(a,b){
+  if(!!a.pinned!==!!b.pinned)return a.pinned?-1:1;
+  return String(b.updated)<String(a.updated)?-1:1;
+ });
+}
+function mnListHTML(){
+ var list=mnFiltered(),total=mnItems().length;
+ if(!total)return '<div class="callout">🌱 未有筆記。撳上面四個大掣開始，或者去任何模塊／題目／Case／Lab 撳「📝 加筆記」，出處會自動記低。</div>';
+ if(!list.length)return '<div class="callout">搵唔到符合筆記，試下清走搜尋或篩選。</div>';
+ return '<p>顯示 '+list.length+' / '+total+' 則筆記（置頂優先、最新喺前）</p><div class="mn-grid">'
+  +list.map(function(n){
+   var m=n.mediaId?MN_MEDIA[n.mediaId]:null;
+   var media="";
+   if(n.mediaId&&!m)media='<div class="callout blue">媒體載入中…如一直載入唔到，可能係換裝置後未匯入筆記備份。</div>';
+   else if(m&&n.type==="voice")media='<audio controls preload="metadata" src="'+esc(m.dataUrl)+'" aria-label="語音筆記播放"></audio><p><small>🎙️ 語音只存裝置，唔入備份匯出。</small></p>';
+   else if(m)media='<img class="mn-img" src="'+esc(m.dataUrl)+'" alt="'+esc(n.title)+' 圖片（撳放大）" onclick="mnLightbox(\''+n.id+'\')"><p><small>撳圖片放大睇。</small></p>';
+   return '<article class="mn-card'+(n.pinned?" pinned":"")+'">'
+    +'<span class="tag blue">'+mnTypeLabel(n.type)+'</span>'+(n.pinned?'<span class="tag">📌 置頂</span>':"")
+    +(n.tags||[]).map(function(t){return '<span class="tag">#'+esc(t)+'</span>'}).join("")
+    +'<h4>'+esc(n.title)+'</h4>'
+    +(n.body?'<p class="mn-body">'+esc(n.body)+'</p>':"")+media
+    +'<p><small>出處：'+esc(n.src&&n.src.label?n.src.label:"自由筆記")+'｜更新：'+esc(String(n.updated||"").slice(0,16).replace("T"," "))+'</small></p>'
+    +'<div class="btnrow">'
+    +(n.src&&n.src.zone?'<button class="btn small" onclick="mnJump(\''+n.id+'\')">↩️ 跳返出處</button>':"")
+    +'<button class="btn small" aria-pressed="'+!!n.pinned+'" onclick="mnTogglePin(\''+n.id+'\')">📌 '+(n.pinned?"取消置頂":"置頂")+'</button>'
+    +'<button class="btn small" onclick="openNoteEditor(null,null,\''+n.id+'\')">✏️ 編輯</button>'
+    +'<button class="btn small" onclick="mnToCard(\''+n.id+'\')">🎧 轉翻卡＋間隔重溫</button>'
+    +'<button class="btn small danger" onclick="mnDeleteNote(\''+n.id+'\')">🗑️ 刪除</button>'
+    +'</div></article>';
+  }).join("")+'</div>';
+}
+function mnRenderList(){var el=$("mnList");if(el)el.innerHTML=mnListHTML();var tr=$("mnTagRow");if(tr)tr.innerHTML=mnTagRowHTML()}
+function mnById(id){return mnItems().filter(function(x){return x.id===id})[0]}
+function mnTogglePin(id){var n=mnById(id);if(!n)return;n.pinned=!n.pinned;n.updated=new Date().toISOString();save();mnRenderList();toast(n.pinned?"📌 已置頂："+n.title:"已取消置頂。")}
+function mnDeleteNote(id){
+ var n=mnById(id);if(!n)return;
+ mnConfirm("確定刪除筆記「"+n.title+"」？"+(n.mediaId?"連同圖片／錄音一齊刪，":"")+"刪咗唔能夠復原（除非你有備份）。",function(){
+  S.myNotes.items=mnItems().filter(function(x){return x.id!==id});
+  if(n.mediaId)mnMediaDelete(n.mediaId);
+  save();mnRenderList();mnRefreshStorage();toast("🗑️ 已刪除筆記："+n.title);
+ });
+}
+function mnJump(id){
+ var n=mnById(id);if(!n||!n.src)return;
+ go(n.src.zone||"mynotes",n.src.mod,n.src.tab);
+ if(n.src.labId&&typeof openLab==="function")setTimeout(function(){openLab(n.src.labId)},30);
+ toast("↩️ 已跳返出處："+n.src.label);
+}
+function mnToCard(id){
+ var n=mnById(id);if(!n)return;
+ S.vocabBook=S.vocabBook||{};
+ var back=(n.body||"")+(n.type!=="text"?"（"+mnTypeLabel(n.type)+"筆記，去「我的筆記」睇原圖／聽錄音）":"");
+ S.vocabBook[n.title]={word:n.title,mean:back||n.title,tip:"出處："+(n.src?n.src.label:"自由筆記"),mod:"我的筆記",added:new Date().toISOString().slice(0,10)};
+ scheduleSRS("mynote:"+id,0);touchActivity();save();
+ toast("✅ 已轉翻卡並入 1/3/7/14/30 日間隔重溫："+n.title);
+}
+var mnZoom=1;
+function mnLightbox(id){
+ var n=mnById(id);if(!n||!n.mediaId||!MN_MEDIA[n.mediaId])return;
+ mnZoom=1;
+ var old=$("mnLightbox");if(old)old.remove();
+ var d=document.createElement("div");d.className="mn-lightbox";d.id="mnLightbox";d.setAttribute("role","dialog");d.setAttribute("aria-label","圖片放大");
+ d.innerHTML='<div class="btnrow"><button class="btn bigbtn" onclick="mnZoomImg(0.25)">＋ 放大</button>'
+  +'<button class="btn bigbtn" onclick="mnZoomImg(-0.25)">－ 縮細</button>'
+  +'<button class="btn primary bigbtn" onclick="document.getElementById(\'mnLightbox\').remove()">✕ 關閉</button></div>'
+  +'<img id="mnLightImg" src="'+esc(MN_MEDIA[n.mediaId].dataUrl)+'" alt="'+esc(n.title)+'">'
+  +'<p style="color:#fff"><strong>'+esc(n.title)+'</strong>'+(n.body?"<br>"+esc(n.body):"")+'</p>';
+ document.body.appendChild(d);
+}
+function mnZoomImg(d){
+ mnZoom=Math.min(3,Math.max(0.5,mnZoom+d));
+ var img=$("mnLightImg");if(img){img.style.width=(mnZoom*100)+"%";img.style.maxWidth="none"}
+}
+function mnMigrateOld(){
+ var added=0;
+ MODULES.forEach(function(m,i){
+  var txt=String((S.notes||{})[m.id]||"").trim();if(!txt)return;
+  var label=m.code+" "+m.title;
+  var dup=mnItems().some(function(n){return n.body===txt&&n.src&&n.src.label===label});
+  if(dup)return;
+  var now=new Date().toISOString();
+  mnItems().unshift({id:mnId(),type:"text",title:m.code+" 舊筆記",body:txt,tags:["舊筆記"],pinned:false,
+   src:{kind:"module",label:label,zone:"mod",mod:i,tab:0},mediaId:"",created:now,updated:now});
+  added++;
+ });
+ save();render();
+ toast(added?"✅ 已匯入 "+added+" 則舊筆記（模塊頁原文保留）。":"舊筆記之前已匯入過，冇重複加入。");
+}
+/* ---------- 儲存空間 ---------- */
+function mnStorageHTML(){
+ var lsBytes=0;try{lsBytes=(localStorage.getItem(LS_KEY)||"").length*2}catch(e){}
+ var mediaBytes=mnMediaBytes();
+ var lsPct=Math.min(100,Math.round(lsBytes/(5*1048576)*100));
+ var warn=lsPct>=80?'<div class="callout red">⚠️ localStorage 已用約 '+lsPct+'%（瀏覽器上限約 5 MB），再加大量打字筆記可能存唔入。請匯出備份，並刪走唔需要嘅舊資料。</div>':"";
+ return '<div class="mini"><h4>💾 儲存空間（呢部裝置）</h4>'
+  +'<p>進度＋筆記文字（localStorage）：約 '+mnFmtBytes(lsBytes)+' / 約 5 MB（'+lsPct+'%）</p>'
+  +'<div class="mn-meter" role="progressbar" aria-valuenow="'+lsPct+'" aria-valuemin="0" aria-valuemax="100"><i style="width:'+lsPct+'%"></i></div>'
+  +'<p>圖片／手寫／錄音（IndexedDB）：'+Object.keys(MN_MEDIA).length+' 個媒體，約 '+mnFmtBytes(mediaBytes)
+  +' <span id="mnEstimate"></span></p>'
+  +'<p><small>圖片上載時已本機壓縮（最長邊 1400px、目標細過 700 KB）；原圖超過 20 MB 會拒絕並提示。空間唔夠時先匯出筆記備份，再刪大圖／舊錄音。</small></p>'+warn+'</div>';
+}
+function mnRefreshStorage(){
+ var el=$("mnStorage");if(el)el.innerHTML=mnStorageHTML();
+ if(navigator.storage&&navigator.storage.estimate){
+  navigator.storage.estimate().then(function(est){
+   var s=$("mnEstimate");
+   if(s&&est&&est.quota)s.textContent="｜瀏覽器整體用量約 "+mnFmtBytes(est.usage||0)+" / "+mnFmtBytes(est.quota);
+  }).catch(function(){});
+ }
+}
+/* ---------- 匯出／匯入／小冊 ---------- */
+function mnNotesWithMedia(cb){
+ mnHydrate(function(){
+  var items=JSON.parse(JSON.stringify(mnItems()));
+  var voiceCount=0;
+  items.forEach(function(n){
+   if(n.type==="voice"){voiceCount++;delete n.mediaId;n.voiceOmitted=true;return}
+   if(n.mediaId&&MN_MEDIA[n.mediaId])n.mediaData=MN_MEDIA[n.mediaId].dataUrl;
+  });
+  cb(items,voiceCount);
+ });
+}
+function mnExportNotes(){
+ mnNotesWithMedia(function(items,voiceCount){
+  var payload={format:"az802-mynotes-v1",app:"Microsoft AZ-802 互動教學平台",
+   exportedAt:new Date().toISOString(),items:items,
+   note:"My notes backup: text + images. Voice notes omitted (device only). No AI keys."};
+  downloadBlob(new Blob([JSON.stringify(payload,null,2)],{type:"application/json"}),
+   "az802-mynotes-"+new Date().toISOString().slice(0,10)+".json");
+  toast("⬇ 筆記備份已匯出（"+items.length+" 則，含圖片"+(voiceCount?"；"+voiceCount+" 則語音按設計唔入備份":"")+"，唔含 AI Key）。");
+ });
+}
+function mnImportNotes(input){
+ var file=input.files&&input.files[0];input.value="";if(!file)return;
+ var r=new FileReader();
+ r.onload=function(){
+  try{
+   var obj=JSON.parse(r.result);
+   var items=obj&&obj.format==="az802-mynotes-v1"&&Array.isArray(obj.items)?obj.items:null;
+   if(!items){toast("⚠️ 呢個檔案唔係有效嘅筆記備份，請用「匯出筆記備份」產生嘅 JSON。");return}
+   var added=0,updated=0,pending=[],rejectedMedia=0;
+   items.forEach(function(inc){
+    if(!inc||!inc.id||!inc.title)return;
+    var cur=mnById(inc.id);
+    var mediaData=inc.mediaData;delete inc.mediaData;delete inc.voiceOmitted;
+    if(!cur){mnItems().push(inc);added++;cur=inc}
+    else if(String(inc.updated||"")>String(cur.updated||"")){
+     Object.keys(inc).forEach(function(k){cur[k]=inc[k]});updated++;
+    }
+    if(mediaData&&cur.mediaId&&mnValidMedia(mediaData,cur.type))pending.push([cur.mediaId,mediaData,cur.type]);
+    else if(mediaData)rejectedMedia++;
+   });
+   pending.forEach(function(p){mnMediaPut(p[0],p[1],p[2])});
+   save();render();
+   toast("✅ 筆記備份已匯入：新增 "+added+" 則、更新 "+updated+" 則（圖片已存入裝置）"+(rejectedMedia?"；⚠️ 已拒絕 "+rejectedMedia+" 個格式唔合格嘅媒體":"")+"。");
+  }catch(e){toast("⚠️ 匯入失敗：檔案唔係有效 JSON。")}
+ };
+ r.readAsText(file);
+}
+function mnBooklet(){
+ mnHydrate(function(){
+  var list=mnFiltered().length?mnFiltered():mnItems();
+  if(!list.length){toast("未有筆記，未能產生小冊。");return}
+  var body=list.map(function(n){
+   var m=n.mediaId?MN_MEDIA[n.mediaId]:null;
+   return '<article><h2>'+(n.pinned?"📌 ":"")+esc(n.title)+'</h2>'
+    +'<p class="meta">'+mnTypeLabel(n.type)+'｜出處：'+esc(n.src?n.src.label:"自由筆記")
+    +'｜標籤：'+esc((n.tags||[]).join(", "))+'｜更新：'+esc(String(n.updated||"").slice(0,10))+'</p>'
+    +(n.body?'<p style="white-space:pre-wrap">'+esc(n.body)+'</p>':"")
+    +(m&&n.type!=="voice"?'<img src="'+esc(m.dataUrl)+'" alt="'+esc(n.title)+'">':"")
+    +(n.type==="voice"?'<p>🎙️ 語音筆記（只存裝置，唔入小冊／備份）</p>':"")
+    +'</article>';
+  }).join("");
+  var html='<!doctype html><html lang="zh-Hant-HK"><head><meta charset="utf-8">'
+   +'<title>AZ-802 我的筆記小冊</title><style>body{font-family:"PingFang HK","Microsoft JhengHei",sans-serif;max-width:820px;margin:24px auto;padding:0 18px;line-height:1.7;color:#10233c}'
+   +'article{border-bottom:2px solid #cfdce9;padding:18px 0;page-break-inside:avoid}img{max-width:100%;height:auto}.meta{color:#52667d}'
+   +'@media print{body{margin:0}}</style></head><body><h1>📝 AZ-802 我的筆記小冊</h1>'
+   +'<p>產生日期：'+new Date().toISOString().slice(0,10)+'｜共 '+list.length+' 則（跟目前搜尋／篩選）</p>'
+   +body+'</body></html>';
+  downloadBlob(new Blob([html],{type:"text/html;charset=utf-8"}),
+   "az802-mynotes-booklet-"+new Date().toISOString().slice(0,10)+".html");
+  toast("🖨️ 筆記小冊已下載，用瀏覽器開啟後列印或存 PDF。");
+ });
+}
+/* 一般備份附圖片：exportJSON／雲端下載改用呢個（語音唔入，AI Key 永遠唔入） */
+function mnBackupEnvelopeWithMedia(cb){
+ mnNotesWithMedia(function(items){
+  var env=backupEnvelope();
+  env.state.myNotes={items:items};
+  env.note="Progress + personalization + my notes (text + images) backup. Voice notes omitted. No AI keys, no cloud Client IDs, no tokens.";
+  cb(env);
+ });
+}
+function mnAbsorbImportedMedia(){
+ var items=mnItems(),changed=false;
+ items.forEach(function(n){
+  if(n.mediaData&&n.mediaId){mnMediaPut(n.mediaId,n.mediaData,n.type);delete n.mediaData;changed=true}
+  else if(n.mediaData){delete n.mediaData;changed=true}
+  if(n.voiceOmitted)delete n.voiceOmitted;
+ });
+ if(changed)save();
+}
+
 setTimeout(checkForUpdate,2500);
 </script>
 </body>
