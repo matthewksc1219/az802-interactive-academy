@@ -273,6 +273,7 @@ body.theme-dark{--bg:#0a1522;--panel:#122338;--panel2:#0f1e31;--ink:#e8f1fa;--mu
 .btn[disabled]{opacity:.45;cursor:not-allowed}
 /* 虛擬 Lab / 官方筆記 / 十項加強 */
 #vlOut{white-space:pre-wrap;word-break:break-word;min-height:110px}
+.card pre{white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word}
 #vlCmd{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
 @media(max-width:640px){#vlOut{font-size:.88em}.qcard .grid{grid-template-columns:1fr}}
 </style>
@@ -298,6 +299,7 @@ body.theme-dark{--bg:#0a1522;--panel:#122338;--panel2:#0f1e31;--ink:#e8f1fa;--mu
       <span class="pill" id="countdown">請先設定目標考試日以啟動倒數配速</span>
       <span class="pill" id="pace">⚡ 設定考試日後顯示每日配速建議</span>
       <span class="pill" id="saveStatus" role="status">💾 進度自動儲存</span>
+ <span class="pill" id="syncPill" role="status">☁️ 同步狀態</span>
       <button class="btn small" id="fontBtn" aria-pressed="false">大字</button>
       <button class="btn small" onclick="go('cloud')">☁️ 雲端同步</button>
       <button class="btn small" onclick="go('prefs')">⚙️ 個人化</button>
@@ -325,8 +327,8 @@ body.theme-dark{--bg:#0a1522;--panel:#122338;--panel2:#0f1e31;--ink:#e8f1fa;--mu
 "use strict";
 /* ============ state: localStorage 自動持久化 + JSON 跨裝置備份 ============ */
 var LS_KEY="az802-progress-v1",LS_AGENTS_KEY="az802-agents-v1";
-var STATE_KEYS=["examDate","done","watched","notes","wrong","cards","mockScores","quizBest","quizState","retrain","srs","coverage","activity","battle","labDone","confStats","clearedWrong","dailyMins","dailyDone","a11y","wrongCause","causeLog","vocabBook","feynman","examSim","pomo","guard","postExam","booking","offline","labChecks","weakQuiz","mockReview","emergency","officialScores","dictation","weekly","updatesSeen","aiCoach","aiDaily","audit","caseDrill","psDrill","depMap","micro","searchHist","forecast","freshness","badges","migrate","planner","prefs","cloud","batch4","cardMeta","caseLab","memory","calm","zero","practice","resources","labs","guided","virtualLab","officialNotes","plus10","tools10","timing","guidedClass","final10","hkBooking"];
-function defaultState(){return {examDate:"",done:{},watched:{},notes:{},wrong:[],cards:{},mockScores:[],quizBest:{},quizState:{},retrain:{},srs:{},coverage:{},activity:{},battle:{},labDone:{},confStats:{sureRight:0,sureWrong:0,unsureRight:0,unsureWrong:0,guessRight:0,guessWrong:0},clearedWrong:0,dailyMins:60,dailyDone:{},a11y:{big:false,contrast:false,nomotion:false},wrongCause:{},causeLog:[],vocabBook:{},feynman:{mod:0,concept:0,text:"",attempts:[]},examSim:{set:0,idx:0,ans:{},conf:{},flags:{},locked:{},done:false,caseTab:"overview",learnQ:"",score:null},pomo:{focus:25,rest:5,sessions:0,totalMins:0},guard:{cards:2,used:{}},postExam:{},booking:{},offline:{},labChecks:{},weakQuiz:{history:[]},mockReview:[],emergency:{},officialScores:[],dictation:{attempts:0,correct:0,idx:0},weekly:{},updatesSeen:{},aiCoach:{roles:{concept:0,diagnose:0,lab:0,english:0,strategy:0},log:[]},aiDaily:{},audit:{},caseDrill:{history:[]},psDrill:{stats:{}},depMap:{},micro:{sessions:0,correct:0,last:""},searchHist:{recent:[]},forecast:{},freshness:{checked:{}},badges:{earned:{},certName:""},migrate:{steps:{},lastBackup:""},planner:{dailyMins:90},prefs:{name:"",remindOn:false,remindTime:"20:00",lastRemind:"",theme:"system",fontSize:"normal",startPage:"home",thumb:["home","quiz","cards","weakquiz"],homeCards:["videos","planner","micro","search","cloud","prefs"],homeHidden:{},intensity:"standard",priority:"weak",videoSpeed:"1.25",quizBatch:10,confOn:true,speakOn:true,speakRate:0.95,zeroBase:true,memoryMode:true,calmMode:true},cloud:{lastSync:"",lastProvider:"",gClientId:"",msClientId:"",siteUrl:""},caseLab:{done:{},history:[],wrong:[],current:null},memory:{recall:{},diary:[],custom:[],bedtime:{},weekly:[],chunks:{},palace:{}},calm:{level:0,checks:{},history:[]},zero:{done:{},understand:{}},practice:{history:[],levels:{},current:null,size:10},resources:{done:{}},labs:{done:{},current:null},guided:{idx:0,hints:0,mode:"guided",done:0},virtualLab:{env:null,taskId:"identity",tool:"server",completed:{},history:[],log:[]},officialNotes:{mod:-1,q:"",hide:"none",done:{},revealed:{}},plus10:{examChecks:{},bookingChecks:{},noteTags:{},fatigue:{lightDay:false,breakEvery:25,lastBreak:""},englishBest:0,psBest:0,mode:"onvue"},tools10:{fsmo:{},essenceMod:0,psQ:"",eventQ:""},timing:{sessions:[],drill:null,budget:90,target:{q:50,mins:100,check:10}},guidedClass:{history:[],current:null,mins:60},final10:{diag:null,dict:{idx:0,score:0,streak:0,best:0,total:0},checks:{},tour:0,certMod:0},hkBooking:{checks:{}},batch4:{variant:{},voice:{idx:0,sessions:0,attempts:0,correct:0,rate:0.95},calibration:{},warRoom:{checks:{}},mentor:{last:""},offlinePack:{version:"",downloaded:"",seen:""},shareImg:{last:"",count:0},vocabSRS:{},routePlan:{target:"",checks:{}},mergeLog:[]},cardMeta:{}}}
+var STATE_KEYS=["examDate","done","watched","notes","wrong","cards","mockScores","quizBest","quizState","retrain","srs","coverage","activity","battle","labDone","confStats","clearedWrong","dailyMins","dailyDone","a11y","wrongCause","causeLog","vocabBook","feynman","examSim","pomo","guard","postExam","booking","offline","labChecks","weakQuiz","mockReview","emergency","officialScores","dictation","weekly","updatesSeen","aiCoach","aiDaily","audit","caseDrill","psDrill","depMap","micro","searchHist","forecast","freshness","badges","migrate","planner","prefs","cloud","batch4","cardMeta","caseLab","memory","calm","zero","practice","resources","labs","guided","virtualLab","officialNotes","plus10","tools10","timing","guidedClass","final10","hkBooking","improve"];
+function defaultState(){return {examDate:"",done:{},watched:{},notes:{},wrong:[],cards:{},mockScores:[],quizBest:{},quizState:{},retrain:{},srs:{},coverage:{},activity:{},battle:{},labDone:{},confStats:{sureRight:0,sureWrong:0,unsureRight:0,unsureWrong:0,guessRight:0,guessWrong:0},clearedWrong:0,dailyMins:60,dailyDone:{},a11y:{big:false,contrast:false,nomotion:false},wrongCause:{},causeLog:[],vocabBook:{},feynman:{mod:0,concept:0,text:"",attempts:[]},examSim:{set:0,idx:0,ans:{},conf:{},flags:{},locked:{},done:false,caseTab:"overview",learnQ:"",score:null},pomo:{focus:25,rest:5,sessions:0,totalMins:0},guard:{cards:2,used:{}},postExam:{},booking:{},offline:{},labChecks:{},weakQuiz:{history:[]},mockReview:[],emergency:{},officialScores:[],dictation:{attempts:0,correct:0,idx:0},weekly:{},updatesSeen:{},aiCoach:{roles:{concept:0,diagnose:0,lab:0,english:0,strategy:0},log:[]},aiDaily:{},audit:{},caseDrill:{history:[]},psDrill:{stats:{}},depMap:{},micro:{sessions:0,correct:0,last:""},searchHist:{recent:[]},forecast:{},freshness:{checked:{}},badges:{earned:{},certName:""},migrate:{steps:{},lastBackup:""},planner:{dailyMins:90},prefs:{name:"",remindOn:false,remindTime:"20:00",lastRemind:"",theme:"system",fontSize:"normal",startPage:"home",thumb:["home","quiz","cards","weakquiz"],homeCards:["videos","planner","micro","search","cloud","prefs"],homeHidden:{},intensity:"standard",priority:"weak",videoSpeed:"1.25",quizBatch:10,confOn:true,speakOn:true,speakRate:0.95,speakPitch:1,voiceYue:"",voiceEn:"",zeroBase:true,memoryMode:true,calmMode:true},cloud:{lastSync:"",lastProvider:"",gClientId:"",msClientId:"",siteUrl:""},caseLab:{done:{},history:[],wrong:[],current:null},memory:{recall:{},diary:[],custom:[],bedtime:{},weekly:[],chunks:{},palace:{}},calm:{level:0,checks:{},history:[]},zero:{done:{},understand:{}},practice:{history:[],levels:{},current:null,size:10},resources:{done:{}},labs:{done:{},current:null},guided:{idx:0,hints:0,mode:"guided",done:0},virtualLab:{env:null,taskId:"identity",tool:"server",completed:{},history:[],log:[]},officialNotes:{mod:-1,q:"",hide:"none",done:{},revealed:{}},plus10:{examChecks:{},bookingChecks:{},noteTags:{},fatigue:{lightDay:false,breakEvery:25,lastBreak:""},englishBest:0,psBest:0,mode:"onvue"},tools10:{fsmo:{},essenceMod:0,psQ:"",eventQ:""},timing:{sessions:[],drill:null,budget:90,target:{q:50,mins:100,check:10}},guidedClass:{history:[],current:null,mins:60},final10:{diag:null,dict:{idx:0,score:0,streak:0,best:0,total:0},checks:{},tour:0,certMod:0},hkBooking:{checks:{}},batch4:{variant:{},voice:{idx:0,sessions:0,attempts:0,correct:0,rate:0.95},calibration:{},warRoom:{checks:{}},mentor:{last:""},offlinePack:{version:"",downloaded:"",seen:""},shareImg:{last:"",count:0},vocabSRS:{},routePlan:{target:"",checks:{}},mergeLog:[]},cardMeta:{},improve:{qStats:{},vmChecks:{},sandboxChecks:{},aiVerify:{},community:{}}}}
 var storageOK=true,storageWarned=false;
 function lsTest(){try{localStorage.setItem("__az802_test__","1");localStorage.removeItem("__az802_test__");return true}catch(e){return false}}
 storageOK=lsTest();
@@ -387,6 +389,7 @@ function daysLeft(){
   return Math.round((ex-now)/86400000);
 }
 function updateTop(){
+ var sp=$("syncPill");if(sp&&typeof syncStatusText==="function")sp.textContent=syncStatusText();
   var d=daysLeft(),dc=doneCount(),rem=10-dc,pct=dc*10;
   $("progressText").textContent="📊 總完成進度："+pct+"%（已完成 "+dc+" / 10 模塊）";
   $("progressFill").style.width=pct+"%";
@@ -807,6 +810,9 @@ function renderNav(){
   h+=navBtn("aistudy","🤖 AI 蘇格拉底導師");
   h+=navBtn("guided","🧭 引導答題模式");
   h+=navBtn("market","⚖️ 市面比對・官方校準");
+ h+='<h3>🔧 下一輪改善（按優先次序）</h3>';
+ h+=navBtn("improve","🔧 改善中心：校準・真機・語音・AI核實・新鮮度・社群・同步");
+  h+=navBtn("optimize","💡 優化建議（自動提出＋已完成紀錄）");
   h+='<h3>📚 專區 B：10 大核心模塊</h3>';
   MODULES.forEach(function(m,i){
     var active=route.zone==="mod"&&route.mod===i;
@@ -960,6 +966,9 @@ function renderView(v){
   else if(route.zone==="classroom")v.innerHTML=viewClassroom();
   else if(route.zone==="final10")v.innerHTML=viewFinal10();
   else if(route.zone==="hkbooking")v.innerHTML=viewHKBooking();
+ else if(route.zone==="improve")v.innerHTML=viewImprove();
+  else if(route.zone==="optimize")v.innerHTML=viewOptimize();
+ if(typeof freshStripHTML==="function")v.insertAdjacentHTML("beforeend",freshStripHTML());
   if(document.getElementById("drawCanvas")&&typeof initDrawCanvas==="function")initDrawCanvas();
   if(document.getElementById("drillClock")&&typeof startTimingDrillClock==="function")startTimingDrillClock();
   updateTop();
@@ -981,7 +990,7 @@ function viewHome(){
   h+='<p class="lead">專為零基礎、以繁體中文學習、全英文應考嘅你設計：唔假設你識任何 Windows Server/網絡知識，由生活比喻同基礎概念慢慢嚟。IP/DNS/DHCP 等基礎照樣由頭講清；「承接 CCNA」只係可選快速通道，識網絡先跳。重點：AD DS 與混合身份、儲存體與檔案服務、監控與排錯。</p>';
   if(d===null)h+='<p><button class="btn" onclick="openExamDate()">📅 設定目標考試日期，啟動倒數配速</button></p>';
   h+=dailyCard();
-  h+='<div class="btnrow" style="margin:10px 0"><button class="btn primary" onclick="go(\'caselab\')">📂 Case 處理室</button><button class="btn" onclick="go(\'practice\')">🎒 每日練習包</button><button class="btn" onclick="go(\'memory\')">🧠 記憶中心</button><button class="btn" onclick="go(\'zero\')">🌱 零基礎路徑</button><button class="btn" onclick="go(\'calm\')">🧘 定神訓練</button><button class="btn" onclick="go(\'virtuallab\')">🖥️ 虛擬設定 Lab</button><button class="btn" onclick="go(\'officialnotes\')">📘 官方筆記中英對照</button><button class="btn" onclick="go(\'plus10\')">🚀 十項加強</button><button class="btn" onclick="go(\'tools10\')">🧰 十個溫習工具</button><button class="btn" onclick="go(\'timing\')">⏱️ 計時分析</button><button class="btn primary" onclick="go(\'classroom\')">🎓 課堂式學習</button><button class="btn" onclick="go(\'final10\')">🌟 診斷・每日考點</button><button class="btn" onclick="go(\'hkbooking\')">🇭🇰 香港報名指引</button><button class="btn" onclick="go(\'voice\')">🎧 語音溫習</button><button class="btn" onclick="go(\'warroom\')">⚔️ 作戰室</button><button class="btn" onclick="go(\'mentor\')">🧑‍🏫 導師報告</button><button class="btn" onclick="go(\'cloud\')">🔀 智能合併</button></div>';
+  h+='<div class="btnrow" style="margin:10px 0"><button class="btn primary" onclick="go(\'caselab\')">📂 Case 處理室</button><button class="btn" onclick="go(\'practice\')">🎒 每日練習包</button><button class="btn" onclick="go(\'memory\')">🧠 記憶中心</button><button class="btn" onclick="go(\'zero\')">🌱 零基礎路徑</button><button class="btn" onclick="go(\'calm\')">🧘 定神訓練</button><button class="btn" onclick="go(\'virtuallab\')">🖥️ 虛擬設定 Lab</button><button class="btn" onclick="go(\'officialnotes\')">📘 官方筆記中英對照</button><button class="btn" onclick="go(\'plus10\')">🚀 十項加強</button><button class="btn" onclick="go(\'tools10\')">🧰 十個溫習工具</button><button class="btn" onclick="go(\'timing\')">⏱️ 計時分析</button><button class="btn primary" onclick="go(\'classroom\')">🎓 課堂式學習</button><button class="btn" onclick="go(\'final10\')">🌟 診斷・每日考點</button><button class="btn" onclick="go(\'hkbooking\')">🇭🇰 香港報名指引</button><button class="btn" onclick="go(\'voice\')">🎧 語音溫習</button><button class="btn" onclick="go(\'warroom\')">⚔️ 作戰室</button><button class="btn" onclick="go(\'mentor\')">🧑‍🏫 導師報告</button><button class="btn" onclick="go(\'cloud\')">🔀 智能合併</button><button class="btn primary" onclick="go(\'improve\')">🔧 下一輪改善中心</button></div>';
   h+=homeCardsHTML();
   if(backupAge()===null||backupAge()>7)h+='<div class="callout">🧳 備份提醒：'+(backupAge()===null?"未記錄過備份":"上次備份係 "+backupAge()+" 日前")+'，建議匯出 JSON 保險。<p><button class="btn small" onclick="go(\'migrate\')">去備份遷移精靈</button></p></div>';
   if(battle14Active())h+='<div class="callout"><strong>⚔️ 最後 14 日作戰模式已啟動</strong>（剩 '+daysLeft()+' 日）：唔學全新內容，專攻錯題清零、模擬考、延遲重測同考場策略。<p><button class="btn primary" onclick="go(\'warroom\')">入考試日作戰室</button></p></div>';
@@ -1134,9 +1143,8 @@ function speakText(txt){
   if(prefs().speakOn===false){toast("🔇 朗讀已喺個人化設定關閉，可去 ⚙️ 個人化重新開啟。");return}
   if(!("speechSynthesis" in window)){toast("呢部裝置瀏覽器唔支援語音朗讀。");return}
   speechSynthesis.cancel();
-  var u=new SpeechSynthesisUtterance(txt);u.lang="zh-HK";u.rate=prefs().speakRate||0.95;
-  var vs=speechSynthesis.getVoices().filter(function(v){return /zh[-_]HK|yue|Cantonese/i.test(v.lang+" "+v.name)});
-  if(vs.length)u.voice=vs[0];
+  var u=new SpeechSynthesisUtterance(txt);u.lang="zh-HK";u.rate=prefs().speakRate||0.95;u.pitch=prefs().speakPitch||1;
+  var vv=pickVoice("yue");if(vv)u.voice=vv;
   speechSynthesis.speak(u);
   toast("🔊 朗讀中（廣東話質素視裝置語音而定），再按一次可重播。");
 }
@@ -1270,7 +1278,7 @@ function renderQ(m,mi,q,qi,ctx){
   var id=ctx+"-"+mi+"-"+qi,h="";
   var curAns=(ctx==="mock"?mockAns:ctx==="sim"?simAns:ctx==="weak"?weakAns:quizAns)[qi]||[];
   var curConf=(ctx==="mock"?mockConf:ctx==="sim"?simConf:ctx==="weak"?weakConf:quizConf)[qi]||"";
-  h+='<div class="qcard" id="qc-'+id+'"><div class="qhead"><span class="tag blue">第 '+(qi+1)+' 題</span><span class="tag">'+qTypeLabel(q.t)+'</span><span class="tag">'+diffLabel(q.diff)+'</span>'
+  h+='<div class="qcard" id="qc-'+id+'"><div class="qhead"><span class="tag blue">第 '+(qi+1)+' 題</span><span class="tag">'+qTypeLabel(q.t)+'</span><span class="tag">'+diffLabel(q.diff)+'</span><span class="tag blue">考點：'+esc(qPointLabel(mi,q))+'</span>'+personalDiffTag(q)
     +'<button class="btn small" onclick="document.getElementById(\'hint-'+id+'\').classList.toggle(\'show\')">🛡️ 三刀流題眼提示</button></div>'
     +'<p><strong>'+vocabify(q.q)+'</strong></p>'
     +'<div class="hint" id="hint-'+id+'">🎯 題眼關鍵字：<code>'+esc(q.key)+'</code>。第一刀圈題眼，第二刀刪絕對化選項，第三刀對功能唯一性。</div>';
@@ -1369,7 +1377,7 @@ function gradeQuiz(mi){
   var alreadyGraded=quizGraded;
   var batchIdxs=currentQuizIdxs.length?currentQuizIdxs:m.qs.map(function(_,x){return x});
   batchIdxs.forEach(function(qi){var q=m.qs[qi];
-    var ans=quizAns[qi],ok=isCorrect(q,ans);
+    var ans=quizAns[qi],ok=isCorrect(q,ans);if(!alreadyGraded&&ans&&ans.length)recordQStat(q,ok);
     if(!ok&&!alreadyGraded)logCause(m.id+"-"+qi,inferCause(q,quizConf[qi]),m.code);
     if(ok)correct++;
     var c=alreadyGraded?quizConf[qi]:recordConf(quizConf,qi,ok);
@@ -1435,7 +1443,7 @@ function buildMock(set){
 }
 function viewMock(){
   var h='<section class="card"><h2>🏆 全真模擬考場（3 套微軟風格計時試卷）</h2>'
-    +'<p class="lead">每套 30 題、60 分鐘，涵蓋 10 模塊，含 Case Study 情境題同 Yes/No 連續判斷題組。模擬考場規則：Yes/No 題組作答後唔好回頭改；單題卡超過 60 秒會提醒你先跳過。</p><div class="grid">';
+    +'<p class="lead">每套 30 題、60 分鐘，涵蓋 10 模塊，含 Case Study 情境題同 Yes/No 連續判斷題組。模擬考場規則：Yes/No 題組作答後唔好回頭改；單題卡超過 60 秒會提醒你先跳過。</p>'+mockDiffDistHTML()+'<div class="grid">';
   for(var s=0;s<3;s++){
     var best=S.mockScores.filter(function(x){return x.set===s+1}).map(function(x){return x.pct});
     h+='<div class="mini"><h4>模擬卷 '+(s+1)+'</h4><p>30 題｜60 分鐘'+(best.length?"｜最佳 "+Math.max.apply(null,best)+"%":"｜未做過")+'</p>'
@@ -1477,7 +1485,7 @@ function gradeMock(){
   clearInterval(mockTimer);
   var correct=0,byDomain={},byMod={};
   mockQs.forEach(function(item,idx){
-    var ok=isCorrect(item.q,mockAns[idx]);
+    var ok=isCorrect(item.q,mockAns[idx]);if(mockAns[idx]&&mockAns[idx].length)recordQStat(item.q,ok);
     if(ok)correct++;
     recordConf(mockConf,idx,ok);
     byDomain[item.domain]=byDomain[item.domain]||{c:0,t:0};byDomain[item.domain].t++;if(ok)byDomain[item.domain].c++;
@@ -2955,7 +2963,7 @@ return h;
 function viewOfficial(){
 var list=S.officialScores||[],r=readiness(),last=list[list.length-1];
 var h='<section class="card"><h2>📏 官方練習測驗成績校準</h2>'
-+'<p class="lead">手動輸入 Microsoft Practice Assessment 分數同日期，同平台就緒度對照。平台唔會自動抓取官方成績，唔扮同步。</p>'
++'<p class="lead">手動輸入 Microsoft Practice Assessment 分數同日期，同平台就緒度對照。平台唔會自動抓取官方成績，唔扮同步。</p>'+officialCalibReminderHTML()
 +'<p><a class="btn primary" href="https://learn.microsoft.com/en-us/credentials/certifications/practice-assessments-for-microsoft-certifications" target="_blank" rel="noopener">去官方免費 Practice Assessment</a></p>'
 +'<label class="flabel" for="offScore">官方練習分數（%）</label><input type="text" id="offScore" inputmode="numeric" placeholder="例：68">'
 +'<label class="flabel" for="offDate">日期</label><input type="text" id="offDate" value="'+todayStr()+'" placeholder="YYYY-MM-DD">'
@@ -3016,9 +3024,9 @@ return '<section class="card"><h2>🎧 英文術語聽寫跟讀</h2>'
 function speakEnglish(txt){
 if(!("speechSynthesis" in window)){toast("呢部裝置唔支援語音朗讀，請睇中文提示打字。");return}
 speechSynthesis.cancel();
-var u=new SpeechSynthesisUtterance(txt);u.lang="en-US";u.rate=0.82;
+var u=new SpeechSynthesisUtterance(txt);u.lang="en-US";u.rate=0.82;u.pitch=prefs().speakPitch||1;
 var vs=speechSynthesis.getVoices().filter(function(v){return /^en/i.test(v.lang)});
-if(vs.length)u.voice=vs[0];
+var vv=pickVoice("en");if(vv)u.voice=vv;
 speechSynthesis.speak(u);
 }
 function normTerm(s){return s.trim().toLowerCase().replace(/[^a-z]/g,"").replace(/\s+/g," ")}
@@ -4695,7 +4703,7 @@ function viewCloud(){
 
 
 /* ============ 第四批十項（按優先次序，2026-12-19）============ */
-var APP_VERSION="v13",APP_VERSION_LABEL="v13 計時分析＋課堂學習＋診斷導覽十項（2026-12-19）";
+var APP_VERSION="v14",APP_VERSION_LABEL="v14 下一輪改善七項：難度校準・真機手感・語音・AI核實・新鮮度・社群・同步（2026-12-19）";
 function b4(){
   var st=b3("batch4",{});
   var def={variant:{},voice:{idx:0,sessions:0,attempts:0,correct:0,rate:0.95},
@@ -6030,11 +6038,8 @@ function speakPracticeSummary(){
 var voiceQueue=[],voiceIdx=0,voicePlaying=false,voicePauseSec=5,voiceRate2=0.95,voiceTimer=null;
 function speakLang(txt,lang,rate,onend){
  if(!("speechSynthesis" in window)){toast("呢部裝置唔支援朗讀，請睇文字版。");if(onend)onend();return}
- var u=new SpeechSynthesisUtterance(txt);u.lang=lang;u.rate=rate||voiceRate2;
- var vs=speechSynthesis.getVoices().filter(function(v){
-  return lang.indexOf("en")===0?/^en/i.test(v.lang):/zh[-_]HK|yue|Cantonese/i.test(v.lang+" "+v.name);
- });
- if(vs.length)u.voice=vs[0];
+ var u=new SpeechSynthesisUtterance(txt);u.lang=lang;u.rate=rate||voiceRate2;u.pitch=prefs().speakPitch||1;
+ var vv=pickVoice(lang.indexOf("en")===0?"en":"yue");if(vv)u.voice=vv;
  u.onend=function(){if(onend)onend()};
  u.onerror=function(){if(onend)onend()};
  speechSynthesis.speak(u);
@@ -6659,7 +6664,7 @@ function aiWrongDeep(){
  var ag=aiAgentOrNull();
  if(!ag){out.innerHTML='<div class="callout blue"><h4>🔍 本機錯題深挖（無 Key）</h4><p style="white-space:pre-wrap">'+esc(local)+'</p>'+aiGuardHTML()+'</div>';return}
  out.innerHTML="<p>🤖 AI 深挖錯題中…</p>";
- callAgent(ag,"分析以下 AZ-802 練習錯題錯因，生成一條同考點變體題（附答案講解），俾口訣同短故事記憶法。繁體中文白話。標明 AI 生成未經官方核實。\n題目："+w.q+"\n講解："+w.exp)
+ callAgent(ag,"分析以下 AZ-802 練習錯題錯因，生成一條同考點變體題（先標明，再俾題目、答案講解），俾口訣同短故事記憶法。繁體中文白話。標明 AI 生成未經官方核實。\n題目："+w.q+"\n講解："+w.exp)
  .then(function(t){out.innerHTML='<div class="callout"><h4>⚠️ AI 錯題深挖（未經官方核實）</h4><p style="white-space:pre-wrap">'+esc(t)+'</p>'+aiGuardHTML()+'</div>'})
  .catch(function(e){out.innerHTML='<div class="callout red">❌ AI 連線失敗（'+esc(e.message)+'），降級本機深挖：</div><div class="callout blue"><p style="white-space:pre-wrap">'+esc(local)+'</p>'+aiGuardHTML()+'</div>'});
 }
@@ -6832,7 +6837,7 @@ function vlabDefaultEnv(){
   domain:"contoso.local",dc:"DC01",dnsServer:"192.168.10.10",replication:"Healthy",replicationFails:0,
   ous:[{name:"Sales",path:"OU=Sales,DC=contoso,DC=local"},{name:"Lab PCs",path:"OU=Lab PCs,DC=contoso,DC=local"}],
   users:[{name:"Alex Chan",sam:"alex",ou:"Sales",enabled:true,groups:["Sales Users"]}],
-  groups:[{name:"Sales Users",members:["kenny"]}],
+  groups:[{name:"Sales Users",members:["alex"]}],
   gpos:[{name:"Baseline Security",links:["contoso.local"],enforced:false,loopback:"Not configured",securityFiltering:["Authenticated Users"]}],
   dns:[{name:"dc01",type:"A",value:"192.168.10.10"},{name:"files01",type:"A",value:"192.168.10.20"}],
   dhcp:[{name:"HQ",scopeId:"192.168.10.0",start:"192.168.10.100",end:"192.168.10.180",state:"Active",failover:""}],
@@ -6993,7 +6998,7 @@ function viewVirtualLab(){
  +'</div><div id="vlabTool">'+vlabToolHTML(st.tool)+'</div>'
  +'<h3>🧾 操作紀錄</h3><div class="callout blue"><ul>'+st.log.slice(-10).map(function(x){return '<li>'+esc(x)+'</li>'}).join("")+'</ul></div>'
  +(st.history.length?'<h3>完成紀錄</h3><ul>'+st.history.slice(-8).reverse().map(function(x){return '<li>'+esc(x.date)+'｜'+esc(x.task)+'｜'+x.score+'%</li>'}).join("")+'</ul>':'')
- +'<div class="btnrow"><button class="btn" onclick="go(\'labs\')">🧪 真環境 Lab 庫</button><button class="btn" onclick="go(\'market\')">⚖️ 真機安裝/成本守門</button><button class="btn" onclick="go(\'caselab\')">📂 Case 處理室</button></div>'
+ +realEnvHTML()+'<div class="btnrow"><button class="btn" onclick="go(\'labs\')">🧪 真環境 Lab 庫</button><button class="btn" onclick="go(\'market\')">⚖️ 真機安裝/成本守門</button><button class="btn" onclick="go(\'caselab\')">📂 Case 處理室</button></div>'
  +'</section>';
  return h;
 }
@@ -7975,6 +7980,220 @@ $("examDate").value=S.examDate||"";
     if(m){setToken("ms",decodeURIComponent(m[1]));try{history.replaceState(null,"",cloudState().siteUrl||"/")}catch(e){}}
   }
 })();
+/* ============ 下一輪改善七項（v14，按優先次序）============ */
+function improveState(){var st=b3("improve",{qStats:{},vmChecks:{},sandboxChecks:{},aiVerify:{},community:{}});
+st.qStats=st.qStats||{};st.vmChecks=st.vmChecks||{};st.sandboxChecks=st.sandboxChecks||{};st.aiVerify=st.aiVerify||{};return st}
+/* --- 1) 題目難度校準 --- */
+function qKeyHash(q){var t=String(q.q||""),h=0;for(var i=0;i<t.length;i++){h=((h<<5)-h+t.charCodeAt(i))|0}return "q"+h}
+function recordQStat(q,ok){var st=improveState(),k=qKeyHash(q);var r=st.qStats[k]||(st.qStats[k]={a:0,c:0,diff:q.diff||"exam",key:q.key||""});
+r.a++;if(ok)r.c++;r.diff=q.diff||r.diff;r.key=q.key||r.key;save()}
+function qPointLabel(mi,q){if(q._point)return q._point;var m=MODULES[mi];if(!m)return "AZ-802";
+for(var i=0;i<m.concepts.length;i++){var c=m.concepts[i];
+if((q.key&&c[2]&&q.key.indexOf(c[2])>=0)||(q.q&&q.q.indexOf(c[0])>=0)||(q.exp&&q.exp.indexOf(c[0])>=0)){q._point=c[0];return c[0]}}
+q._point=m.domain;return q._point}
+function personalDiffTag(q){var r=improveState().qStats[qKeyHash(q)];
+if(!r||!r.a)return '<span class="tag">本機校準：未做過</span>';
+var pct=Math.round(r.c/r.a*100),lab=r.a<2?"樣本少，繼續做":pct>=80?"對你：易":pct>=50?"對你：啱啱好":"對你：難，優先重溫";
+return '<span class="tag '+(pct>=80?"green":"")+'">本機校準：做過 '+r.a+' 次・答對 '+pct+'%・'+lab+'</span>'}
+function diffStatsHTML(){var st=improveState(),by={basic:{a:0,c:0},exam:{a:0,c:0},trap:{a:0,c:0}},tot=0,hard=[];
+Object.keys(st.qStats).forEach(function(k){var r=st.qStats[k];if(by[r.diff]){by[r.diff].a+=r.a;by[r.diff].c+=r.c}tot+=r.a;
+if(r.a>=2&&r.c/r.a<0.5)hard.push(r)});
+var h='<p>本機已記錄作答 <strong>'+tot+'</strong> 次（題庫交卷＋模擬考）。每題已標難度同考點，答對率會即時校準「對你易／難」標籤，全部只存呢部裝置。</p>';
+["basic","exam","trap"].forEach(function(d){var r=by[d],p=r.a?Math.round(r.c/r.a*100):0;
+h+='<div class="scorebar"><span style="flex:0 0 130px">'+diffLabel(d)+'</span><span class="track"><span class="fill" style="display:block;width:'+p+'%"></span></span><strong>'+(r.a?p+"%（"+r.c+"/"+r.a+"）":"未有數據")+'</strong></div>'});
+if(hard.length)h+='<h4>🎯 對你最難嘅題眼（做過 ≥2 次、答對率 &lt;50%）</h4><ul>'+hard.slice(0,5).map(function(r){return '<li><code>'+esc(r.key)+'</code>（'+diffLabel(r.diff)+'，答對 '+r.c+'/'+r.a+'）</li>'}).join("")+'</ul><p><button class="btn small" onclick="go(\'weakquiz\')">🎯 弱點即時組卷專攻</button></p>';
+else h+='<p><small>暫時未有「對你難」嘅題目數據；做多幾批題庫，校準會越嚟越準。</small></p>';
+return h}
+function mockDiffDistHTML(){var h='<div class="callout blue"><h3 style="margin-top:0">📊 模擬卷難度分布 vs 真考參考</h3>'
++'<p><small>官方無公開難度分布；真考參考分布（基礎約 20%／考試級約 55%／陷阱級約 25%）係溫習估算，唔係官方數字。模擬卷分布太偏離時，分數參考價值會低啲。</small></p>';
+for(var set=0;set<3;set++){var cnt={basic:0,exam:0,trap:0},n=0;
+MODULES.forEach(function(m){for(var k=0;k<3;k++){var q=m.qs[(set*3+k)%m.qs.length];cnt[q.diff||"exam"]=(cnt[q.diff||"exam"]||0)+1;n++}});
+h+='<p style="margin:6px 0"><strong>模擬卷 '+(set+1)+'</strong>（'+n+' 題）：'+["basic","exam","trap"].map(function(d){return diffLabel(d)+' '+Math.round(cnt[d]/n*100)+'%'}).join("｜")+'</p>'}
+return h+'</div>'}
+function officialCalibReminderHTML(){var list=S.officialScores||[],last=list[list.length-1];
+if(!last)return '<div class="callout"><strong>⏰ 校準提醒：未記錄過官方練習分。</strong>平台題目難度係本機校準，未有大量考生數據；每 1–2 星期做一次官方 Practice Assessment 輸入分數，先知自己真水平。<p><a class="btn small primary" href="https://learn.microsoft.com/en-us/credentials/certifications/practice-assessments-for-microsoft-certifications" target="_blank" rel="noopener">去官方免費練習</a></p></div>';
+var age=daysSince(last.date);
+if(age>14)return '<div class="callout"><strong>⏰ 校準提醒：上次官方練習係 '+age+' 日前（'+last.pct+'%）。</strong>建議而家再做一次更新校準，弱點排序先跟得上你進步。</div>';
+return '<div class="callout green"><strong>✅ 校準新鮮：</strong>上次官方練習 '+esc(last.date)+'（'+age+' 日前，'+last.pct+'%）。下次建議約 '+addDaysStr(14-age)+' 再校準一次。</div>'}
+/* --- 2) 真實環境手感 --- */
+var VM_STEPS=[["iso","去 Microsoft 官方評估中心下載 Windows Server 評估版 ISO（180 日評估，唔好用來歷不明鏡像）"],
+["hyper","Intel MacBook：安裝 VMware Fusion（個人免費）或 VirtualBox；Apple Silicon 機改用 UTM/Parallels 並留意 ARM 版限制"],
+["spec","建 VM：至少 4 GB RAM、60 GB 虛擬硬碟、2 vCPU；網絡揀 Host-only/Internal，唔好直接橋接屋企網絡做 DC"],
+["install","掛載 ISO 安裝 Windows Server（先 Desktop Experience 熟介面，再試 Server Core）"],
+["sconfig","開機後 sconfig/設定改電腦名（例 DC01）、固定 IP、DNS 指向自己"],
+["snap1","升 DC 前影 Snapshot（快照），整壞一鍵還原"],
+["promote","安裝 AD DS 角色並 Promote 做新 Forest DC，設 DSRM 密碼並記低"],
+["verify","驗證：netdom query fsmo 五角色齊、dcdiag 無 FAIL、gpresult /r 正常"],
+["snap2","完成後再影 Snapshot，命名寫日期同狀態；評估期完前重裝或續期評估"]];
+var SANDBOX_STEPS=[["learn","先用 Microsoft Learn 免費沙盒任務（唔使信用卡、自動清理），跟模塊 Lab 做"],
+["account","需要真 Azure 先開免費帳戶，開之前睇清免費額度同收費規則"],
+["rg","所有練習資源放同一個 Resource Group，方便一次過刪"],
+["alert","設定成本警報（例：HK$50 通知），唔好等月結先知超支"],
+["task","做任務：建 VM ➔ Azure Arc 連接 ➔ Update Manager 睇狀態 ➔ 記錄步驟"],
+["stop","唔用即 Stop/Deallocate VM，開住計錢；唔好留公開 IP 同弱密碼"],
+["delete","做完刪成個 Resource Group，再去成本管理確認無殘留收費資源"]];
+function checkListHTML(store,items){var st=improveState()[store]||{};
+return items.map(function(it){return '<label class="checkline"><input type="checkbox" '+(st[it[0]]?"checked":"")+' onchange="improveCheck(\''+store+'\',\''+it[0]+'\',this.checked)"> <span>'+esc(it[1])+'</span></label>'}).join("")}
+function improveCheck(store,id,on){improveState()[store][id]=on;save();toast(on?"✅ 已勾選，進度已儲存。":"已取消勾選。")}
+function realEnvHTML(){var rows=[
+["Server Manager","開始功能表搜尋 Server Manager；工作列圖示","Dashboard 紅色旗仔=有待處理；左邊揀 Local Server 睇狀態","虛擬版簡化咗通知中心同事件清單"],
+["ADUC 用戶/OU","dsa.msc 或 Server Manager ➔ Tools","左邊樹狀 OU、右邊用戶清單；右鍵先有 New User/OU","真機欄位多好多，密碼政策喺 GPO 度管"],
+["GPO 編輯器","gpmc.msc","左邊 Forest/Domain/OU 樹，右邊 Linked GPO 分頁","真機要等複寫同 gpupdate 先見效"],
+["DNS 管理員","dnsmgmt.msc","Forward Lookup Zones 入面逐條 A/CNAME/SRV 記錄","SRV 記錄係搵 DC 關鍵，虛擬版無逐條顯示"],
+["DHCP 管理員","dhcpmgmt.msc","IPv4 ➔ Scope ➔ Address Pool/Reservations","真機 Scope 要 Authorize 先派到 IP"],
+["Hyper-V","virtmgmt.msc","左邊主機、右邊 VM 清單同 Checkpoint 樹","真機 Generation/交換器設定影響開機"],
+["PowerShell","開始搜尋 PowerShell（藍底白字）","Get-Help 指令名 查用法；Tab 自動完成","真機輸出欄位多，學識 Select-Object 篩選"]];
+return '<h3>🖥️ 真實介面對照引導（虛擬 Lab ➔ 真機認樣）</h3>'
++'<p>下面係截圖式文字引導：真機去邊度開、畫面認邊啲位、同虛擬版差邊度。跟住開一次真機，考試見到介面題就唔慌。</p>'
++'<div class="tablewrap"><table><tr><th>工具</th><th>真機開法</th><th>畫面認樣重點</th><th>同虛擬版分別</th></tr>'
++rows.map(function(r){return '<tr><td><strong>'+esc(r[0])+'</strong></td><td>'+esc(r[1])+'</td><td>'+esc(r[2])+'</td><td>'+esc(r[3])+'</td></tr>'}).join("")
++'</table></div>'
++'<h3>💻 本機虛擬機逐步安裝檢查清單</h3>'+checkListHTML("vmChecks",VM_STEPS)
++'<h3>☁️ Azure 沙盒任務逐步清單（成本守門）</h3>'+checkListHTML("sandboxChecks",SANDBOX_STEPS)
++'<div class="callout"><strong>成本守門：</strong>本機 VM 用評估版唔使錢；Azure 先用 Learn 免費沙盒，真帳戶練習完即刪 Resource Group。唔好為 Lab 買貴平台。</div>'}
+/* --- 3) 語音質素 --- */
+function pickVoice(kind){if(!("speechSynthesis" in window))return null;
+var vs=speechSynthesis.getVoices(),want=kind==="en"?prefs().voiceEn:prefs().voiceYue;
+if(want){var hit=vs.filter(function(v){return v.name===want})[0];if(hit)return hit}
+var pool=vs.filter(function(v){return kind==="en"?/^en/i.test(v.lang):/zh[-_]HK|yue|Cantonese/i.test(v.lang+" "+v.name)});
+if(kind!=="en"&&!pool.length)pool=vs.filter(function(v){return /^zh/i.test(v.lang)});
+return pool[0]||null}
+function voiceOptionsHTML(kind){if(!("speechSynthesis" in window))return '<option value="">呢部裝置唔支援朗讀</option>';
+var vs=speechSynthesis.getVoices().filter(function(v){return kind==="en"?/^en/i.test(v.lang):/zh|yue|Cantonese/i.test(v.lang+" "+v.name)});
+var cur=kind==="en"?prefs().voiceEn:prefs().voiceYue;
+var h='<option value="">自動揀（裝置預設'+(kind==="en"?"英文":"廣東話/中文")+'聲音）</option>';
+h+=vs.map(function(v){return '<option value="'+esc(v.name)+'"'+(cur===v.name?" selected":"")+'>'+esc(v.name)+'（'+esc(v.lang)+'）</option>'}).join("");
+if(!vs.length)h+='<option value="" disabled>裝置未提供'+(kind==="en"?"英文":"中文")+'聲音，請檢查系統語音設定</option>';
+return h}
+function setVoicePref(kind,val){if(kind==="en")prefs().voiceEn=val;else prefs().voiceYue=val;save();toast("✅ 已儲存朗讀聲音選擇。")}
+function testSpeak(kind){if(kind==="en")speakEnglish("The domain controller must synchronize time with the PDC emulator.");
+else speakText("呢句係廣東話朗讀測試。記住：分行用 RODC，FSMO 五大角色唔好亂搶佔。")}
+function voiceSettingsHTML(){var p=prefs();
+return '<label class="flabel" for="voiceYueSel">廣東話／中文朗讀聲音（列出裝置可用聲音）</label>'
++'<select class="prefsel" id="voiceYueSel" onchange="setVoicePref(\'yue\',this.value)">'+voiceOptionsHTML("yue")+'</select>'
++'<label class="flabel" for="voiceEnSel">英文朗讀聲音</label>'
++'<select class="prefsel" id="voiceEnSel" onchange="setVoicePref(\'en\',this.value)">'+voiceOptionsHTML("en")+'</select>'
++'<label class="flabel" for="speakRateRange">語速：<span id="speakRateVal">'+(p.speakRate||0.95)+'</span>x（慢啲易跟讀）</label>'
++'<input type="range" id="speakRateRange" min="0.6" max="1.4" step="0.05" value="'+(p.speakRate||0.95)+'" style="width:100%;min-height:44px" oninput="prefs().speakRate=parseFloat(this.value);document.getElementById(\'speakRateVal\').textContent=this.value;save()">'
++'<label class="flabel" for="speakPitchRange">音調：<span id="speakPitchVal">'+(p.speakPitch||1)+'</span>（1.0 係自然聲）</label>'
++'<input type="range" id="speakPitchRange" min="0.7" max="1.3" step="0.05" value="'+(p.speakPitch||1)+'" style="width:100%;min-height:44px" oninput="prefs().speakPitch=parseFloat(this.value);document.getElementById(\'speakPitchVal\').textContent=this.value;save()">'
++'<div class="btnrow"><button class="btn primary" onclick="testSpeak(\'yue\')">🔊 測試廣東話句</button>'
++'<button class="btn" onclick="testSpeak(\'en\')">🔊 Test English sentence</button>'
++'<button class="btn" onclick="if(\'speechSynthesis\' in window)speechSynthesis.cancel()">⏹️ 停止朗讀</button></div>'
++'<p><small>iPhone/iPad 廣東話聲質素視 iOS 已下載聲音而定；想要更好聲，可去系統「設定 ➔ 輔助使用 ➔ 語音內容 ➔ 聲音」下載增強版廣東話聲音，再返嚟揀。選擇只存呢部裝置。</small></p>'}
+if("speechSynthesis" in window&&speechSynthesis.addEventListener){speechSynthesis.addEventListener("voiceschanged",function(){if(route.zone==="improve")render()})}
+/* --- 4) AI 答案核實 --- */
+function aiGuardHTML(){return '<div class="callout" style="margin-top:12px"><strong>🔎 AI 答案核實清單（用之前逐項核對）</strong>'
++'<ul style="margin:8px 0"><li>⬜ 關鍵功能名／指令去官方文件查證：'+officialLinkHTML("study")+'</li>'
++'<li>⬜ 限制條件（only / must / without / least privilege）同 AI 講嘅一致</li>'
++'<li>⬜ Port、數字、角色名逐個對照官方筆記專區</li>'
++'<li>⬜ AI 出嘅題目已標【難度】【考點】，未標就當未核實，唔好背</li></ul>'
++'<p><small>⚠️ AI 生成內容未經官方核實，唔保證正確。Key 只存裝置、匯出剔除；本地 Ollama/LM Studio 完全本機唔上傳。</small></p>'
++'<div class="btnrow"><button class="btn small" onclick="go(\'officialnotes\')">📘 官方筆記對照</button><button class="btn small" onclick="go(\'improve\')">🔧 AI 核實專區</button></div></div>'}
+var AI_VERIFY_STEPS=[["official","關鍵功能名/指令已去 Microsoft Learn 官方文件查證"],
+["limits","限制條件（only/must/without/least）同題目一致，無俾 AI 講漏"],
+["numbers","Port、數字、角色名逐個對照官方筆記"],
+["label","AI 題目已標難度同考點，先入錯題本/翻卡"],
+["dumps","確認唔係 exam dumps/洩漏題來源，唔背來歷不明答案"]];
+function aiVerifyHTML(){return '<p>所有 AI 回答（蘇格拉底導師、錯題深挖、每日計劃）而家自動附官方連結同呢張核實清單；AI 生成題目會標明【難度】【考點】。</p>'
++checkListHTML("aiVerify",AI_VERIFY_STEPS)
++'<div class="btnrow"><button class="btn primary" onclick="go(\'aistudy\')">🤖 去 AI 蘇格拉底導師</button>'
++'<a class="btn" href="'+LEARN_URL+'" target="_blank" rel="noopener">📘 官方 Study Guide ↗</a>'
++'<button class="btn" onclick="go(\'officialnotes\')">📘 官方筆記中英對照</button></div>'}
+/* --- 5) 內容新鮮度 --- */
+var ZONE_NAMES={home:"課程總覽",mod:"核心模塊",mock:"模擬考場",cards:"翻卡錯題",ai:"AI 分析",aistudy:"AI 導師",virtuallab:"虛擬 Lab",labs:"Lab 庫",officialnotes:"官方筆記",resources:"資源中心",hkbooking:"香港報名",improve:"改善中心",optimize:"優化建議",cloud:"雲端同步",prefs:"個人化"};
+function freshStripHTML(){var name=ZONE_NAMES[route.zone]||"本專區";
+return '<section class="card" style="padding:14px 18px"><p style="margin:0"><small>🗓️ <strong>'+esc(name)+'</strong>內容核實日期：'+VERIFIED_DATE+'（'+daysSince(VERIFIED_DATE)+' 日前）｜考綱修訂提示：逢星期一、四掃描官方更新；如 Microsoft Study Guide 有修訂，以官方最新版為準，平台會跟住更新覆蓋地圖。'
++' <button class="btn small" onclick="go(\'freshness\')">睇逐考點新鮮度</button></small></p></section>'}
+function freshnessZonesHTML(){var names=Object.keys(ZONE_NAMES);
+return '<div class="tablewrap"><table><tr><th>專區</th><th>核實日期</th><th>狀態</th></tr>'
++names.map(function(z){var age=daysSince(VERIFIED_DATE);
+return '<tr><td>'+esc(ZONE_NAMES[z])+'</td><td>'+VERIFIED_DATE+'（'+age+' 日前）</td><td>'+(age>90?'<span class="tag">⚠️ 可能過期，去官方對照</span>':'<span class="tag green">✓ 新鮮</span>')+'</td></tr>'}).join("")
++'</table></div><div class="callout blue"><strong>考綱修訂提示位：</strong>目前未記錄官方考綱修訂。逢星期一、四掃描核實 Study Guide 同考試頁；有修訂會喺呢度同更新通知中心標明受影響模塊，唔會靜靜雞改內容。'
++'<div class="btnrow"><a class="btn small" href="'+LEARN_URL+'" target="_blank" rel="noopener">官方 Study Guide ↗</a><a class="btn small" href="'+EXAM_URL+'" target="_blank" rel="noopener">官方考試頁 ↗</a><button class="btn small" onclick="go(\'freshness\')">逐考點核實日期</button></div></div>'}
+/* --- 6) 社群真人支援 --- */
+function communityHTML(){var tplZh="【AZ-802 溫習問題】\n考點：（例：RODC 密碼複寫政策）\n我嘅理解：（寫你而家點諗）\n卡住位：（邊度唔明，例：點解唔快取 Domain Admins？）\n已查官方文件：（貼 Learn 連結同段落）\n想問：（一條具體問題）";
+var tplEn="Subject: AZ-802 study question - [topic, e.g. RODC password replication]\nMy understanding: ...\nWhere I am stuck: ...\nOfficial doc I checked: [Microsoft Learn link + section]\nMy specific question: ...";
+return '<p>卡關唔好自己死諗：官方社群有真人（包括 Microsoft 員工同 MVP）答。提問前先查官方文件，問題越具體，答得越快。</p>'
++'<div class="grid"><div class="mini"><h4>💬 Microsoft Tech Community</h4><p>Windows Server 官方討論區，適合概念同實務問題。</p><p><a class="btn" href="https://techcommunity.microsoft.com/category/windows-server" target="_blank" rel="noopener">去 Tech Community ↗</a></p></div>'
++'<div class="mini"><h4>❓ Microsoft Learn Q&amp;A</h4><p>官方問答，適合考試範圍同 Learn 內容問題。</p><p><a class="btn" href="https://learn.microsoft.com/en-us/answers/" target="_blank" rel="noopener">去 Learn Q&amp;A ↗</a></p></div></div>'
++'<h4>✍️ 提問範本（中文）</h4><pre id="tplZh">'+esc(tplZh)+'</pre><p><button class="btn small" onclick="copyText(document.getElementById(\'tplZh\').textContent,this)">複製中文範本</button></p>'
++'<h4>✍️ Question template (English)</h4><pre id="tplEn">'+esc(tplEn)+'</pre><p><button class="btn small" onclick="copyText(document.getElementById(\'tplEn\').textContent,this)">Copy English template</button></p>'
++'<div class="callout"><strong>安全提問：</strong>唔好貼公司/學校內部資料、真實帳號密碼、證書編號；唔好問或分享 exam dumps（洩漏題），會被刪帖兼違反考試規則。</div>'}
+/* --- 7) 跨裝置同步體驗 --- */
+function syncStatusText(){var c=(typeof cloudState==="function")?cloudState():{},age=backupAge();
+var last=c.lastSync?String(c.lastSync).slice(0,10):"";
+if(age===null&&!last)return "☁️ 未備份，建議匯出一次";
+if(age!==null&&age>14)return "🔴 上次備份 "+age+" 日前，請盡快備份";
+if(age!==null&&age>7)return "🟡 上次備份 "+age+" 日前，建議本週備份";
+return "🟢 已備份"+(last?"（"+last+(c.lastProvider?"・"+c.lastProvider:"")+"）":age!==null?"（"+age+" 日前）":"")}
+function syncHTML(){var c=cloudState(),age=backupAge();
+return '<p><span class="tag '+(age!==null&&age<=7?"green":"")+'">'+esc(syncStatusText())+'</span></p>'
++'<p>上次同步：<strong>'+(c.lastSync?esc(String(c.lastSync).replace("T"," ").slice(0,16))+"（"+esc(c.lastProvider||"")+"）":"未記錄")+'</strong>｜上次備份：<strong>'+(age===null?"未記錄":age+" 日前")+'</strong></p>'
++(age===null||age>7?'<div class="callout"><strong>⏰ 備份提醒：</strong>'+(age===null?"未記錄過備份":"已 "+age+" 日無備份")+'。換機或清瀏覽器資料前，匯出一次 JSON 最穩陣。<p><button class="btn primary" onclick="exportJSON();markBackup()">⬇ 而家匯出 JSON 並記錄</button></p></div>'
+:'<div class="callout green">✅ 備份新鮮。保持每星期一次，考前一星期每日一次。</div>')
++'<h4>🔀 兩部裝置進度唔一致？三步解決（唔好直接覆蓋）</h4><ol>'
++'<li>兩部裝置各自先匯出 JSON（留底，唔怕揀錯）。</li>'
++'<li>去「多裝置智能合併」匯入另一部嘅檔案，平台會合併完成模塊、錯題、翻卡，唔會用舊蓋新。</li>'
++'<li>合併後核對三樣：考試日期、完成模塊數、錯題數；啱晒先喺另一部再匯入合併版。</li></ol>'
++'<div class="btnrow"><button class="btn primary" onclick="go(\'cloud\')">☁️ 雲端同步／智能合併</button>'
++'<button class="btn" onclick="go(\'migrate\')">🧳 備份遷移精靈</button>'
++'<button class="btn" onclick="exportJSON();markBackup()">⬇ 匯出備份 JSON</button></div>'
++'<p><small>誠實標示：平台無後端，唔係即時自動同步；靠你自己 Drive/OneDrive 或 JSON 傳送。AI Key 同雲端 Client ID 永遠唔入備份檔。</small></p>'}
+/* --- 改善中心主頁 --- */
+function viewImprove(){var secs=[
+["imp1","1️⃣ 題目難度校準（最優先）",diffStatsHTML()+officialCalibReminderHTML()+mockDiffDistHTML()+'<div class="btnrow"><button class="btn primary" onclick="go(\'official\')">📏 官方練習分校準</button><button class="btn" onclick="go(\'mock\')">🏆 模擬考場</button></div>'],
+["imp2","2️⃣ 真實環境手感",realEnvHTML()+'<div class="btnrow"><button class="btn primary" onclick="go(\'virtuallab\')">🖥️ 虛擬設定 Lab</button><button class="btn" onclick="go(\'labs\')">🧪 Lab 庫（30+）</button></div>'],
+["imp3","3️⃣ 語音質素（聲音選擇・語速音調）",voiceSettingsHTML()],
+["imp4","4️⃣ AI 答案核實",aiVerifyHTML()],
+["imp5","5️⃣ 內容新鮮度",freshnessZonesHTML()],
+["imp6","6️⃣ 社群真人支援",communityHTML()],
+["imp7","7️⃣ 跨裝置同步體驗",syncHTML()]];
+var h='<section class="card"><h2>🔧 下一輪改善中心（七項按優先次序）</h2>'
++'<p class="lead">同市面溫習系統比對後嘅改善空間，全部按優先次序落實：難度校準 ➔ 真機手感 ➔ 語音 ➔ AI 核實 ➔ 新鮮度 ➔ 社群 ➔ 同步。全部功能、進度、移動端版面保留，無廣告。</p>'
++'<div class="btnrow">'+secs.map(function(s){return '<button class="btn small" onclick="document.getElementById(\''+s[0]+'\').scrollIntoView()">'+esc(s[1].split("（")[0])+'</button>'}).join("")+'</div></section>';
+secs.forEach(function(s){h+='<section class="card" id="'+s[0]+'"><h2>'+esc(s[1])+'</h2>'+s[2]+'</section>'});
+return h}
+/* --- 優化建議頁（自動提優化建議＋已完成紀錄）--- */
+function autoSuggestions(){var out=[],st=improveState(),age=backupAge();
+var off=(S.officialScores||[]),lastOff=off[off.length-1];
+if(!lastOff||daysSince(lastOff.date)>14)out.push(["P1","做一次官方 Practice Assessment 校準難度","平台難度係本機校準，官方分先反映真水平","official","去官方校準"]);
+var hard=Object.keys(st.qStats).filter(function(k){var r=st.qStats[k];return r.a>=2&&r.c/r.a<0.5}).length;
+if(hard)out.push(["P1","專攻 "+hard+" 個對你最難嘅題眼","答對率低過 50%，弱點組卷集中練最有效","weakquiz","去弱點組卷"]);
+if(age===null||age>7)out.push(["P2","備份進度（"+(age===null?"未備份":age+" 日無備份")+"）","換機/清資料唔怕唔見紀錄","migrate","去備份精靈"]);
+if(!prefs().voiceYue)out.push(["P2","揀一個廣東話朗讀聲音並測試","裝置預設聲未必最清楚，揀啱聲跟讀效果好啲","improve","去語音設定"]);
+var vmDone=VM_STEPS.filter(function(s){return st.vmChecks[s[0]]}).length;
+if(vmDone<VM_STEPS.length)out.push(["P2","完成本機虛擬機安裝清單（"+vmDone+"/"+VM_STEPS.length+"）","真機手感係模擬 Lab 補唔到嘅部分","improve","去真機清單"]);
+if(doneCount()<10)out.push(["P3","完成下一個模塊（已完成 "+doneCount()+"/10）","跟今日任務一步一步行，唔跳步","home","去今日任務"]);
+if(!out.length)out.push(["P3","保持節奏：每星期官方校準＋備份一次","各項狀態健康，維持就係最好嘅優化","home","去今日任務"]);
+return out}
+var NEXT_SUGGESTIONS=[
+["1","真機介面截圖/短片引導","虛擬 Lab 同真 Server 畫面對照再直觀啲","需真機素材製作，唔用未授權截圖","建議中"],
+["2","題目難度跨考生校準","有大量作答數據先校準到真難度","涉及私隱，預設唔上傳作答數據，需用家同意先考慮","建議中"],
+["3","廣東話真人錄音考點卡","裝置 TTS 質素參差，真人聲更易記","需錄音製作同逐句核實","建議中"],
+["4","AI 答案雙模型交叉核實","兩個模型答案不一致時自動標警示","需用家自帶第二個 Key，成本自付明示","建議中"],
+["5","考綱修訂自動對照提示","官方 Study Guide 更新時標出改咗邊啲考點","靠星期一、四掃描，唔係即時","建議中"],
+["6","社群精華帖人工整理","Tech Community 高質答覆整理入資源庫","逐條人工核實，唔抄 dumps 討論","建議中"],
+["7","跨裝置即時同步評估","而家靠 Drive/JSON，唔係即時同步","需後端同帳號，私隱/成本要先評估批准","建議中"],
+["8","iPad/iPhone 真機驗收清單","朗讀、定位、加入主畫面逐項真機試","需用家真機配合回報","建議中"]];
+var DONE_LOG=[
+["v14（2026-12-19）","下一輪改善七項：題目難度本機校準＋考點標籤、真機介面對照＋VM/Azure 清單、語音聲音選擇＋語速音調、AI 核實清單＋官方連結、每專區核實日期＋考綱修訂提示位、社群連結＋提問範本、同步狀態＋衝突三步引導；加優化建議頁"],
+["v13（2026-12-19）","考試計時分析（每題秒數/平均/配速）、課堂式引導學習、診斷・每日考點・證書・導覽十項、香港報名指引"],
+["v12 前（2026-12-19）","零基礎路徑、記憶強化中心、Case 處理室＋Reference、Lab 庫 30+、虛擬設定 Lab、官方筆記中英對照、十項加強、十個溫習工具、資源配套、AI 蘇格拉底導師、引導答題、市面比對"],
+["更早批次","真實考場仿真、費曼講解、生字本、QR 傳送、報考助手、學習節奏、Lab 驗證器、弱點組卷、官方分校準、聽寫、每週報告、加密備份、更新通知、考綱審計、概念地圖、微學習、全平台搜尋、新鮮度、徽章、備份遷移、影片清單、日數規劃、多裝置合併、語音溫習、作戰室、導師報告、雲端同步、個人化設定"]];
+function viewOptimize(){var auto=autoSuggestions();
+var h='<section class="card"><h2>💡 優化建議（自動提出＋下一輪清單）</h2>'
++'<p class="lead">平台按你嘅學習數據自動提建議；下面係下一輪改善清單同優先次序，同已完成優化紀錄，方便你睇到持續改善。建議唔等於已批准，要做邊項你講聲就排入下一輪。</p>'
++'<h3>🤖 按你而家狀態自動建議</h3><div class="grid">'
++auto.map(function(a){return '<div class="mini"><span class="tag">'+esc(a[0])+'</span><h4>'+esc(a[1])+'</h4><p>'+esc(a[2])+'</p><button class="btn small primary" onclick="go(\''+a[3]+'\')">'+esc(a[4])+'</button></div>'}).join("")
++'</div><h3>📋 下一輪建議清單（按優先次序）</h3><div class="tablewrap"><table><tr><th>優先</th><th>建議</th><th>點解值得做</th><th>依賴／限制</th><th>狀態</th></tr>'
++NEXT_SUGGESTIONS.map(function(r){return '<tr><td>'+esc(r[0])+'</td><td><strong>'+esc(r[1])+'</strong></td><td>'+esc(r[2])+'</td><td>'+esc(r[3])+'</td><td><span class="tag blue">'+esc(r[4])+'</span></td></tr>'}).join("")
++'</table></div><h3>✅ 已完成優化紀錄</h3>'
++DONE_LOG.map(function(r){return '<div class="mini" style="margin-bottom:10px"><h4>'+esc(r[0])+'</h4><p>'+esc(r[1])+'</p></div>'}).join("")
++'<div class="btnrow"><button class="btn primary" onclick="go(\'improve\')">🔧 去改善中心</button><button class="btn" onclick="go(\'updates\')">🔔 更新通知中心</button></div></section>';
+return h}
+
+
 applyPrefs();
 if(!storageOK)showStorageWarning();
 var startZone=prefs().startPage;
