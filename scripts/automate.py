@@ -3,7 +3,7 @@
 import hashlib, json, pathlib, subprocess, sys, zipfile, datetime
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-VERSION = "1.3.0"
+VERSION = "1.3.1"
 NAME = f"az802-interactive-academy-v{VERSION}"
 
 def main():
@@ -14,7 +14,7 @@ def main():
         return 1
     dist = ROOT / "dist"; dist.mkdir(exist_ok=True)
     zip_path = dist / f"{NAME}.zip"
-    include = ["index.html", "README.md", "CHANGELOG.md", "LICENSE",
+    include = ["index.html", "version.json", "README.md", "CHANGELOG.md", "LICENSE",
                "manifest.webmanifest", "assets/icon.svg"]
     with zipfile.ZipFile(zip_path, "w", zipfile.ZIP_DEFLATED) as z:
         for rel in include:

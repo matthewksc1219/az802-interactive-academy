@@ -21,12 +21,27 @@ for kw in ["AZ-802", "localStorage", "Mod 01", "Mod 10", "模擬", "錯題", "�
            "微學習", "里程碑", "備份遷移", "概念依賴", "全平台搜尋", "信心預測",
            "內容新鮮度", "PowerShell 判讀", "Case Study",
            "智能合併", "錯題變體", "語音溫習", "校準閉環", "作戰室",
-           "導師報告", "離線包", "成就分享", "術語強化", "考後銜接"]:
+           "導師報告", "離線包", "成就分享", "術語強化", "考後銜接",
+           "新版本提示", "version.json", "稍後 7 日", "跳過此版本"]:
     check(f"關鍵內容存在：{kw}", kw in html)
 
 for f in ["README.md", "CHANGELOG.md", "LICENSE", ".gitignore",
-          "manifest.webmanifest", "assets/icon.svg", "scripts/automate.py"]:
+          "manifest.webmanifest", "assets/icon.svg", "scripts/automate.py", "version.json"]:
     check(f"倉庫檔案存在：{f}", (ROOT / f).is_file())
+
+
+# 漏 code 檢查：script 標籤配對、頁面可見文字無程式碼（防外部注入截斷 script）
+import json as _json
+check("script 標籤配對", html.count("<script") == html.count("</script>"),
+      f"開 {html.count('<script')} / 閉 {html.count('</script>')}")
+visible = re.sub(r"<script.*?</script>", "", html, flags=re.S)
+visible = re.sub(r"<style.*?</style>", "", visible, flags=re.S)
+code_leaks = [r"function\s+\w+\s*\(", r"var\s+blob\s*=", r"document\.createElement",
+              r"URL\.createObjectURL", r"todayStr\(\)", r"viewEncSync"]
+leaked = [p for p in code_leaks if re.search(p, visible)]
+check("頁面無漏出程式碼文字", not leaked, str(leaked))
+_vj = ROOT / "version.json"
+check("version.json 版本正確", _vj.is_file() and _json.loads(_vj.read_text(encoding="utf-8")).get("version") == "v8")
 
 # 密鑰 / 私隱掃描：唔可以夾帶真 Key、密碼、私人進度
 secret_patterns = [

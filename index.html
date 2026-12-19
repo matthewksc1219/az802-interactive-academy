@@ -26,7 +26,7 @@
   --red:#ff9d94;--redbg:#3d1714;--green:#7fe0ae;--greenbg:#123324;--code:#071120;--shadow:none}
 }
 *{box-sizing:border-box}
-html{scroll-behavior:smooth}
+html{scroll-behavior:auto}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:"Segoe UI","PingFang HK","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;font-size:var(--fs);line-height:1.65;padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
 body.big{--fs:19px}
@@ -134,7 +134,8 @@ label.flabel{font-weight:700;display:block;margin:14px 0 6px}
 .face .big{font-size:1.5em;font-weight:800;line-height:1.4}
 .face small{opacity:.85}
 .flashbtns{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:14px}
-select{min-height:44px;padding:8px 12px;border:1.5px solid var(--line);border-radius:11px;background:var(--panel2);font-weight:600}
+select{min-height:44px;padding:8px 12px;border:1.5px solid var(--line);border-radius:11px;background:var(--panel2);font-weight:600;max-width:100%;box-sizing:border-box}
+input,textarea{max-width:100%;box-sizing:border-box}
 .timer{font-size:1.6em;font-weight:800;font-variant-numeric:tabular-nums}
 .timer.low{color:var(--red)}
 .scorebar{display:flex;align-items:center;gap:12px;margin:8px 0}
@@ -167,6 +168,9 @@ select{min-height:44px;padding:8px 12px;border:1.5px solid var(--line);border-ra
 .topnote{display:none}
 .thumbbar{display:none}
 .navclose{display:none}
+.updatebar{position:fixed;left:12px;right:12px;bottom:calc(12px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));z-index:95;max-width:680px;margin:0 auto;background:var(--panel);border:2px solid var(--blue2);border-radius:14px;padding:12px 14px;box-shadow:0 8px 28px rgba(16,35,60,.22);display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.updatebar p{flex:1 1 220px;margin:0;font-weight:700}
+.updatebar .btn{min-height:44px}
 img,svg,video,canvas,iframe{max-width:100%}
 main,.card,.mini,.qcard{min-width:0;overflow-wrap:break-word}
 th,td{overflow-wrap:anywhere}
@@ -201,11 +205,13 @@ a{overflow-wrap:anywhere}
 }
 /* iPad 直向 + iPhone：抽屜導航、拇指熱區、大觸控 */
 @media (max-width:980px){
+  html{scroll-padding-bottom:calc(100px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
   body{padding-bottom:calc(82px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
   .layout{max-width:820px;margin:0 auto;padding:16px 18px 40px}
   .thumbbar{display:grid;grid-template-columns:repeat(4,1fr);position:fixed;left:0;right:0;bottom:0;z-index:90;background:var(--panel);border-top:2px solid var(--blue2);padding:6px 6px calc(6px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));gap:6px}
   .thumbbar button{min-height:58px;border-radius:12px;border:1.5px solid var(--line);background:var(--panel2);font-weight:800;font-size:.95em;padding:6px 2px;line-height:1.35}
   .thumbbar button:active{background:var(--blue2);color:#fff}
+  .updatebar{bottom:calc(92px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
   aside.nav{padding:calc(14px + env(safe-area-inset-top,0px)) 14px calc(24px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
   .navclose{display:flex;width:100%;min-height:48px;align-items:center;justify-content:space-between;background:var(--panel2);border:1.5px solid var(--line);border-radius:11px;padding:10px 14px;font-weight:800;margin-bottom:8px}
   .navbtn{min-height:48px;padding:11px 10px}
@@ -2955,49 +2961,7 @@ return '<section class="card"><h2>📰 每週學習報告</h2>'
 function downloadWeekly(kind){
 var content,type,name;
 if(kind==="html"){
-content='<!doctype html><html lang="zh-Hant-HK"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>AZ-802 每週學習報告</title><style>body{font-family:sans-serif;max-width:720px;margin:24px auto;padding:0 18px;line-height:1.7;color:#10233c}pre{white-space:pre-wrap;background:#f4f8fc;padding:18px;border-radius:12px}</style></head><body><h1>AZ-802 每週學習報告</h1><pre>'+esc(weeklyText())+'</pre><p>用瀏覽器列印功能可存 PDF。報告唔含 AI Key 同個人身份資料。</p>
-<!-- update-check:start -->
-<script>
-(function(){try{
-var CUR="1.3.0",REPO="matthewksc1219/az802-interactive-academy",REMOTE=1;
-var K="uc2_"+REPO.replace(/\W/g,"_");
-function ls(k,v){try{if(v===undefined)return localStorage.getItem(K+k);localStorage.setItem(K+k,v)}catch(e){return null}}
-function lang(){try{for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(/lang|locale|language/i.test(k)){var v=localStorage.getItem(k)||"";if(/en/i.test(v))return"en";if(/hans|zh-cn|sc/i.test(v))return"zh-Hans";if(/hant|zh/i.test(v))return"zh-Hant"}}}catch(e){}
-var l=(document.documentElement.lang||"").toLowerCase();if(l.indexOf("en")===0)return"en";if(l.indexOf("hans")>-1||l==="zh-cn")return"zh-Hans";return"zh-Hant"}
-var T={"zh-Hant":{t:"有新版本",u:"立即更新",l:"稍後提醒",s:"跳過此版",c:"關閉",f:"檢查頻率",d:"每日",w:"每週",o:"關閉檢查"},
-"zh-Hans":{t:"有新版本",u:"立即更新",l:"稍后提醒",s:"跳过此版",c:"关闭",f:"检查频率",d:"每日",w:"每周",o:"关闭检查"},
-"en":{t:"New version available",u:"Update now",l:"Remind me later",s:"Skip this version",c:"Close",f:"Check frequency",d:"Daily",w:"Weekly",o:"Off"}};
-function cmp(a,b){a=a.replace(/^v/,"").split(".").map(Number);b=b.replace(/^v/,"").split(".").map(Number);for(var i=0;i<3;i++){if((a[i]||0)!==(b[i]||0))return(a[i]||0)-(b[i]||0)}return 0}
-function show(info){if(document.getElementById("uc2-banner"))return;var L=lang(),t=T[L];
-var notes=(info.notes&&(info.notes[L]||info.notes["zh-Hant"]))||"";
-var bar=document.createElement("div");bar.id="uc2-banner";bar.setAttribute("role","status");bar.setAttribute("aria-live","polite");
-bar.style.cssText="position:fixed;left:12px;right:12px;bottom:12px;z-index:99999;background:#123332;color:#fff;border-radius:16px;padding:14px 16px;box-shadow:0 8px 30px rgba(0,0,0,.35);font-size:16px;line-height:1.5;max-width:720px;margin:0 auto";
-function btn(label,fn,primary){var b=document.createElement("button");b.textContent=label;b.style.cssText="min-height:48px;padding:10px 16px;border-radius:12px;border:1px solid rgba(255,255,255,.5);cursor:pointer;font-size:16px;"+(primary?"background:#f59e0b;color:#111;border-color:transparent;font-weight:700":"background:transparent;color:#fff");b.onclick=fn;return b}
-var head=document.createElement("div");head.style.cssText="font-weight:700;font-size:18px";head.textContent="🔔 "+t.t+" v"+info.version;
-var body=document.createElement("div");body.textContent=notes;body.style.margin="4px 0 10px";
-var row=document.createElement("div");row.style.cssText="display:flex;flex-wrap:wrap;gap:8px";
-row.appendChild(btn(t.u,function(){if(info.url&&REMOTE){window.open(info.url,"_blank","noopener")}else{location.reload()}},true));
-row.appendChild(btn(t.l,function(){ls("_snooze",String(Date.now()+7*864e5));bar.remove()}));
-row.appendChild(btn(t.s,function(){ls("_skip",info.version);bar.remove()}));
-var freq=ls("_freq")||"daily";
-var fb=btn(t.f+": "+(freq==="weekly"?t.w:freq==="off"?t.o:t.d),function(){var n=freq==="daily"?"weekly":freq==="weekly"?"off":"daily";ls("_freq",n);fb.textContent=t.f+": "+(n==="weekly"?t.w:n==="off"?t.o:t.d);freq=n});
-row.appendChild(fb);
-row.appendChild(btn("✕ "+t.c,function(){bar.remove()}));
-bar.appendChild(head);if(notes)bar.appendChild(body);bar.appendChild(row);document.body.appendChild(bar)}
-function check(){var freq=ls("_freq")||"daily";if(freq==="off")return;
-var last=+ls("_last")||0,span=freq==="weekly"?7*864e5:864e5;if(Date.now()-last<span)return;
-var urls=[];if(location.protocol==="http:"||location.protocol==="https:")urls.push("version.json");
-if(REMOTE)urls.push("https://raw.githubusercontent.com/"+REPO+"/main/version.json");
-if(!urls.length)return;ls("_last",String(Date.now()));
-(function next(i){if(i>=urls.length)return;fetch(urls[i],{cache:"no-store",credentials:"omit"}).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(info){
-if(!info||!info.version||cmp(info.version,CUR)<=0)return;
-if(ls("_skip")===info.version)return;if(Date.now()<(+ls("_snooze")||0))return;show(info)}).catch(function(){next(i+1)})})(0)}
-window.UpdateCheck={checkNow:function(){ls("_last","0");check()},setFrequency:function(f){ls("_freq",f)},current:CUR};
-setTimeout(check,2500);
-}catch(e){}})();
-</script>
-<!-- update-check:end -->
-</body></html>';
+content='<!doctype html><html lang="zh-Hant-HK"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>AZ-802 每週學習報告</title><style>body{font-family:sans-serif;max-width:720px;margin:24px auto;padding:0 18px;line-height:1.7;color:#10233c}pre{white-space:pre-wrap;background:#f4f8fc;padding:18px;border-radius:12px}</style></head><body><h1>AZ-802 每週學習報告</h1><pre>'+esc(weeklyText())+'</pre><p>用瀏覽器列印功能可存 PDF。報告唔含 AI Key 同個人身份資料。</p></body></html>';
 type="text/html;charset=utf-8";name="az802-weekly-"+todayStr()+".html";
 }else{content=weeklyText();type="text/plain;charset=utf-8";name="az802-weekly-"+todayStr()+".txt"}
 var blob=new Blob([content],{type:type});var a=document.createElement("a");
@@ -3065,6 +3029,7 @@ r.readAsText(file);
 
 /* --- 10 更新通知中心 --- */
 var CHANGELOG=[
+{v:"v8 緊急修復＋新版本提示",date:"2026-12-19",items:["修復部署版頁面漏出程式碼：新版本提示改為內置於平台主程式，唔再靠外部注入截斷 script","新版本提示：每日最多查一次、底部溫和提示、可立即更新／稍後 7 日／跳過此版本、離線或查唔到靜默唔騷擾","全站逐頁渲染驗證無漏 code、無空白、無溢出（手機＋桌面）"]},
 {v:"v7 第四批十項（按優先次序）",date:"2026-12-19",items:["多裝置同步智能合併：逐欄合併＋差異預覽，設定可揀保留本機或用匯入版","錯題變體題：換情境原創練習，答啱變體先算真清零","語音溫習模式：廣東話朗讀考點＋英文術語＋快測，通勤大掣","官方練習分校準閉環：預測區間＋弱點排序修正","考試日作戰室：最後 14 日一頁總覽","導師報告匯出：下載/複製/分享，剔除 Key 與個人資料","離線包版本標示與更新提示，進度保留","成就分享圖本機生成，成就只升不跌","英文術語間隔重溫＋聽寫跟讀一條龍，同步翻卡","考後銜接路線：AZ-800/CCNA 技能地圖與起步清單"]},
 {v:"v6 雲端同步＋個人化設定",date:"2026-12-19",items:["雲端同步中心三層：即用匯出/系統分享存入 Google Drive・OneDrive、桌面同步資料夾直接讀寫","進階自備 OAuth Client ID 直連 Drive API / Microsoft Graph（token 只留工作階段，真連線要用自己帳號實測）","還原衝突選擇：核對摘要揀還原/合併/保留現有，還原前自動備份","個人化設定中心：顯示名稱、提醒、主題字體、起始頁、底部四入口、首頁卡片排序、學習偏好，全部跟備份同步（剔除 Key/Client ID）"]},
 {v:"v5 第三批加強＋影片＋日數規劃",date:"2026-12-19",items:["考綱逐點覆蓋審計（每點≥2題，缺口標出）","Case Study 專項訓練場（逆向閱讀計時）","PowerShell 判讀專項三題型","概念依賴地圖","5 分鐘微學習語音快測","全平台搜尋","信心預測區間與達標差距","內容新鮮度標示","里程碑徽章與證書圖下載","備份遷移精靈","影片總清單（必看 Udemy/選看 YouTube 搜尋連結/Learn）","預備日數規劃工作量估算器三檔參考"]},
@@ -4582,7 +4547,7 @@ function viewCloud(){
 
 
 /* ============ 第四批十項（按優先次序，2026-12-19）============ */
-var APP_VERSION="v7",APP_VERSION_LABEL="v7 第四批十項（2026-12-19）";
+var APP_VERSION="v8",APP_VERSION_LABEL="v8 緊急修復＋新版本提示（2026-12-19）";
 function b4(){
   var st=b3("batch4",{});
   var def={variant:{},voice:{idx:0,sessions:0,attempts:0,correct:0,rate:0.95},
@@ -5064,6 +5029,87 @@ var startZone=prefs().startPage;
 if(startZone&&startZone!=="home")route.zone=startZone;
 renderNav();render();updateTop();
 checkReminder();setInterval(checkReminder,60000);
+/* ============ 新版本提示（內置於主程式，唔靠外部注入）============
+   每日最多查一次同源 version.json（格式 {"version":"v9"}，同 APP_VERSION 同一編號制）；
+   查唔到／離線／檔案開啟一律靜默。底部溫和提示：立即更新／稍後 7 日／跳過此版本。 */
+var UPDATE_LS_KEY="az802-update-check-v1";
+function updateState(){
+  try{return JSON.parse(localStorage.getItem(UPDATE_LS_KEY)||"{}")||{}}catch(e){return{}}
+}
+function saveUpdateState(st){
+  try{localStorage.setItem(UPDATE_LS_KEY,JSON.stringify(st))}catch(e){}
+}
+function versionNums(v){
+  var m=String(v||"").match(/\d+/g);
+  return m?m.map(function(n){return parseInt(n,10)}):[];
+}
+function isNewerVersion(remote,current){
+  var a=versionNums(remote),b=versionNums(current);
+  if(!a.length)return false;
+  for(var i=0;i<Math.max(a.length,b.length);i++){
+    var x=a[i]||0,y=b[i]||0;
+    if(x!==y)return x>y;
+  }
+  return false;
+}
+function showUpdateBar(remoteVersion){
+  if(document.getElementById("updateBar"))return;
+  var bar=document.createElement("div");
+  bar.className="updatebar";bar.id="updateBar";bar.setAttribute("role","status");
+  var p=document.createElement("p");
+  p.textContent="🔔 有新版本（"+remoteVersion+"）可用，更新後進度會保留。";
+  bar.appendChild(p);
+  function mkBtn(label,cls,fn){
+    var b=document.createElement("button");
+    b.type="button";b.className="btn small"+(cls?" "+cls:"");b.textContent=label;
+    b.addEventListener("click",fn);bar.appendChild(b);
+  }
+  mkBtn("立即更新","primary",function(){
+    var st=updateState();st.found="";saveUpdateState(st);
+    location.reload();
+  });
+  mkBtn("稍後 7 日","",function(){
+    var st=updateState();st.snoozeUntil=Date.now()+7*24*60*60*1000;saveUpdateState(st);
+    bar.remove();
+  });
+  mkBtn("跳過此版本","",function(){
+    var st=updateState();st.skipped=remoteVersion;st.found="";saveUpdateState(st);
+    bar.remove();
+  });
+  document.body.appendChild(bar);
+}
+function maybeShowUpdate(remoteVersion){
+  if(!remoteVersion||!isNewerVersion(remoteVersion,APP_VERSION))return;
+  var st=updateState();
+  if(st.skipped===remoteVersion)return;
+  if(st.snoozeUntil&&Date.now()<st.snoozeUntil)return;
+  showUpdateBar(remoteVersion);
+}
+function checkForUpdate(){
+  try{
+    if(location.protocol!=="http:"&&location.protocol!=="https:")return;
+    var host=location.hostname||"";
+    var ownSite=false;
+    try{ownSite=!!siteOrigin()&&siteOrigin()===location.protocol+"//"+host+(location.port?":"+location.port:"")}catch(e){}
+    if(!/\.github\.io$/i.test(host)&&host!=="localhost"&&host!=="127.0.0.1"&&!ownSite)return;
+    var st=updateState();
+    if(st.found)maybeShowUpdate(st.found);
+    if(st.lastCheck&&Date.now()-st.lastCheck<24*60*60*1000)return;
+    st.lastCheck=Date.now();saveUpdateState(st);
+    fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){
+      if(!r.ok)throw new Error("no version file");
+      return r.json();
+    }).then(function(j){
+      var remote=j&&(j.version||j.appVersion);
+      if(!remote)return;
+      var st2=updateState();
+      st2.found=isNewerVersion(remote,APP_VERSION)?String(remote):"";
+      saveUpdateState(st2);
+      maybeShowUpdate(st2.found);
+    }).catch(function(){/* 離線或未有 version.json：靜默，唔騷擾 */});
+  }catch(e){/* 靜默降級 */}
+}
+setTimeout(checkForUpdate,2500);
 </script>
 </body>
 </html>
