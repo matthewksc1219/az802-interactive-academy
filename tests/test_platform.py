@@ -19,7 +19,9 @@ check("檔案大小合理（>50KB）", len(html.encode()) > 50_000, str(len(html
 for kw in ["AZ-802", "localStorage", "Mod 01", "Mod 10", "模擬", "錯題", "翻卡",
            "影片總清單", "預備日數", "雲端同步", "個人化", "Google Drive", "OneDrive",
            "微學習", "里程碑", "備份遷移", "概念依賴", "全平台搜尋", "信心預測",
-           "內容新鮮度", "PowerShell 判讀", "Case Study"]:
+           "內容新鮮度", "PowerShell 判讀", "Case Study",
+           "智能合併", "錯題變體", "語音溫習", "校準閉環", "作戰室",
+           "導師報告", "離線包", "成就分享", "術語強化", "考後銜接"]:
     check(f"關鍵內容存在：{kw}", kw in html)
 
 for f in ["README.md", "CHANGELOG.md", "LICENSE", ".gitignore",

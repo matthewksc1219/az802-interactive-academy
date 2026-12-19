@@ -1,6 +1,6 @@
 # AZ-802 互動教學平台 · AZ802 Interactive Academy
 
-**版本 v1.2.0** ｜ 繁體中文學習、全英文考試應試 ｜ 單一檔案 WebApp（PWA）
+**版本 v1.3.0** ｜ 繁體中文學習、全英文考試應試 ｜ 單一檔案 WebApp（PWA）
 
 為剛完成 CCNA 網絡基礎、以繁體中文學習但應付全英文 Microsoft AZ-802 考試嘅考生而設嘅 All-in-One 互動學習平台。重疊網絡概念標註「承接 CCNA 已學基礎」，唔重複從零教；重心放喺 AD DS 與混合身份、儲存體與檔案服務、監控排錯／高可用／災難復原。
 
@@ -23,6 +23,7 @@
 - **移動端優化**：iPhone 頂部摺疊首屏見學習內容、底部拇指熱區；iPad 直向抽屜、橫向雙欄
 - **雲端同步中心**：進度備份可存入用家個人 Google Drive／OneDrive（系統分享、同步資料夾、或自備 OAuth Client ID 直連，唔收集密碼，備份剔除 AI Key，衝突由用家揀版本）
 - **個人化設定中心**：顯示名稱、每日分鐘、提醒、主題字體、起始頁、底部入口自訂、首頁卡片排序、學習偏好，設定隨備份同步
+- **第四批加強**：多裝置智能合併（逐欄合併唔怕覆蓋）、錯題變體題（答啱變體先算清零）、語音溫習模式、官方練習分校準閉環、考試日作戰室、導師報告匯出、離線包更新提示、成就分享圖、英文術語強化、考後銜接路線
 - **全站無廣告**：無廣告位、無付費去廣告開關
 
 ## 點開／點用
@@ -58,7 +59,7 @@ LICENSE                     授權與商標聲明
 python3 scripts/automate.py
 ```
 
-一鍵完成測試、密鑰／私隱掃描、打包 `dist/az802-interactive-academy-v1.2.0.zip`、計算 SHA-256 並生成 manifest。GitHub Actions 喺每次 push 自動跑同一流水線並上載打包 artifact（唔自動出公開 Release）。
+一鍵完成測試、密鑰／私隱掃描、打包 `dist/az802-interactive-academy-v1.3.0.zip`、計算 SHA-256 並生成 manifest。GitHub Actions 喺每次 push 自動跑同一流水線並上載打包 artifact（唔自動出公開 Release）。
 
 ## 授權
 

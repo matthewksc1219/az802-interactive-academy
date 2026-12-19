@@ -160,7 +160,7 @@ select{min-height:44px;padding:8px 12px;border:1.5px solid var(--line);border-ra
   .cmdrow .btn{width:100%}
 }
 
-/* --- iPhone / iPad 版面（常用裝置） --- */
+/* --- iPhone / iPad 版面（移動裝置優先） --- */
 .brandshort{display:none}
 .shortstatus{display:none}
 .topdetail{display:contents}
@@ -261,6 +261,7 @@ body.xl{--fs:22px}
 body.theme-light{--bg:#eef3f9;--panel:#ffffff;--panel2:#f4f8fc;--ink:#10233c;--muted:#52667d;--line:#cfdce9;--blue:#0b5cad;--blue2:#0078d4;--cyan:#0e7c86;--amber:#9a6200;--amberbg:#fff3d6;--red:#b42318;--redbg:#fdecea;--green:#137547;--greenbg:#e5f4ec;--code:#0d2137;--codeink:#d7ecff;--shadow:0 10px 30px rgba(11,60,110,.10)}
 body.theme-dark{--bg:#0a1522;--panel:#122338;--panel2:#0f1e31;--ink:#e8f1fa;--muted:#a9bccd;--line:#27425f;--blue:#5db2f5;--blue2:#2f9be8;--cyan:#4fd1c5;--amber:#ffcf7d;--amberbg:#3a2c10;--red:#ff9d94;--redbg:#3d1714;--green:#7fe0ae;--greenbg:#123324;--code:#071120;--codeink:#d7ecff;--shadow:none}
 .btnrow{display:flex;flex-wrap:wrap;gap:8px}
+.bigbtn{min-height:64px;font-size:1.08em;padding:14px 18px}
 .btnrow .btn{flex:1 1 auto}
 .prefsel{width:100%;min-height:48px;padding:9px 12px;border:1.5px solid var(--line);border-radius:11px;background:var(--panel2);font-weight:700}
 .btn[disabled]{opacity:.45;cursor:not-allowed}
@@ -314,8 +315,8 @@ body.theme-dark{--bg:#0a1522;--panel:#122338;--panel2:#0f1e31;--ink:#e8f1fa;--mu
 "use strict";
 /* ============ state: localStorage 自動持久化 + JSON 跨裝置備份 ============ */
 var LS_KEY="az802-progress-v1",LS_AGENTS_KEY="az802-agents-v1";
-var STATE_KEYS=["examDate","done","watched","notes","wrong","cards","mockScores","quizBest","quizState","retrain","srs","coverage","activity","battle","labDone","confStats","clearedWrong","dailyMins","dailyDone","a11y","wrongCause","causeLog","vocabBook","feynman","examSim","pomo","guard","postExam","booking","offline","labChecks","weakQuiz","mockReview","emergency","officialScores","dictation","weekly","updatesSeen","aiCoach","aiDaily","audit","caseDrill","psDrill","depMap","micro","searchHist","forecast","freshness","badges","migrate","planner","prefs","cloud"];
-function defaultState(){return {examDate:"",done:{},watched:{},notes:{},wrong:[],cards:{},mockScores:[],quizBest:{},quizState:{},retrain:{},srs:{},coverage:{},activity:{},battle:{},labDone:{},confStats:{sureRight:0,sureWrong:0,unsureRight:0,unsureWrong:0,guessRight:0,guessWrong:0},clearedWrong:0,dailyMins:60,dailyDone:{},a11y:{big:false,contrast:false,nomotion:false},wrongCause:{},causeLog:[],vocabBook:{},feynman:{mod:0,concept:0,text:"",attempts:[]},examSim:{set:0,idx:0,ans:{},conf:{},flags:{},locked:{},done:false,caseTab:"overview",learnQ:"",score:null},pomo:{focus:25,rest:5,sessions:0,totalMins:0},guard:{cards:2,used:{}},postExam:{},booking:{},offline:{},labChecks:{},weakQuiz:{history:[]},mockReview:[],emergency:{},officialScores:[],dictation:{attempts:0,correct:0,idx:0},weekly:{},updatesSeen:{},aiCoach:{roles:{concept:0,diagnose:0,lab:0,english:0,strategy:0},log:[]},aiDaily:{},audit:{},caseDrill:{history:[]},psDrill:{stats:{}},depMap:{},micro:{sessions:0,correct:0,last:""},searchHist:{recent:[]},forecast:{},freshness:{checked:{}},badges:{earned:{},certName:""},migrate:{steps:{},lastBackup:""},planner:{dailyMins:90},prefs:{name:"",remindOn:false,remindTime:"20:00",lastRemind:"",theme:"system",fontSize:"normal",startPage:"home",thumb:["home","quiz","cards","weakquiz"],homeCards:["videos","planner","micro","search","cloud","prefs"],homeHidden:{},intensity:"standard",priority:"weak",videoSpeed:"1.25",quizBatch:10,confOn:true,speakOn:true,speakRate:0.95},cloud:{lastSync:"",lastProvider:"",gClientId:"",msClientId:"",siteUrl:""}}}
+var STATE_KEYS=["examDate","done","watched","notes","wrong","cards","mockScores","quizBest","quizState","retrain","srs","coverage","activity","battle","labDone","confStats","clearedWrong","dailyMins","dailyDone","a11y","wrongCause","causeLog","vocabBook","feynman","examSim","pomo","guard","postExam","booking","offline","labChecks","weakQuiz","mockReview","emergency","officialScores","dictation","weekly","updatesSeen","aiCoach","aiDaily","audit","caseDrill","psDrill","depMap","micro","searchHist","forecast","freshness","badges","migrate","planner","prefs","cloud","batch4","cardMeta"];
+function defaultState(){return {examDate:"",done:{},watched:{},notes:{},wrong:[],cards:{},mockScores:[],quizBest:{},quizState:{},retrain:{},srs:{},coverage:{},activity:{},battle:{},labDone:{},confStats:{sureRight:0,sureWrong:0,unsureRight:0,unsureWrong:0,guessRight:0,guessWrong:0},clearedWrong:0,dailyMins:60,dailyDone:{},a11y:{big:false,contrast:false,nomotion:false},wrongCause:{},causeLog:[],vocabBook:{},feynman:{mod:0,concept:0,text:"",attempts:[]},examSim:{set:0,idx:0,ans:{},conf:{},flags:{},locked:{},done:false,caseTab:"overview",learnQ:"",score:null},pomo:{focus:25,rest:5,sessions:0,totalMins:0},guard:{cards:2,used:{}},postExam:{},booking:{},offline:{},labChecks:{},weakQuiz:{history:[]},mockReview:[],emergency:{},officialScores:[],dictation:{attempts:0,correct:0,idx:0},weekly:{},updatesSeen:{},aiCoach:{roles:{concept:0,diagnose:0,lab:0,english:0,strategy:0},log:[]},aiDaily:{},audit:{},caseDrill:{history:[]},psDrill:{stats:{}},depMap:{},micro:{sessions:0,correct:0,last:""},searchHist:{recent:[]},forecast:{},freshness:{checked:{}},badges:{earned:{},certName:""},migrate:{steps:{},lastBackup:""},planner:{dailyMins:90},prefs:{name:"",remindOn:false,remindTime:"20:00",lastRemind:"",theme:"system",fontSize:"normal",startPage:"home",thumb:["home","quiz","cards","weakquiz"],homeCards:["videos","planner","micro","search","cloud","prefs"],homeHidden:{},intensity:"standard",priority:"weak",videoSpeed:"1.25",quizBatch:10,confOn:true,speakOn:true,speakRate:0.95},cloud:{lastSync:"",lastProvider:"",gClientId:"",msClientId:"",siteUrl:""},batch4:{variant:{},voice:{idx:0,sessions:0,attempts:0,correct:0,rate:0.95},calibration:{},warRoom:{checks:{}},mentor:{last:""},offlinePack:{version:"",downloaded:"",seen:""},shareImg:{last:"",count:0},vocabSRS:{},routePlan:{target:"",checks:{}},mergeLog:[]},cardMeta:{}}}
 var storageOK=true,storageWarned=false;
 function lsTest(){try{localStorage.setItem("__az802_test__","1");localStorage.removeItem("__az802_test__");return true}catch(e){return false}}
 storageOK=lsTest();
@@ -826,6 +827,17 @@ function renderNav(){
   h+='<h3>🎬 影片與日數規劃</h3>';
   h+=navBtn("videos","🎬 影片總清單（必看/選看）");
   h+=navBtn("planner","📅 預備日數規劃・工作量估算");
+  h+='<h3>🚀 第四批加強（按優先次序）</h3>';
+  h+=navBtn("cloud","🔀 1 多裝置智能合併");
+  h+=navBtn("cards","🧬 2 錯題變體題清零");
+  h+=navBtn("voice","🎧 3 語音溫習模式");
+  h+=navBtn("official","📏 4 官方分校準閉環");
+  h+=navBtn("warroom","⚔️ 5 考試日作戰室");
+  h+=navBtn("mentor","🧑‍🏫 6 導師報告匯出");
+  h+=navBtn("transfer","📦 7 離線包更新提示");
+  h+=navBtn("badges","🖼️ 8 成就分享圖");
+  h+=navBtn("dictation","🔤 9 英文術語強化");
+  h+=navBtn("postexam","🗺️ 10 考後銜接路線");
   h+='<h3>☁️ 雲端與個人化</h3>';
   h+=navBtn("cloud","☁️ 雲端同步中心（Drive / OneDrive）");
   h+=navBtn("prefs","⚙️ 個人化設定中心");
@@ -890,6 +902,9 @@ function renderView(v){
   else if(route.zone==="planner")v.innerHTML=viewPlanner();
   else if(route.zone==="cloud")v.innerHTML=viewCloud();
   else if(route.zone==="prefs")v.innerHTML=viewPrefs();
+  else if(route.zone==="voice")v.innerHTML=viewVoice();
+  else if(route.zone==="warroom")v.innerHTML=viewWarRoom();
+  else if(route.zone==="mentor")v.innerHTML=viewMentor();
   updateTop();
 }
 function viewHome(){
@@ -909,9 +924,10 @@ function viewHome(){
   h+='<p class="lead">專為剛完成 CCNA、以繁體中文學習、全英文應考嘅你設計：網絡基礎標註「🔗 承接 CCNA」快速喚醒唔重教，重砲打 AD DS 與混合身份（20–25%）、儲存體與檔案服務（15–20%）、監控與排錯（15–20%）三大核心。</p>';
   if(d===null)h+='<p><button class="btn" onclick="openExamDate()">📅 設定目標考試日期，啟動倒數配速</button></p>';
   h+=dailyCard();
+  h+='<div class="btnrow" style="margin:10px 0"><button class="btn" onclick="go(\'voice\')">🎧 語音溫習</button><button class="btn" onclick="go(\'warroom\')">⚔️ 作戰室</button><button class="btn" onclick="go(\'mentor\')">🧑‍🏫 導師報告</button><button class="btn" onclick="go(\'cloud\')">🔀 智能合併</button></div>';
   h+=homeCardsHTML();
   if(backupAge()===null||backupAge()>7)h+='<div class="callout">🧳 備份提醒：'+(backupAge()===null?"未記錄過備份":"上次備份係 "+backupAge()+" 日前")+'，建議匯出 JSON 保險。<p><button class="btn small" onclick="go(\'migrate\')">去備份遷移精靈</button></p></div>';
-  if(battle14Active())h+='<div class="callout"><strong>⚔️ 最後 14 日作戰模式已啟動</strong>（剩 '+daysLeft()+' 日）：唔學全新內容，專攻錯題清零、模擬考、延遲重測同考場策略。<p><button class="btn primary" onclick="go(\'battle14\')">入作戰模式</button></p></div>';
+  if(battle14Active())h+='<div class="callout"><strong>⚔️ 最後 14 日作戰模式已啟動</strong>（剩 '+daysLeft()+' 日）：唔學全新內容，專攻錯題清零、模擬考、延遲重測同考場策略。<p><button class="btn primary" onclick="go(\'warroom\')">入考試日作戰室</button></p></div>';
   h+='<div class="grid">';
   MODULES.forEach(function(m,i){
     h+='<div class="mini"><span class="tag">'+esc(m.weight)+'</span>'+(S.done[m.id]?'<span class="tag green">✓ 已完成</span>':"")
@@ -1459,13 +1475,14 @@ function viewCards(){
   S.wrong.forEach(function(w,wi){
     var stages=S.retrain[w.key]||[false,false,false];
     h+='<div class="mini" style="margin-bottom:12px"><span class="tag">'+esc(w.mod)+'</span><p><strong>'+esc(w.q)+'</strong></p><p>'+esc(w.exp)+'</p>'
-      +'<p>三段式重練：'+["第 1 次（睇詳解重做）","第 2 次（隔日閉卷）","第 3 次（7 日後快測）"].map(function(s,si){
+      +'<p>三段式重練（加變體題先算真清零）：'+["第 1 次（睇詳解重做）","第 2 次（隔日閉卷）","第 3 次（7 日後快測）"].map(function(s,si){
         return '<label class="checkline" style="display:inline-flex;margin:4px"><input type="checkbox" '+(stages[si]?"checked":"")+' onchange="setRetrain(\''+w.key+'\','+si+',this.checked)"> '+s+'</label>';
       }).join("")+'</p>'
       +'<p><label>錯因分類：<select onchange="setCause(\''+w.key+'\',this.value)">'
       +Object.keys(CAUSES).map(function(ck){return '<option value="'+ck+'"'+(((S.wrongCause||{})[w.key]||"concept")===ck?" selected":"")+'>'+CAUSES[ck]+'</option>'}).join("")
       +'</select></label></p>'
-      +'<button class="btn small danger" onclick="removeWrong('+wi+')">已掌握，移出錯題本</button></div>';
+      +variantHTML(w)
+      +'<p><button class="btn small danger" onclick="tryClearWrong('+wi+')">三段式＋變體全過，真清零移出</button></p></div>';
   });
   h+=causeHTML();
   return h+'</section>';
@@ -1474,10 +1491,14 @@ function setRetrain(key,si,val){
   S.retrain[key]=S.retrain[key]||[false,false,false];S.retrain[key][si]=val;
   if(val)scheduleSRS("wrong:"+key,si+1);
   if(S.retrain[key].every(function(x){return x})){
-    S.clearedWrong=(S.clearedWrong||0)+1;
-    S.wrong=S.wrong.filter(function(w){return w.key!==key});
-    if(S.srs)delete S.srs["wrong:"+key];
-    toast("🎉 錯題三段式重練完成，弱點清零 +1！");
+    var vst=(typeof b4==="function")?b4().variant[key]:null;
+    var wobj=S.wrong.filter(function(w){return w.key===key})[0];
+    if((vst&&vst.correct)||(wobj&&typeof variantFor==="function"&&!variantFor(wobj))){
+      clearWrongKey(key);
+      toast("🎉 三段式＋變體題全過，錯題真清零 +1！");
+    }else{
+      toast("🧬 三段式完成！仲差變體題答啱，先算真清零。");
+    }
     setTimeout(render,600);
   }
   touchActivity();
@@ -1507,6 +1528,7 @@ document.addEventListener("touchend",function(e){if(flashTouchX===null)return;va
 function markCard(known){
   var c=cardList[cardIdx];
   S.cards[c.id]=known?"known":"weak";
+  S.cardMeta=S.cardMeta||{};S.cardMeta[c.id]={status:S.cards[c.id],at:new Date().toISOString()};
   var cur=(S.srs&&S.srs["card:"+c.id])?S.srs["card:"+c.id].stage:0;
   scheduleSRS("card:"+c.id,known?Math.min(cur+1,3):0);
   touchActivity();
@@ -2433,7 +2455,8 @@ function downloadOffline(){
   var a=document.createElement("a");a.href=URL.createObjectURL(blob);
   a.download="az802-offline-"+new Date().toISOString().slice(0,10)+".html";a.click();
   setTimeout(function(){URL.revokeObjectURL(a.href)},2000);
-  S.offline=S.offline||{};S.offline.downloaded=new Date().toISOString().slice(0,10);save();
+  S.offline=S.offline||{};S.offline.downloaded=new Date().toISOString().slice(0,10);
+  b4().offlinePack={version:APP_VERSION,downloaded:todayStr(),seen:APP_VERSION};save();
   toast("⬇ 離線單檔已下載。首次開啟需要網絡載入字體/QR 工具，課程內容本身喺檔入面。");
 }
 function viewTransfer(){
@@ -2448,6 +2471,7 @@ function viewTransfer(){
   +'<div class="callout"><strong>誠實標示：首次開啟需要網絡</strong>（載入頁面、QR 工具同官方連結），唔係 100% 離線。下載單檔備份後，課程、題庫、翻卡同進度儲存可離線使用；QR 圖像產生器首次載入需要網絡（離線時可用文字碼傳送），官方連結、YouTube、雲端 AI 仍需網絡。PWA 快取視瀏覽器而定。</div>'
   +'<p><button class="btn primary" onclick="downloadOffline()">⬇ 下載單檔離線備份 .html</button> '
   +'<button class="btn" onclick="go(\'pwa\')">PWA 安裝引導</button></p>'
+  +offlinePackHTML()
   +((S.offline&&S.offline.downloaded)?'<p>上次下載離線包：'+esc(S.offline.downloaded)+'</p>':"")
   +'</section>';
 }
@@ -2553,6 +2577,7 @@ function viewPostExam(){
   }else{
     h+='<div class="callout blue">未考就專心 AZ-802：每日任務、錯題清零、仿真考場達標。考完返嚟填成績，呢度即刻生成覆盤同 CCNA 銜接起點。</div>';
   }
+  h+=routePlanHTML();
   return h+'</section>';
 }
 
@@ -2806,6 +2831,8 @@ var h='<section class="card"><h2>📏 官方練習測驗成績校準</h2>'
 +'<p><a class="btn primary" href="https://learn.microsoft.com/en-us/credentials/certifications/practice-assessments-for-microsoft-certifications" target="_blank" rel="noopener">去官方免費 Practice Assessment</a></p>'
 +'<label class="flabel" for="offScore">官方練習分數（%）</label><input type="text" id="offScore" inputmode="numeric" placeholder="例：68">'
 +'<label class="flabel" for="offDate">日期</label><input type="text" id="offDate" value="'+todayStr()+'" placeholder="YYYY-MM-DD">'
++'<label class="flabel" for="offWeak">官方練習最弱模塊（校準弱點排序用，可選）</label><select id="offWeak"><option value="">未指定</option>'
++MODULES.map(function(m){return '<option value="'+m.id+'">'+m.code+' '+esc(m.title.split("、")[0])+'</option>'}).join("")+'</select>'
 +'<p><button class="btn primary" onclick="addOfficial()">記錄並校準</button></p><div id="offMsg"></div>';
 if(last){
 var gap=last.pct-r.score;
@@ -2816,6 +2843,12 @@ h+='<div class="callout '+(Math.abs(gap)<=10?"green":"")+'"><h3 style="margin-to
 :"兩者接近，預測較可信；繼續按每日任務行，考前再校準一次。")+'</p>'
 +'<p><small>就緒度同官方練習都只作參考，唔保證合格。</small></p></div>';
 }
+var cal=calibration();
+h+='<div class="callout blue"><h3 style="margin-top:0">🔁 校準閉環（預測區間＋弱點排序）</h3>'
++(cal.has?'<p>校準後預測：<strong>'+cal.adjusted+'%</strong>，區間 <strong>'+cal.lo+'–'+cal.hi+'%</strong>（官方分權重 60%＋平台就緒度 40%，估算唔保證合格）。差距 '+(cal.gap>0?"+":"")+cal.gap+' 分'+(cal.gap<=-15?"：官方低過平台，弱點排序已加重官方最弱模塊，優先補嗰度":cal.gap>=15?"：官方高過平台，唔好鬆懈，錯題清零照做":"：兩者接近，預測較可信")+'。</p>'
+:'<p>未有官方分，預測區間暫用平台就緒度 ±12（'+cal.lo+'–'+cal.hi+'%）。做一次官方 Practice Assessment 輸入分數，預測會即刻校準收窄。</p>')
++'<p>校準後弱點排序：'+calibratedWeak().slice(0,4).map(function(x,i){return (i+1)+'. '+x.m.code}).join(" ➔ ")+'</p>'
++'<p><small>閉環用法：官方練習 ➔ 輸入分數同最弱模塊 ➔ 平台修正預測同弱點排序 ➔ 每日任務跟新排序補弱點 ➔ 一星期後再校準。</small></p></div>';
 if(list.length)h+='<h3>歷次官方練習分</h3><div class="tablewrap"><table><tr><th>日期</th><th>分數</th></tr>'
 +list.slice().reverse().map(function(x){return '<tr><td>'+esc(x.date)+'</td><td>'+x.pct+'%</td></tr>'}).join("")+'</table></div>';
 return h+'</section>';
@@ -2823,7 +2856,8 @@ return h+'</section>';
 function addOfficial(){
 var pct=parseInt($("offScore").value,10),date=$("offDate").value.trim()||todayStr();
 if(isNaN(pct)||pct<0||pct>100){$("offMsg").innerHTML='<div class="callout red">⚠️ 請輸入 0–100 嘅百分比。</div>';return}
-S.officialScores=S.officialScores||[];S.officialScores.push({pct:pct,date:date});
+S.officialScores=S.officialScores||[];S.officialScores.push({pct:pct,date:date,weakMod:($('offWeak')?$('offWeak').value:'')});
+var _cal=calibration();b4().calibration={lastGap:_cal.gap,adjusted:_cal.adjusted,lo:_cal.lo,hi:_cal.hi,at:todayStr()};
 touchActivity();render();
 }
 
@@ -2840,7 +2874,9 @@ var terms=getDictTerms();dictCurrent=terms[(d.idx||0)%terms.length];
 var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
 return '<section class="card"><h2>🎧 英文術語聽寫跟讀</h2>'
 +'<p class="lead">TTS 讀術語，你打字聽寫自動批改；跟讀用語音辨識粗略評分（如支援）。質素視裝置而定，iOS Safari 語音辨識支援有限，唔支援就打字，誠實降級。</p>'
-+'<p>累計：做咗 '+(d.attempts||0)+' 次，答啱 '+(d.correct||0)+' 次</p>'
++'<p>累計：做咗 '+(d.attempts||0)+' 次，答啱 '+(d.correct||0)+' 次｜🔁 間隔重溫到期術語：<strong>'+vocabDueCount()+'</strong> 個（1/3/7/14 日排程，答啱推後、答錯返 1 日）</p>'
++'<p><button class="btn" onclick="nextDictDue()">🔁 跳去到期術語重溫</button> <button class="btn" onclick="go(\'cards\')">🃏 去翻卡（術語狀態同步）</button></p>'
++'<p><small>一條龍：🔊 聽發音 ➔ ✍️ 聽寫批改 ➔ 🎤 跟讀評分 ➔ 自動排間隔重溫＋同步翻卡已掌握/不熟。</small></p>'
 +'<div class="callout blue"><p>第 '+(((d.idx||0)%terms.length)+1)+' / '+terms.length+' 個術語（'+esc(dictCurrent.mod)+'，中文提示：'+esc(dictCurrent.mean)+'）</p>'
 +'<p><button class="btn primary" onclick="speakEnglish(dictCurrent.term)">🔊 播放術語發音</button> '
 +'<button class="btn" onclick="speakEnglish(dictCurrent.term);setTimeout(function(){speakEnglish(dictCurrent.term)},1400)">🔁 慢速重播兩次</button></p>'
@@ -2862,10 +2898,11 @@ function checkDictation(){
 var v=normTerm($("dictInput").value),ans=normTerm(dictCurrent.term),ok=v===ans;
 S.dictation=S.dictation||{attempts:0,correct:0,idx:0};
 S.dictation.attempts++;if(ok)S.dictation.correct++;
+var _vs=recordVocabResult(dictCurrent.term,ok);
 if(!ok)addVocab(dictCurrent.term.toLowerCase());
 touchActivity();
 $("dictResult").innerHTML='<div class="callout '+(ok?"green":"")+'">'+(ok?"✅ 聽寫正確":"❌ 未啱")+'：<strong>'+esc(dictCurrent.term)+'</strong> = '+esc(dictCurrent.mean)
-+(ok?"":"<br>已自動加入生字本間隔重溫。")+'<p><button class="btn small" onclick="nextDict()">下一個</button></p></div>';
++"<br>間隔重溫：下次 "+_vs.due+"（第 "+(_vs.stage+1)+" 階）"+(ok?"，翻卡已標已掌握。":"，已加入生字本，翻卡標不熟。")+'<p><button class="btn small" onclick="nextDict()">下一個</button></p></div>';
 }
 function nextDict(){S.dictation=S.dictation||{attempts:0,correct:0,idx:0};S.dictation.idx=(S.dictation.idx||0)+1;save();render()}
 function dictFollow(){
@@ -2986,6 +3023,7 @@ r.readAsText(file);
 
 /* --- 10 更新通知中心 --- */
 var CHANGELOG=[
+{v:"v7 第四批十項（按優先次序）",date:"2026-12-19",items:["多裝置同步智能合併：逐欄合併＋差異預覽，設定可揀保留本機或用匯入版","錯題變體題：換情境原創練習，答啱變體先算真清零","語音溫習模式：廣東話朗讀考點＋英文術語＋快測，通勤大掣","官方練習分校準閉環：預測區間＋弱點排序修正","考試日作戰室：最後 14 日一頁總覽","導師報告匯出：下載/複製/分享，剔除 Key 與個人資料","離線包版本標示與更新提示，進度保留","成就分享圖本機生成，成就只升不跌","英文術語間隔重溫＋聽寫跟讀一條龍，同步翻卡","考後銜接路線：AZ-800/CCNA 技能地圖與起步清單"]},
 {v:"v6 雲端同步＋個人化設定",date:"2026-12-19",items:["雲端同步中心三層：即用匯出/系統分享存入 Google Drive・OneDrive、桌面同步資料夾直接讀寫","進階自備 OAuth Client ID 直連 Drive API / Microsoft Graph（token 只留工作階段，真連線要用自己帳號實測）","還原衝突選擇：核對摘要揀還原/合併/保留現有，還原前自動備份","個人化設定中心：顯示名稱、提醒、主題字體、起始頁、底部四入口、首頁卡片排序、學習偏好，全部跟備份同步（剔除 Key/Client ID）"]},
 {v:"v5 第三批加強＋影片＋日數規劃",date:"2026-12-19",items:["考綱逐點覆蓋審計（每點≥2題，缺口標出）","Case Study 專項訓練場（逆向閱讀計時）","PowerShell 判讀專項三題型","概念依賴地圖","5 分鐘微學習語音快測","全平台搜尋","信心預測區間與達標差距","內容新鮮度標示","里程碑徽章與證書圖下載","備份遷移精靈","影片總清單（必看 Udemy/選看 YouTube 搜尋連結/Learn）","預備日數規劃工作量估算器三檔參考"]},
 {v:"v4 第二批加強",date:"2026-12-19",items:["Lab 輸出驗證器（本機檢查欠邊項）","弱點即時組卷 15 分鐘專項小測","模擬考逐題復盤＋24 小時延遲重測入每日任務","最後 14 日作戰模式自動切換","考場突發應變訓練情境卡","官方練習分手動校準","英文術語聽寫跟讀","每週學習報告匯出","加密備份檔（可選，唔係真雲端）","更新通知中心","AI 教練五角色＋每日計劃＋語音問答＋安全護欄","移動端拇指熱區、抽屜目錄、平板版面"]},
@@ -3645,7 +3683,8 @@ function badgeList(){
   list.push({id:"micro10",icon:"⏱️",name:"微學習 10 次",desc:"完成 10 次 5 分鐘微學習",earned:((S.micro||{}).sessions||0)>=10});
   list.push({id:"ready",icon:"🎓",name:"備考就緒",desc:"就緒度達標而且無缺口",earned:r.status==="已就緒"});
   var st=b3("badges",{earned:{},certName:""});st.earned=st.earned||{};
-  list.forEach(function(b){if(b.earned&&!st.earned[b.id])st.earned[b.id]=todayStr()});
+  list.forEach(function(b){if(b.earned&&!st.earned[b.id])st.earned[b.id]=todayStr();
+    if(st.earned[b.id])b.earned=true;});
   return list;
 }
 function viewBadges(){
@@ -3660,7 +3699,8 @@ function viewBadges(){
   +'<label class="flabel" for="certName">證書上嘅名字</label>'
   +'<input type="text" id="certName" value="'+esc(st.certName||"學員")+'" oninput="b3(\'badges\',{}).certName=this.value;save()">'
   +'<p><button class="btn primary" onclick="downloadCert()">⬇ 下載證書 PNG</button></p>'
-  +'<p><small>證書喺你部裝置本機生成，唔上傳任何資料；只係學習里程碑紀念，唔係 Microsoft 官方證書。</small></p></section>';
+  +'<p><small>證書喺你部裝置本機生成，唔上傳任何資料；只係學習里程碑紀念，唔係 Microsoft 官方證書。</small></p>'
+  +viewShareImgHTML()+'</section>';
   return h;
 }
 function downloadCert(){
@@ -3870,7 +3910,9 @@ var THUMB_OPTS={
   micro:{icon:"⏱️",label:"微學習",go:"go('micro')"},
   search:{icon:"🔎",label:"搜尋",go:"go('search')"},
   cloud:{icon:"☁️",label:"雲端同步",go:"go('cloud')"},
-  prefs:{icon:"⚙️",label:"個人化",go:"go('prefs')"}
+  prefs:{icon:"⚙️",label:"個人化",go:"go('prefs')"},
+  voice:{icon:"🎧",label:"語音溫習",go:"go('voice')"},
+  warroom:{icon:"⚔️",label:"作戰室",go:"go('warroom')"}
 };
 function renderThumb(){
   var bar=$("thumbbar");if(!bar)return;
@@ -3932,7 +3974,7 @@ function viewPrefs(){
   +'<p class="lead">全部設定即時生效、自動儲存喺呢部裝置，重新開啟自動還原；匯出／雲端備份會一齊帶走（AI Key 同雲端 Client ID 除外，永遠只留裝置）。</p>'
   +'<h3>👤 個人與目標</h3>'
   +'<label class="flabel" for="pfName">顯示名稱（首頁同每日任務會用嚟稱呼你）</label>'
-  +'<input type="text" id="pfName" value="'+esc(p.name)+'" placeholder="例：小明" onchange="setPref(\'name\',this.value.trim())">'
+  +'<input type="text" id="pfName" value="'+esc(p.name)+'" placeholder="例：學員" onchange="setPref(\'name\',this.value.trim())">'
   +'<label class="flabel" for="pfExam">目標考試日期</label>'
   +'<input type="date" id="pfExam" value="'+esc(S.examDate||"")+'" onchange="setExamDatePref(this.value)" style="min-height:48px;padding:8px 12px;border:1.5px solid var(--line);border-radius:11px;background:var(--panel2);font-weight:700">'
   +'<label class="flabel">每日可用分鐘（今日任務按呢個時長生成）</label><div class="btnrow">'
@@ -3957,7 +3999,7 @@ function viewPrefs(){
   +'<h3>🧭 版面</h3>'
   +'<label class="flabel" for="pfStart">起始頁（重新開啟平台先去邊頁）</label>'
   +'<select id="pfStart" class="prefsel" onchange="setPref(\'startPage\',this.value)">'
-  +optList([["home","🏠 課程總覽與今日計劃"],["videos","🎬 影片總清單"],["planner","📅 預備日數規劃"],["cards","🎧 翻卡器・錯題本"],["mock","🏆 模擬考場"],["dash","📈 學習數據儀表板"],["cloud","☁️ 雲端同步中心"],["prefs","⚙️ 個人化設定"]],p.startPage)+'</select>'
+  +optList([["home","🏠 課程總覽與今日計劃"],["videos","🎬 影片總清單"],["planner","📅 預備日數規劃"],["cards","🎧 翻卡器・錯題本"],["mock","🏆 模擬考場"],["dash","📈 學習數據儀表板"],["cloud","☁️ 雲端同步中心"],["prefs","⚙️ 個人化設定"],["voice","🎧 語音溫習"],["warroom","⚔️ 考試日作戰室"],["mentor","🧑‍🏫 導師報告"]],p.startPage)+'</select>'
   +'<label class="flabel">底部四入口自訂（iPhone 拇指熱區，由左至右）</label><div class="grid">'
   +p.thumb.map(function(k,i){
     return '<div class="mini"><h4>入口 '+(i+1)+'</h4><select class="prefsel" aria-label="底部入口 '+(i+1)+'" onchange="setThumbSlot('+i+',this.value)">'
@@ -4059,20 +4101,52 @@ function applyImportedState(o){
   var i=$("examDate");if(i)i.value=S.examDate||"";
   applyPrefs();save();updateTop();renderNav();
 }
-function mergeStates(cur,inc){
+function mergeStates(cur,inc,prefsChoice){
   var out=JSON.parse(JSON.stringify(inc));
-  ["done","watched","labDone","coverage"].forEach(function(k){
+  function unionTrue(k){
     out[k]=out[k]||{};var c=cur[k]||{};
     Object.keys(c).forEach(function(key){if(c[key])out[k][key]=c[key]});
+  }
+  ["done","watched","labDone","coverage","dailyDone"].forEach(unionTrue);
+  /* labChecks 逐項聯集 */
+  out.labChecks=out.labChecks||{};
+  Object.keys(cur.labChecks||{}).forEach(function(k){
+    if(typeof cur.labChecks[k]==="object"&&cur.labChecks[k]){
+      out.labChecks[k]=out.labChecks[k]||{};
+      Object.keys(cur.labChecks[k]).forEach(function(k2){if(cur.labChecks[k][k2])out.labChecks[k][k2]=cur.labChecks[k][k2]});
+    }else if(cur.labChecks[k])out.labChecks[k]=cur.labChecks[k];
   });
+  /* 錯題聯集（唔自動冚走任何一邊） */
   var seen={},wrong=[];
   (cur.wrong||[]).concat(inc.wrong||[]).forEach(function(w){
     var key=w&&w.key?w.key:JSON.stringify(w);
     if(!seen[key]){seen[key]=1;wrong.push(w)}
   });
   out.wrong=wrong;
-  out.cards=out.cards||{};
-  Object.keys(cur.cards||{}).forEach(function(k){if(cur.cards[k]==="known"||!out.cards[k])out.cards[k]=cur.cards[k]});
+  /* 三段式逐段 OR */
+  out.retrain=out.retrain||{};
+  Object.keys(cur.retrain||{}).forEach(function(k){
+    var a=cur.retrain[k]||[],b=out.retrain[k]||[false,false,false];
+    out.retrain[k]=[!!(a[0]||b[0]),!!(a[1]||b[1]),!!(a[2]||b[2])];
+  });
+  out.wrongCause=Object.assign({},inc.wrongCause||{},cur.wrongCause||{});
+  /* 翻卡：有時間戳取較新，冇就已掌握優先 */
+  out.cards=out.cards||{};out.cardMeta=out.cardMeta||{};
+  Object.keys(cur.cardMeta||{}).forEach(function(k){
+    var cm=cur.cardMeta[k],im=out.cardMeta[k];
+    if(cm&&(!im||String(cm.at)>String(im.at))){out.cardMeta[k]=cm;if(cm.status)out.cards[k]=cm.status}
+  });
+  Object.keys(cur.cards||{}).forEach(function(k){
+    if(!(cur.cardMeta&&cur.cardMeta[k])&&!(out.cardMeta&&out.cardMeta[k])){
+      if(cur.cards[k]==="known"||!out.cards[k])out.cards[k]=cur.cards[k];
+    }
+  });
+  /* SRS：到期日較後（進度較前）勝出 */
+  out.srs=out.srs||{};
+  Object.keys(cur.srs||{}).forEach(function(k){
+    var c=cur.srs[k],i2=out.srs[k];
+    if(!i2||String(c.due||"")>String(i2.due||""))out.srs[k]=c;
+  });
   out.quizBest=out.quizBest||{};
   Object.keys(cur.quizBest||{}).forEach(function(k){
     out.quizBest[k]=Math.max(out.quizBest[k]||0,cur.quizBest[k]||0);
@@ -4081,18 +4155,63 @@ function mergeStates(cur,inc){
   Object.keys(cur.notes||{}).forEach(function(k){
     if(!out.notes[k]||String(cur.notes[k]).length>String(out.notes[k]).length)out.notes[k]=cur.notes[k];
   });
-  var mockSeen={},mocks=[];
-  (inc.mockScores||[]).concat(cur.mockScores||[]).forEach(function(m){
-    var key=JSON.stringify(m);if(!mockSeen[key]){mockSeen[key]=1;mocks.push(m)}
-  });
-  out.mockScores=mocks;
+  function unionArr(a,b){
+    var seen2={},res=[];
+    (a||[]).concat(b||[]).forEach(function(m){
+      var key=JSON.stringify(m);if(!seen2[key]){seen2[key]=1;res.push(m)}
+    });
+    return res;
+  }
+  out.mockScores=unionArr(inc.mockScores,cur.mockScores);
+  out.officialScores=unionArr(inc.officialScores,cur.officialScores)
+    .sort(function(a,b){return String(a.date)<String(b.date)?-1:1});
+  out.mockReview=unionArr(inc.mockReview,cur.mockReview);
+  out.causeLog=unionArr(inc.causeLog,cur.causeLog);
   out.activity=out.activity||{};
   Object.keys(cur.activity||{}).forEach(function(k){out.activity[k]=Math.max(out.activity[k]||0,cur.activity[k]||0)});
   out.clearedWrong=Math.max(cur.clearedWrong||0,inc.clearedWrong||0);
-  out.examDate=inc.examDate||cur.examDate||"";
-  out.dailyMins=cur.dailyMins||inc.dailyMins||60;
-  out.prefs=cur.prefs||inc.prefs;
-  out.cloud=cur.cloud||inc.cloud;
+  /* 生字本聯集 */
+  out.vocabBook=Object.assign({},inc.vocabBook||{},cur.vocabBook||{});
+  /* 徽章聯集（成就只升不跌，保留最早日期） */
+  out.badges=out.badges||{earned:{},certName:""};out.badges.earned=out.badges.earned||{};
+  var cb=(cur.badges&&cur.badges.earned)||{};
+  Object.keys(cb).forEach(function(k){
+    if(!out.badges.earned[k]||cb[k]<out.badges.earned[k])out.badges.earned[k]=cb[k];
+  });
+  /* 第四批數據逐欄合併 */
+  var cb4=cur.batch4||{},ib4=inc.batch4||{};
+  out.batch4=JSON.parse(JSON.stringify(ib4));
+  out.batch4.variant=out.batch4.variant||{};
+  Object.keys(cb4.variant||{}).forEach(function(k){
+    var c=cb4.variant[k],i3=out.batch4.variant[k];
+    if(!i3||(c.correct&&!i3.correct)||(c.attempts||0)>(i3.attempts||0))out.batch4.variant[k]=c;
+  });
+  out.batch4.vocabSRS=out.batch4.vocabSRS||{};
+  Object.keys(cb4.vocabSRS||{}).forEach(function(k){
+    var c=cb4.vocabSRS[k],i4=out.batch4.vocabSRS[k];
+    if(!i4||String(c.due||"")>String(i4.due||""))out.batch4.vocabSRS[k]=c;
+  });
+  ["voice","shareImg"].forEach(function(k){
+    var c=cb4[k]||{},i5=out.batch4[k]||{};
+    out.batch4[k]=Object.assign({},i5,c);
+    ["sessions","attempts","correct","count"].forEach(function(f){
+      if(c[f]!==undefined||i5[f]!==undefined)out.batch4[k][f]=Math.max(c[f]||0,i5[f]||0);
+    });
+  });
+  out.batch4.mergeLog=unionArr(ib4.mergeLog,cb4.mergeLog).slice(-20);
+  /* 設定：預設保留本機，可揀用匯入版 */
+  if(prefsChoice==="incoming"){
+    out.prefs=inc.prefs||cur.prefs;
+    out.examDate=inc.examDate||cur.examDate||"";
+    out.dailyMins=inc.dailyMins||cur.dailyMins||60;
+  }else{
+    out.prefs=cur.prefs||inc.prefs;
+    out.examDate=cur.examDate||inc.examDate||"";
+    out.dailyMins=cur.dailyMins||inc.dailyMins||60;
+  }
+  out.cloud=JSON.parse(JSON.stringify(cur.cloud||inc.cloud||{}));
+  out.cloud.gClientId=(cur.cloud&&cur.cloud.gClientId)||"";
+  out.cloud.msClientId=(cur.cloud&&cur.cloud.msClientId)||"";
   return out;
 }
 function downloadBlob(blob,name){
@@ -4110,13 +4229,21 @@ function restorePending(mode){
   downloadBlob(new Blob([JSON.stringify(backupEnvelope(),null,2)],{type:"application/json"}),
     "az802-還原前自動備份-"+todayStr()+".json");
   var src=pendingRestore.source;
-  var next=mode==="merge"?mergeStates(sanitizedState(),pendingRestore.state):pendingRestore.state;
+  var prefsChoice="local";
+  var radios=document.getElementsByName("mergePrefs");
+  for(var ri=0;ri<radios.length;ri++){if(radios[ri].checked)prefsChoice=radios[ri].value}
+  var next=mode==="merge"?mergeStates(sanitizedState(),pendingRestore.state,prefsChoice):pendingRestore.state;
+  if(mode==="merge"){
+    next.batch4=next.batch4||{};next.batch4.mergeLog=next.batch4.mergeLog||[];
+    next.batch4.mergeLog.push({at:new Date().toISOString(),source:src,prefs:prefsChoice,
+      done:summaryOf(next).done,wrong:(next.wrong||[]).length});
+  }
   pendingRestore=null;
   applyImportedState(next);
   markSynced(src+"還原");
   render();
   toast(mode==="merge"
-    ?"✅ 已合併兩邊進度（完成/錯題/翻卡取聯集，個人化保留呢部裝置設定）。還原前版本已自動備份。"
+    ?"✅ 已智能合併兩邊進度（逐欄合併，冇冚走任何一邊）。還原前版本已自動備份。"
     :"✅ 已用備份版本還原。還原前版本已自動備份，可隨時復原。");
 }
 function undoRestore(){
@@ -4141,11 +4268,15 @@ function conflictPanelHTML(){
   +row("目標考試日",cur.examDate||"未設定",inc.examDate||"未設定")
   +row("顯示名稱",cur.name||"未設定",inc.name||"未設定")
   +'</table></div>'
+  +mergePreviewHTML()
+  +'<p><strong>合併時設定點處理？</strong></p>'
+  +'<label class="checkline"><input type="radio" name="mergePrefs" value="local" checked> <span>保留呢部裝置嘅個人化設定同考試日期（推薦）</span></label>'
+  +'<label class="checkline"><input type="radio" name="mergePrefs" value="incoming"> <span>用匯入備份嘅個人化設定同考試日期</span></label>'
   +'<div class="btnrow">'
-  +'<button class="btn primary" onclick="restorePending(\'replace\')">⬇ 用匯入版本還原</button>'
-  +'<button class="btn" onclick="restorePending(\'merge\')">🔀 合併兩邊進度</button>'
+  +'<button class="btn primary" onclick="restorePending(\'merge\')">🔀 智能合併兩邊進度（推薦）</button>'
+  +'<button class="btn" onclick="restorePending(\'replace\')">⬇ 用匯入版本還原</button>'
   +'<button class="btn" onclick="cancelPending()">保留現有，取消</button></div>'
-  +'<p><small>合併規則：完成模塊／已看影片／Lab 取聯集、錯題取聯集、翻卡已掌握優先、題庫最佳取高分、筆記取較長版本；個人化設定同雲端 Client ID 保留呢部裝置嘅。</small></p></section>';
+  +'<p><small>智能合併規則：模塊進度取較高（聯集）、錯題取聯集唔冚走、三段式逐段合併、翻卡狀態取較新、題庫最佳取高分、官方分/模擬考紀錄合併、徽章聯集；設定按上面選擇，雲端 Client ID 永遠保留呢部裝置嘅、唔入備份。</small></p></section>';
 }
 /* ---------- 第一層：即用（匯出／分享／同步資料夾） ---------- */
 function cloudDownloadBackup(){
@@ -4405,6 +4536,462 @@ function viewCloud(){
   +'<button class="btn" onclick="go(\'prefs\')">⚙️ 個人化設定</button></div>'
   +'</section>';
   return h;
+}
+
+
+/* ============ 第四批十項（按優先次序，2026-12-19）============ */
+var APP_VERSION="v7",APP_VERSION_LABEL="v7 第四批十項（2026-12-19）";
+function b4(){
+  var st=b3("batch4",{});
+  var def={variant:{},voice:{idx:0,sessions:0,attempts:0,correct:0,rate:0.95},
+    calibration:{},warRoom:{checks:{}},mentor:{last:""},
+    offlinePack:{version:"",downloaded:"",seen:""},shareImg:{last:"",count:0},
+    vocabSRS:{},routePlan:{target:"",checks:{}},mergeLog:[]};
+  for(var k in def){if(st[k]===undefined)st[k]=def[k]}
+  return st;
+}
+/* --- 1 多裝置同步智能合併：逐欄合併 + 差異預覽 --- */
+function mergePreview(cur,inc){
+  var merged=mergeStates(cur,inc,"local");
+  function trueKeys(o){return Object.keys(o||{}).filter(function(k){return o[k]})}
+  var curDone=trueKeys(cur.done),incDone=trueKeys(inc.done);
+  return {
+    doneLocalOnly:curDone.filter(function(k){return !(inc.done||{})[k]}).length,
+    doneIncOnly:incDone.filter(function(k){return !(cur.done||{})[k]}).length,
+    doneMerged:trueKeys(merged.done).length,
+    wrongLocal:(cur.wrong||[]).length,wrongInc:(inc.wrong||[]).length,wrongMerged:merged.wrong.length,
+    knownMerged:Object.keys(merged.cards||{}).filter(function(k){return merged.cards[k]==="known"}).length,
+    mocksMerged:merged.mockScores.length,
+    clearedMerged:merged.clearedWrong,
+    examLocal:cur.examDate||"",examInc:inc.examDate||""
+  };
+}
+/* --- 2 錯題變體題（本機模板生成，原創練習） --- */
+var VARIANT_SCENES=[
+  "你係香港一間中小企嘅 Windows Server 管理員，總部同分店啱啱合併網絡，經理俾咗同一個考點嘅新情境你處理：",
+  "一間學校嘅 IT 主任要你喺開學前搞掂伺服器設定，情境換咗，考點一樣：",
+  "物流公司倉庫部伺服器出咗狀況，你要即刻判斷正確做法（換情境變體）：",
+  "診所嘅系統管理員放假，你頂更處理下面呢個同考點新情境："];
+function hashStr(s){var h=0;for(var i=0;i<s.length;i++){h=(h*31+s.charCodeAt(i))>>>0}return h}
+function variantFor(w){
+  var mi=MODULES.findIndex(function(m){return m.id===w.modId});
+  if(mi<0||w.qi===undefined||!MODULES[mi].qs[w.qi])return null;
+  var q=MODULES[mi].qs[w.qi],st=b4().variant[w.key]||{attempts:0};
+  var correctText,distractors,stem=q.q;
+  if(q.t==="y"){
+    var ti=q.ans.findIndex(function(a){return a===true});
+    if(ti<0)return null;
+    correctText=q.opts[ti];
+    distractors=q.opts.filter(function(o,i){return q.ans[i]===false});
+    stem="Which ONE of the following statements is correct?（原題 Yes/No 考點變體）";
+  }else if(q.t==="o"){
+    correctText=q.opts[q.ans[0]];
+    distractors=q.opts.filter(function(o,i){return i!==q.ans[0]});
+    stem=q.q+" What is the FIRST step?";
+  }else if(q.t==="m"){
+    correctText=q.opts[q.ans[0]];
+    distractors=q.opts.filter(function(o,i){return q.ans.indexOf(i)<0});
+    stem=q.q.replace(/Which TWO|Choose TWO/g,"Which ONE").replace(/\(Choose TWO\)/g,"")+"（變體：揀其中一項正確做法）";
+  }else{
+    correctText=q.opts[q.ans[0]];
+    distractors=q.opts.filter(function(o,i){return i!==q.ans[0]});
+  }
+  if(!correctText||!distractors.length)return null;
+  var opts=[correctText].concat(distractors.slice(0,3));
+  var seed=hashStr(w.key)+(st.attempts||0)*7;
+  for(var i=opts.length-1;i>0;i--){var j=(seed*(i+3))%(i+1);var tmp=opts[i];opts[i]=opts[j];opts[j]=tmp;seed=seed*31+17}
+  return {scene:VARIANT_SCENES[seed%VARIANT_SCENES.length],stem:stem,opts:opts,
+    ans:opts.indexOf(correctText),exp:q.exp,keyPoint:q.key||""};
+}
+function variantHTML(w){
+  var v=variantFor(w),st=b4().variant[w.key]||{};
+  if(!v)return '<p><small>呢題暫時生成唔到變體，請完成三段式後用「已掌握」移出。</small></p>';
+  var h='<div class="callout blue" style="margin-top:10px"><strong>🧬 變體題（原創練習・本機模板生成，換情境＋選項重排）</strong>'
+    +(st.correct?' <span class="tag green">✓ 變體已答啱</span>':' <span class="tag">未答啱變體，唔算真清零</span>')
+    +'<p>'+esc(v.scene)+'</p><p><strong>'+esc(v.stem)+'</strong></p>'
+    +(v.keyPoint?'<p><small>考點題眼：'+esc(v.keyPoint)+'</small></p>':"");
+  v.opts.forEach(function(o,oi){
+    var cls="opt"+(st.picked===oi?(oi===v.ans?" right":" wrong"):(st.picked!==undefined&&oi===v.ans?" right":""));
+    h+='<button class="'+cls+'" onclick="answerVariant(\''+w.key+'\','+oi+')"><span class="mark">'+String.fromCharCode(65+oi)+'</span><span>'+esc(o)+'</span></button>';
+  });
+  if(st.picked!==undefined)h+='<div class="explain show"><h5>'+(st.picked===v.ans?"✅ 變體答啱，證明真識唔係背答案":"❌ 變體未啱，睇返詳解再試（選項會重排）")+'</h5><p>'+esc(v.exp)+'</p></div>';
+  h+='<p><small>清零規則：三段式重練全完成 ＋ 變體題答啱，先算真清零。已試 '+(st.attempts||0)+' 次。</small></p></div>';
+  return h;
+}
+function answerVariant(key,oi){
+  var w=S.wrong.filter(function(x){return x.key===key})[0];if(!w)return;
+  var v=variantFor(w);if(!v)return;
+  var st=b4().variant[key]=b4().variant[key]||{attempts:0,correct:false};
+  st.attempts=(st.attempts||0)+1;st.picked=oi;st.last=todayStr();
+  if(oi===v.ans)st.correct=true;
+  touchActivity();
+  if(st.correct&&(S.retrain[key]||[]).every(function(x){return x})&&(S.retrain[key]||[]).length===3){
+    clearWrongKey(key);
+    toast("🎉 三段式＋變體題全過，錯題真清零 +1！");
+  }
+  render();
+}
+function clearWrongKey(key){
+  S.clearedWrong=(S.clearedWrong||0)+1;
+  S.wrong=S.wrong.filter(function(w){return w.key!==key});
+  if(S.srs)delete S.srs["wrong:"+key];
+  save();
+}
+function tryClearWrong(wi){
+  var w=S.wrong[wi];if(!w)return;
+  var st=b4().variant[w.key]||{};
+  var stages=S.retrain[w.key]||[false,false,false];
+  if(!st.correct&&variantFor(w)){toast("🧬 先答啱上面嘅變體題先算真清零，唔好背答案過關。");return}
+  if(!stages.every(function(x){return x})){toast("📕 三段式重練未行完（"+stages.filter(Boolean).length+"/3），行完先清零。");return}
+  clearWrongKey(w.key);toast("🎉 錯題真清零 +1！");render();
+}
+/* --- 3 語音溫習模式（通勤大掣） --- */
+function voiceItems(){
+  var weakIds=localAnalysis().weak.slice(0,4).map(function(x){return x.m.id});
+  var items=[];
+  MODULES.forEach(function(m,mi){
+    m.concepts.forEach(function(c,ci){
+      items.push({mi:mi,mod:m.code,term:c[0],zh:c[1],key:c[2],weak:weakIds.indexOf(m.id)>=0,
+        vocab:(m.vocab[ci]||m.vocab[0]||[])[0]||c[0]});
+    });
+  });
+  return items.sort(function(a,b){return (b.weak?1:0)-(a.weak?1:0)});
+}
+var voiceQuiz=null,voicePlaying=false;
+function viewVoice(){
+  var st=b4().voice,items=voiceItems();
+  var it=items[(st.idx||0)%items.length];
+  var h='<section class="card"><h2>🎧 語音溫習模式（通勤專用）</h2>'
+    +'<p class="lead">廣東話朗讀考點重點＋英文術語，播完即刻一題快測，唔使睇螢幕都學到。弱點模塊考點排先。</p>'
+    +'<div class="callout"><strong>誠實標示：</strong>朗讀質素同廣東話聲線視裝置而定（iPhone/iPad 要揀粵語聲線效果最好）；唔支援朗讀時會顯示文字版，唔會扮有聲。</div>'
+    +'<p>進度：第 '+(((st.idx||0)%items.length)+1)+' / '+items.length+' 個考點｜累計快測 '+(st.attempts||0)+' 題，答啱 '+(st.correct||0)+' 題｜語音節數 '+(st.sessions||0)+'</p>'
+    +'<div class="mini"><span class="tag">'+esc(it.mod)+(it.weak?"｜弱點優先":"")+'</span>'
+    +'<h3 style="margin:8px 0">'+esc(it.term)+'</h3><p>'+esc(it.zh)+'</p>'
+    +'<p><small>英文術語：<strong>'+esc(it.vocab)+'</strong>｜題眼：'+esc(it.key)+'</small></p></div>'
+    +'<label class="flabel" for="voiceRate">朗讀速度</label><select id="voiceRate" onchange="b4().voice.rate=parseFloat(this.value);save()">'
+    +[0.8,0.95,1.1].map(function(r){return '<option value="'+r+'"'+((st.rate||0.95)===r?" selected":"")+'>'+r+'x</option>'}).join("")+'</select>'
+    +'<div class="btnrow" style="margin-top:12px">'
+    +'<button class="btn primary bigbtn" onclick="voicePlay()">▶️ 播放考點</button>'
+    +'<button class="btn bigbtn" onclick="voicePause()">⏸️ 暫停／繼續</button>'
+    +'<button class="btn bigbtn" onclick="voiceStop()">⏹️ 停止</button></div>'
+    +'<div class="btnrow" style="margin-top:8px">'
+    +'<button class="btn bigbtn" onclick="voiceMove(-1)">⬅ 上一個</button>'
+    +'<button class="btn primary bigbtn" onclick="voiceMove(1)">下一個 ➔</button></div>'
+    +'<div id="voiceQuizBox">'+(voiceQuiz?voiceQuizHTML():'<p><small>撳「播放考點」，播完會自動出快測；唔方便出聲都可以撳下面直接做快測。</small></p><p><button class="btn" onclick="voiceMakeQuiz();render()">📝 直接做快測</button></p>')+'</div>'
+    +'</section>';
+  return h;
+}
+function voiceCurrent(){var items=voiceItems();return items[(b4().voice.idx||0)%items.length]}
+function voicePlay(){
+  var it=voiceCurrent(),st=b4().voice;
+  if(!("speechSynthesis" in window)){toast("⚠️ 呢部裝置唔支援朗讀，請睇文字版考點。");voiceMakeQuiz();render();return}
+  speechSynthesis.cancel();
+  var rate=st.rate||0.95;
+  var u1=new SpeechSynthesisUtterance("考點："+it.term+"。"+it.zh+"。題眼係："+it.key);
+  u1.lang="zh-HK";u1.rate=rate;
+  var vs=speechSynthesis.getVoices().filter(function(v){return /yue|zh[-_]HK/i.test(v.lang)});
+  if(vs.length)u1.voice=vs[0];
+  var u2=new SpeechSynthesisUtterance(it.vocab);u2.lang="en-US";u2.rate=0.85;
+  u2.onend=function(){voicePlaying=false;voiceMakeQuiz();if(route.zone==="voice")render()};
+  voicePlaying=true;st.sessions=(st.sessions||0)+1;save();
+  speechSynthesis.speak(u1);speechSynthesis.speak(u2);
+  toast("🎧 播放緊考點，播完自動出快測。");
+}
+function voicePause(){
+  if(!("speechSynthesis" in window))return;
+  if(speechSynthesis.paused){speechSynthesis.resume();toast("▶️ 繼續播放")}
+  else if(speechSynthesis.speaking){speechSynthesis.pause();toast("⏸️ 已暫停")}
+  else toast("未有播放緊，撳播放考點開始。");
+}
+function voiceStop(){if("speechSynthesis" in window)speechSynthesis.cancel();voicePlaying=false;toast("⏹️ 已停止朗讀。")}
+function voiceMove(d){
+  voiceStop();voiceQuiz=null;
+  var st=b4().voice,n=voiceItems().length;
+  st.idx=((st.idx||0)+d+n)%n;save();render();
+}
+function voiceMakeQuiz(){
+  var it=voiceCurrent(),items=voiceItems();
+  var others=items.filter(function(x){return x.term!==it.term});
+  var seed=hashStr(it.term+todayStr()+(b4().voice.attempts||0));
+  var picks=[];
+  for(var i=0;i<3;i++){picks.push(others[(seed+i*13)%others.length])}
+  var opts=[it].concat(picks);
+  for(var j=opts.length-1;j>0;j--){var k=(seed*(j+2))%(j+1);var t=opts[j];opts[j]=opts[k];opts[k]=t;seed=seed*17+5}
+  voiceQuiz={term:it.term,opts:opts.map(function(o){return o.zh}),ans:opts.indexOf(it),picked:null};
+}
+function voiceQuizHTML(){
+  if(!voiceQuiz)return "";
+  var h='<div class="callout blue" style="margin-top:12px"><strong>📝 快測：邊個講法啱描述「'+esc(voiceQuiz.term)+'」？</strong>';
+  voiceQuiz.opts.forEach(function(o,oi){
+    var cls="opt bigbtn"+(voiceQuiz.picked===oi?(oi===voiceQuiz.ans?" right":" wrong"):(voiceQuiz.picked!==null&&oi===voiceQuiz.ans?" right":""));
+    h+='<button class="'+cls+'" onclick="voiceAnswer('+oi+')"><span class="mark">'+String.fromCharCode(65+oi)+'</span><span>'+esc(o)+'</span></button>';
+  });
+  if(voiceQuiz.picked!==null)h+='<p>'+(voiceQuiz.picked===voiceQuiz.ans?"✅ 答啱！撳「下一個」繼續通勤溫習。":"❌ 未啱，正解已標綠；撳播放再聽一次考點。")+'</p>';
+  return h+'</div>';
+}
+function voiceAnswer(oi){
+  if(!voiceQuiz||voiceQuiz.picked!==null)return;
+  voiceQuiz.picked=oi;
+  var st=b4().voice;st.attempts=(st.attempts||0)+1;
+  if(oi===voiceQuiz.ans)st.correct=(st.correct||0)+1;
+  touchActivity();render();
+}
+/* --- 4 官方練習分校準閉環 --- */
+function calibration(){
+  var list=S.officialScores||[],r=readiness();
+  if(!list.length)return {has:false,readiness:r.score,adjusted:r.score,lo:Math.max(0,r.score-12),hi:Math.min(100,r.score+12),gap:null};
+  var last=list[list.length-1];
+  var gap=last.pct-r.score;
+  var adjusted=Math.round(r.score*0.4+last.pct*0.6);
+  var spread=list.length>=2?8:12;
+  return {has:true,last:last,gap:gap,readiness:r.score,adjusted:adjusted,
+    lo:Math.max(0,adjusted-spread),hi:Math.min(100,adjusted+spread)};
+}
+function calibratedWeak(){
+  var weak=localAnalysis().weak.slice();
+  var last=(S.officialScores||[]).slice(-1)[0];
+  if(last&&last.weakMod){
+    weak.sort(function(a,b){
+      var boost=function(x){return x.m.id===last.weakMod?1000:0};
+      return (b.risk+boost(b))-(a.risk+boost(a));
+    });
+  }
+  return weak;
+}
+/* --- 5 考試日作戰室 --- */
+function viewWarRoom(){
+  var d=daysLeft(),r=readiness(),cal=calibration();
+  var h='<section class="card"><h2>⚔️ 考試日作戰室（最後 14 日）</h2>';
+  if(d===null){
+    h+='<div class="callout">📅 未設定考試日期，唔會亂入作戰室。設定日期後，剩餘 ≤14 日呢度會變成一頁作戰總覽。</div>'
+      +'<p><button class="btn primary bigbtn" onclick="openExamDate()">📅 設定目標考試日期</button></p></section>';
+    return h;
+  }
+  if(d>14){
+    h+='<div class="callout blue">距離考試仲有 <strong>'+d+'</strong> 日，未入最後 14 日作戰期。現階段按每日任務穩步學；到 ≤14 日作戰室自動啟動，唔使提早緊張。</div>'
+      +'<p>目前就緒度 '+r.score+'/100（'+r.status+'）'+(cal.has?'｜官方校準預測 '+cal.lo+'–'+cal.hi+'%（估算，唔保證）':"")+'</p>'
+      +'<p><button class="btn primary" onclick="go(\'home\')">🌅 返今日任務</button> <button class="btn" onclick="go(\'planner\')">📅 睇預備日數規劃</button></p></section>';
+    return h;
+  }
+  var target=75,gap=Math.max(0,target-cal.adjusted);
+  var checks=b4().warRoom.checks;checks[todayStr()]=checks[todayStr()]||{};
+  var todayChecks=checks[todayStr()];
+  var must=[
+    ["wrong","📕 錯題清零：未清零 "+S.wrong.length+" 題（變體題答啱先算）","go('cards')"],
+    ["mock","🏆 計時模擬／考場仿真一套＋即時復盤（最佳 "+r.mockBest+"%）","go('examsim')"],
+    ["retest","🔁 延遲重測到期 "+pendingRetests().length+" 組","go('review')"],
+    ["official","📏 官方練習分校準（"+(cal.has?"上次 "+cal.last.pct+"%":"未記錄")+"）","go('official')"],
+    ["pack","🎒 作戰包：精簡包＋三刀流＋應變訓練","go('pack')"]];
+  h+='<div class="callout"><h3 style="margin-top:0">⏳ 倒數 '+d+' 日｜作戰室已啟動</h3>'
+    +'<p>就緒度 <strong>'+r.score+'/100</strong>（'+r.status+'）'
+    +(cal.has?'｜官方校準預測區間 <strong>'+cal.lo+'–'+cal.hi+'%</strong>（估算，唔保證合格）':"｜未有官方練習分校準，建議做一次官方練習")
+    +'<br>達標差距：距離穩陣目標 '+target+' 分仲差 <strong>'+gap+' 分</strong>'+(gap===0?"，已達穩陣線，守住節奏唔好鬆懈":"，優先清錯題＋模擬考復盤追分")+'</p></div>'
+    +'<h3>✅ 今日必做（勾完先收工）</h3>';
+  must.forEach(function(m){
+    h+='<div class="mini" style="margin-bottom:10px"><label class="checkline"><input type="checkbox" '+(todayChecks[m[0]]?"checked":"")
+      +' onchange="b4().warRoom.checks[todayStr()][\''+m[0]+'\']=this.checked;touchActivity()"> <span>'+esc(m[1])+'</span></label>'
+      +'<p><button class="btn small" onclick="'+m[2]+'">去做</button></p></div>';
+  });
+  h+=dailyCard()
+    +'<h3>🎒 作戰包連結</h3><div class="btnrow">'
+    +'<button class="btn" onclick="go(\'battle\')">🎯 考試日作戰包</button>'
+    +'<button class="btn" onclick="go(\'pack\')">🖨️ 考前精簡包</button>'
+    +'<button class="btn" onclick="go(\'emergency\')">🆘 突發應變</button>'
+    +'<button class="btn" onclick="go(\'booking\')">🧾 報考助手</button></div>'
+    +'<h3>🗡️ 三刀流卡（考場默念）</h3><div class="grid">'
+    +'<div class="mini"><h4>一刀・圈題眼</h4><p>圈關鍵字同限制字（only / must / least），唔使譯全題。</p></div>'
+    +'<div class="mini"><h4>二刀・刪絕對化</h4><p>刪 always / never / full rights 等絕對化選項。</p></div>'
+    +'<div class="mini"><h4>三刀・對唯一性</h4><p>剩兩個時，揀功能唯一對應題眼嗰個；卡 60 秒標記跳過。</p></div></div>'
+    +'<p><button class="btn small" onclick="go(\'a1\')">重溫三刀流心法</button></p>'
+    +'<h3>🧘 定神呼吸</h3><p>吸氣 4 秒、停 4 秒、呼氣 6 秒。緊張時做 1 分鐘，信證據唔信緊張。</p>'
+    +'<p><button class="btn primary bigbtn" onclick="breathTimer(this)">🧘 開始 1 分鐘呼吸</button> <span id="breathMsg" role="status"></span></p>'
+    +'</section>';
+  return h;
+}
+/* --- 6 導師報告匯出（剔除 Key 與個人資料） --- */
+function mentorReportText(){
+  var w=weeklyData(),cal=calibration(),weak=calibratedWeak().slice(0,3);
+  var lines=[
+    "Microsoft AZ-802 學習報告（導師版）",
+    "日期："+todayStr()+"｜考試倒數："+(daysLeft()===null?"未設定":daysLeft()+" 天"),
+    "模塊完成："+w.done+"/10｜就緒度："+w.readiness.score+"/100（"+w.readiness.status+"，只作參考唔保證合格）",
+    cal.has?("官方練習校準：官方 "+cal.last.pct+"%（"+cal.last.date+"）➔ 預測區間 "+cal.lo+"–"+cal.hi+"%（估算）"):"官方練習校準：未記錄，建議考前做一次官方 Practice Assessment",
+    "弱點模塊（校準後排序）："+weak.map(function(x){return x.m.code+"（題庫"+(x.score===undefined?"未做":x.score+"%")+"、錯題"+x.wrongN+"）"}).join("、"),
+    "錯題：未清零 "+w.wrong+" 題｜已清零 "+w.cleared+" 題（清零要三段式＋變體題答啱）｜主要錯因："+CAUSES[w.cause.top],
+    "模擬考趨勢："+(w.mock.length?w.mock.map(function(x){return "卷"+x.set+" "+x.pct+"%"}).join(" ➔ "):"未做"),
+    "連續學習："+w.streak+" 日｜近 7 日活動："+w.act7+" 次",
+    "下一步計劃："+w.cause.advice+" 每日任務按平台配速行，最後 14 日入作戰室清錯題＋模擬考復盤。",
+    "（本報告由學習平台本機生成，不含 AI Key、雲端 Client ID、登入資料或個人身份資料。）"];
+  return lines.join("\n");
+}
+function viewMentor(){
+  var txt=mentorReportText();
+  return '<section class="card"><h2>🧑‍🏫 導師報告匯出</h2>'
+    +'<p class="lead">一鍵生成學習報告俾老師或學習夥伴睇進度、弱點、錯題同計劃。報告只含學習數據，<strong>剔除 AI Key、Client ID、登入資料同個人身份資料</strong>（連顯示名稱都唔入）。</p>'
+    +'<pre style="white-space:pre-wrap">'+esc(txt)+'</pre>'
+    +'<div class="btnrow"><button class="btn primary" onclick="downloadMentor(\'html\')">⬇ 下載 HTML（可列印 PDF）</button>'
+    +'<button class="btn" onclick="downloadMentor(\'txt\')">⬇ 下載 TXT</button>'
+    +'<button class="btn" onclick="copyText(mentorReportText(),this)">📋 複製成訊息</button>'
+    +'<button class="btn" onclick="shareMentor()">📤 系統分享</button></div>'
+    +((b4().mentor.last)?'<p>上次匯出：'+esc(b4().mentor.last)+'</p>':"")
+    +'</section>';
+}
+function downloadMentor(kind){
+  var txt=mentorReportText(),content,type,name;
+  if(kind==="html"){
+    content='<!doctype html><html lang="zh-Hant-HK"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>AZ-802 導師學習報告</title><style>body{font-family:sans-serif;max-width:720px;margin:24px auto;padding:0 18px;line-height:1.7;color:#10233c}pre{white-space:pre-wrap;background:#f4f8fc;padding:18px;border-radius:12px}</style></head><body><h1>Microsoft AZ-802 學習報告（導師版）</h1><pre>'+esc(txt)+'</pre><p>用瀏覽器列印功能可存 PDF。報告不含 AI Key 或個人身份資料。</p></body></html>';
+    type="text/html;charset=utf-8";name="az802-mentor-report-"+todayStr()+".html";
+  }else{content=txt;type="text/plain;charset=utf-8";name="az802-mentor-report-"+todayStr()+".txt"}
+  downloadBlob(new Blob([content],{type:type}),name);
+  b4().mentor.last=todayStr();save();toast("🧑‍🏫 導師報告已匯出（不含 Key／個人資料）。");
+}
+function shareMentor(){
+  var txt=mentorReportText();
+  if(navigator.share){navigator.share({title:"AZ-802 學習報告",text:txt}).catch(function(){})}
+  else copyText(txt,null);
+  b4().mentor.last=todayStr();save();
+}
+/* --- 7 離線包更新提示 --- */
+function offlinePackHTML(){
+  var op=b4().offlinePack;
+  var outdated=op.version&&op.version!==APP_VERSION;
+  var h='<div class="callout '+(outdated?"":"blue")+'"><strong>📦 離線包版本：</strong>平台現行 '+esc(APP_VERSION_LABEL)
+    +'<br>你上次下載嘅離線包：'+(op.version?esc(op.version)+"（"+esc(op.downloaded)+"）":"未記錄（可能未下載過，或用緊舊版未標示版本）");
+  if(outdated){
+    h+='<br><strong>⚠️ 有新版：</strong>你嘅離線包係舊版，建議重新下載新版單檔。更新步驟：① 先匯出進度 JSON 保險 ② 下載新版離線包 ③ 用新檔開啟，進度會由裝置 localStorage 自動還原（同一瀏覽器），唔會清走；換裝置就匯入 JSON。'
+      +'<p><button class="btn" onclick="exportJSON()">① 匯出進度 JSON</button> <button class="btn primary" onclick="downloadOffline()">② 下載新版離線包</button></p>';
+  }else if(op.version){
+    h+='<br>✅ 離線包已係最新版。進度存喺裝置，更新平台唔會清走；定期匯出 JSON 保險就最穩陣。';
+  }else{
+    h+='<br>下載離線包後會標示版本，日後有新版呢度會提示更新，進度保留唔會唔見。';
+  }
+  return h+'</div>';
+}
+/* --- 8 成就分享圖（本機生成，成就只升不跌） --- */
+function shareMilestones(){
+  var list=badgeList(),earned=list.filter(function(b){return b.earned}).length,r=readiness();
+  return [
+    {id:"modules",title:"完成模塊 "+doneCount()+" / 10",sub:"Microsoft AZ-802 備考進度"},
+    {id:"wrong",title:"錯題真清零 "+(S.clearedWrong||0)+" 題",sub:"三段式＋變體題答啱先算清零"},
+    {id:"badges",title:"里程碑徽章 "+earned+" / "+list.length,sub:"成就只升不跌，一步一腳印"},
+    {id:"ready",title:"就緒度 "+r.score+" / 100",sub:r.status+"｜模擬考最佳 "+r.mockBest+"%（只作參考）"}];
+}
+function viewShareImgHTML(){
+  var ms=shareMilestones();
+  var h='<h3>🖼️ 成就分享圖（本機生成，可下載／分享）</h3>'
+    +'<p>揀一個里程碑生成 1080×1080 分享圖，圖喺你部裝置生成，唔上傳任何資料。成就只升不跌：徽章攞到就永久保留。</p><div class="btnrow">';
+  ms.forEach(function(m){
+    h+='<button class="btn" onclick="downloadShareImg(\''+m.id+'\')">⬇ '+esc(m.title)+'</button>';
+  });
+  h+='</div>'+((b4().shareImg.last)?'<p>上次生成：'+esc(b4().shareImg.last)+'（累計 '+(b4().shareImg.count||0)+' 張）</p>':"");
+  return h;
+}
+function downloadShareImg(id){
+  var m=shareMilestones().filter(function(x){return x.id===id})[0]||shareMilestones()[0];
+  var cv=document.createElement("canvas");cv.width=1080;cv.height=1080;
+  var x=cv.getContext("2d");
+  x.fillStyle="#0b3d6e";x.fillRect(0,0,1080,1080);
+  x.fillStyle="#ffffff";x.fillRect(56,56,968,968);
+  x.strokeStyle="#0078d4";x.lineWidth=8;x.strokeRect(84,84,912,912);
+  x.fillStyle="#10233c";x.textAlign="center";
+  x.font="bold 44px sans-serif";x.fillText("Microsoft AZ-802",540,250);
+  x.font="36px sans-serif";x.fillStyle="#52667d";x.fillText("互動教學平台・學習里程碑",540,320);
+  x.fillStyle="#10233c";x.font="bold 72px sans-serif";
+  var words=m.title.split(" ");
+  x.fillText(m.title,540,540);
+  x.font="34px sans-serif";x.fillStyle="#52667d";x.fillText(m.sub,540,640);
+  x.font="30px sans-serif";x.fillText(todayStr()+"｜一步一腳印，唔使急",540,820);
+  x.font="24px sans-serif";x.fillText("學習里程碑紀念，非 Microsoft 官方證書",540,900);
+  cv.toBlob(function(blob){
+    if(!blob){toast("⚠️ 分享圖生成失敗，請再試。");return}
+    var name="az802-achievement-"+id+"-"+todayStr()+".png";
+    var file=null;
+    try{file=new File([blob],name,{type:"image/png"})}catch(e){}
+    if(file&&navigator.share&&navigator.canShare&&navigator.canShare({files:[file]})){
+      navigator.share({files:[file],title:"AZ-802 學習里程碑"}).catch(function(){downloadBlob(blob,name)});
+    }else downloadBlob(blob,name);
+    b4().shareImg.last=todayStr();b4().shareImg.count=(b4().shareImg.count||0)+1;save();
+    toast("🖼️ 成就分享圖已生成。");
+  },"image/png");
+}
+/* --- 9 英文術語強化：間隔重溫＋聽寫跟讀一條龍 --- */
+function vocabSRSState(term){
+  var st=b4().vocabSRS;
+  if(!st[term])st[term]={stage:0,due:"",attempts:0,correct:0};
+  return st[term];
+}
+function vocabDueCount(){
+  var today=todayStr(),n=0;
+  getDictTerms().forEach(function(t){var s=b4().vocabSRS[t.term];if(s&&s.due&&s.due<=today)n++});
+  return n;
+}
+function recordVocabResult(term,ok){
+  var s=vocabSRSState(term);
+  s.attempts=(s.attempts||0)+1;
+  if(ok){s.correct=(s.correct||0)+1;s.stage=Math.min((s.stage||0)+1,3)}
+  else s.stage=0;
+  s.due=addDaysStr(SRS_STEPS[s.stage]||1);
+  s.last=todayStr();
+  /* 同步翻卡狀態：術語卡跟住更新 */
+  MODULES.forEach(function(m){
+    m.vocab.forEach(function(v){
+      if(v[0]===term){S.cards[m.id+"-v-"+v[0]]=ok?"known":"weak";
+        if(S.cardMeta)S.cardMeta[m.id+"-v-"+v[0]]={status:ok?"known":"weak",at:new Date().toISOString()};}
+    });
+  });
+  scheduleSRS("vocab:"+term,s.stage);
+  save();
+  return s;
+}
+function nextDictDue(){
+  var terms=getDictTerms(),today=todayStr();
+  var dueIdx=terms.findIndex(function(t){var s=b4().vocabSRS[t.term];return s&&s.due&&s.due<=today});
+  if(dueIdx>=0){S.dictation.idx=dueIdx;save();render();toast("🔁 已跳去到期重溫術語。")}
+  else toast("✅ 暫時無到期術語，按次序繼續學新字。");
+}
+/* --- 10 考後銜接路線：AZ-800 / CCNA --- */
+function routePlanHTML(){
+  var rp=b4().routePlan;rp.checks=rp.checks||{};
+  var h='<h3>🗺️ 考後銜接路線地圖（AZ-800 / CCNA）</h3>'
+    +'<p>AZ-802 同 AZ-800 合埋係 Windows Server Hybrid Administrator Associate 嘅兩科；CCNA 係網絡方向。考完 AZ-802 先揀下一站，唔使提早分心。</p>'
+    +'<label class="flabel" for="routeTarget">下一站目標（可之後改）</label>'
+    +'<select id="routeTarget" onchange="b4().routePlan.target=this.value;save();render()">'
+    +'<option value="">未決定（考完先揀）</option>'
+    +'<option value="az800"'+(rp.target==="az800"?" selected":"")+'>AZ-800（補齊混合管理員證書）</option>'
+    +'<option value="ccna"'+(rp.target==="ccna"?" selected":"")+'>CCNA（網絡方向）</option>'
+    +'<option value="both"'+(rp.target==="both"?" selected":"")+'>兩者都考（先 AZ-800 後 CCNA）</option></select>'
+    +'<div class="tablewrap"><table><tr><th>AZ-802 已學技能</th><th>➔ AZ-800 銜接</th><th>➔ CCNA 銜接</th></tr>'
+    +'<tr><td>AD DS、混合身份、GPO</td><td>核心：身份服務係 AZ-800 主軸，溫習可直接承接</td><td>AAA、存取控制概念相通</td></tr>'
+    +'<tr><td>DNS / DHCP / IPAM、VPN</td><td>網絡服務設定同排錯</td><td>IP 服務、NAT、VPN 概念，補 Cisco IOS 設定</td></tr>'
+    +'<tr><td>儲存、檔案服務、DFS</td><td>儲存體管理深入版</td><td>—（網絡方向較少）</td></tr>'
+    +'<tr><td>虛擬化、叢集、高可用</td><td>Hyper-V 同叢集管理</td><td>網絡冗餘、HSRP 概念對照</td></tr>'
+    +'<tr><td>監控、排錯、PowerShell</td><td>Windows Admin Center、自動化</td><td>排錯方法、Syslog/SNMP、IOS CLI 習慣</td></tr>'
+    +'<tr><td>站台、Subnet 劃分</td><td>AD 站台設計</td><td>Subnetting、VLAN、Trunk（計 subnet 練到快而準）</td></tr>'
+    +'</table></div>';
+  var steps=rp.target==="ccna"
+    ?[["rest","考完先休息幾日，更新履歷同證書牆"],["diag","做 CCNA 診斷測驗，睇網絡基礎保留幾多"],["subnet","Subnetting 每日計時練習"],["ios","IOS CLI 盲打同拓撲 Lab 起步"]]
+    :rp.target
+    ?[["rest","考完先休息幾日，更新履歷同證書牆"],["gap","對照 AZ-800 考綱，圈出未學領域（虛擬化/儲存深入）"],["lab","用現有 Lab 環境加練 AZ-800 專項"],["mock","官方練習＋模擬考達標先報考"]]
+    :[["rest","考完先休息，唔使即刻決定"],["review","覆盤邊類技能最有興趣（身份/儲存 vs 網絡）"],["decide","揀 AZ-800 補齊證書，或 CCNA 轉網絡方向"]];
+  h+='<h4>起步清單'+(rp.target?"（已揀："+esc(rp.target==="az800"?"AZ-800":rp.target==="ccna"?"CCNA":"AZ-800 ➔ CCNA")+"）":"")+'</h4>';
+  steps.forEach(function(s){
+    h+='<label class="checkline"><input type="checkbox" '+(rp.checks[s[0]]?"checked":"")
+      +' onchange="b4().routePlan.checks[\''+s[0]+'\']=this.checked;save()"> <span>'+esc(s[1])+'</span></label>';
+  });
+  h+='<p><small>銜接次序建議：想攞齊 Windows Server 混合管理員證書就先 AZ-800；想轉網絡工程方向就 CCNA。兩者技能唔浪費，AZ-802 嘅 DNS/DHCP/排錯基礎兩邊都用得著。</small></p>';
+  return h;
+}
+
+
+function mergePreviewHTML(){
+  if(!pendingRestore)return "";
+  var pv=mergePreview(sanitizedState(),pendingRestore.state);
+  return '<div class="callout blue"><h3 style="margin-top:0">🔀 智能合併差異預覽（合併前先睇清楚）</h3>'
+  +'<ul><li>完成模塊：本機獨有 '+pv.doneLocalOnly+' 個、匯入獨有 '+pv.doneIncOnly+' 個 ➔ 合併後 <strong>'+pv.doneMerged+' / 10</strong></li>'
+  +'<li>錯題：本機 '+pv.wrongLocal+' 題、匯入 '+pv.wrongInc+' 題 ➔ 聯集合併後 <strong>'+pv.wrongMerged+' 題</strong>（唔會冚走任何一邊）</li>'
+  +'<li>翻卡已掌握（取較新狀態）：合併後 <strong>'+pv.knownMerged+' 張</strong></li>'
+  +'<li>模擬考紀錄：合併後 <strong>'+pv.mocksMerged+' 套</strong>｜錯題已清零取較高：<strong>'+pv.clearedMerged+' 題</strong></li>'
+  +'<li>考試日期：本機 '+(pv.examLocal||"未設定")+'｜匯入 '+(pv.examInc||"未設定")+'（跟下面設定選擇）</li></ul></div>';
 }
 
 /* ============ init ============ */
