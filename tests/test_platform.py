@@ -41,7 +41,7 @@ code_leaks = [r"function\s+\w+\s*\(", r"var\s+blob\s*=", r"document\.createEleme
 leaked = [p for p in code_leaks if re.search(p, visible)]
 check("頁面無漏出程式碼文字", not leaked, str(leaked))
 _vj = ROOT / "version.json"
-check("version.json 版本正確", _vj.is_file() and _json.loads(_vj.read_text(encoding="utf-8")).get("version") == "v16")
+check("version.json 版本正確", _vj.is_file() and _json.loads(_vj.read_text(encoding="utf-8")).get("version") == "v17")
 
 # 密鑰 / 私隱掃描：唔可以夾帶真 Key、密碼、私人進度
 secret_patterns = [

@@ -163,7 +163,7 @@ input,textarea{max-width:100%;box-sizing:border-box}
   .cmdrow .btn{width:100%}
 }
 
-/* --- iPhone / iPad 版面（移動裝置優先） --- */
+/* --- iPhone / iPad 版面（常用裝置） --- */
 .brandshort{display:none}
 .shortstatus{display:none}
 .topdetail{display:contents}
@@ -362,7 +362,16 @@ button,a,label.btn{touch-action:manipulation}
 .mn-lightbox .btnrow{max-width:640px;margin:10px auto}
 .mn-meter{height:12px;background:var(--panel2);border:1px solid var(--line);border-radius:999px;overflow:hidden}
 .mn-meter>i{display:block;height:100%;background:linear-gradient(90deg,var(--blue),var(--cyan))}
-@media print{.topbar,.thumbbar,aside.nav,.footer,.mn-noprint{display:none!important}.layout{display:block;padding:0}.card{box-shadow:none;border:none}}
+.mn-fab{position:fixed;right:max(14px,env(safe-area-inset-right,0px));bottom:calc(96px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));z-index:95;min-height:64px;min-width:64px;border-radius:999px;border:2px solid var(--blue2);background:var(--blue2);color:#fff;font-weight:900;font-size:1.02em;padding:10px 18px;box-shadow:var(--shadow);cursor:pointer}
+.mn-fab:active{transform:scale(.97)}
+@media(min-width:981px){.mn-fab{bottom:calc(24px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}}
+.mn-dot{display:inline-block;width:14px;height:14px;border-radius:50%;vertical-align:-2px;margin-right:5px;border:1.5px solid var(--line)}
+.mn-card[data-color=red]{border-color:#d92d20}.mn-card[data-color=yellow]{border-color:#dc8a00}.mn-card[data-color=green]{border-color:#12805c}.mn-card[data-color=blue]{border-color:#0b5cad}.mn-card[data-color=purple]{border-color:#7c3aed}
+.mn-review{background:var(--amberbg);border:2px solid var(--amber);border-radius:14px;padding:16px;margin:14px 0}
+.mn-conflict{border:2px solid var(--amber);border-radius:14px;padding:14px;margin:12px 0;background:var(--panel2)}
+.mn-pagebar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}
+.mn-pagebar .btn{min-height:52px}
+@media print{.topbar,.thumbbar,aside.nav,.footer,.mn-noprint,.mn-fab{display:none!important}.layout{display:block;padding:0}.card{box-shadow:none;border:none}}
 </style>
 </head>
 <body>
@@ -408,6 +417,7 @@ button,a,label.btn{touch-action:manipulation}
   <button onclick="go('cards')">🎧<br>翻卡</button>
   <button onclick="go('weakquiz')">📕<br>錯題弱點</button>
 </nav>
+<button type="button" class="mn-fab" id="mnFab" aria-label="快速記筆記，自動連返目前頁面出處" onclick="mnQuickNote()">📝 快速記</button>
 <p class="footer">官方考綱與連結以 Microsoft Learn 最新公布為準。</p>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script>
@@ -1200,7 +1210,7 @@ function tryInstall(){
 }
 
 /* ============ module view ============ */
-var TABNAMES=["1 理論與圖解","2 影片導航戰術","3 零跳步 Lab","4 香港案例轉譯","5 實戰題庫"];
+var TABNAMES=["1 理論與圖解","2 影片導航戰術","3 零跳步 Lab","4 香港案例＋行業Case","5 實戰題庫"];
 function viewModule(i,tab){
   var m=MODULES[i],h="";
   h+='<section class="card"><span class="tag">'+esc(m.weight)+'</span><span class="tag blue">'+esc(m.domain)+'</span>'
@@ -1218,7 +1228,7 @@ function viewModule(i,tab){
   if(tab===0)h+=tabTheory(m,i);
   else if(tab===1)h+=tabVideo(m,i);
   else if(tab===2)h+=tabLab(m,i);
-  else if(tab===3)h+=tabHK(m);
+  else if(tab===3)h+=tabHK(m,i);
   else h+=tabQuiz(m,i);
   h+='<div class="btnrow" style="margin-top:16px">'
     +mnAddBtn({kind:"module",label:m.code+" "+m.title,zone:"mod",mod:i,tab:tab},"📝 加新筆記到我的筆記中心")
@@ -1372,12 +1382,19 @@ function answerEvent(i,oi){
   $("evMsg-"+i).innerHTML=(oi===m.event.ans?"✅ 答啱！":"❌ 答錯。")+"正解：<strong>"+esc(m.event.opts[m.event.ans])+"</strong>。"+esc(m.event.exp);
   if(oi===m.event.ans)touchActivity();
 }
-function tabHK(m){
+function tabHK(m,i){
   var h='<h3>🇭🇰 香港跨行業 Server 案例轉譯</h3><div class="mini"><h4>'+esc(m.hk.title)+'</h4><p>'+esc(m.hk.body)+'</p></div>'
     +'<h3>管理需求 ➔ 英文題幹關鍵字 ➔ 唯一正確功能/指令</h3>'
     +'<div class="tablewrap"><table><tr><th>管理需求（中文）</th><th>英文題幹關鍵字</th><th>唯一正確功能 / 指令</th></tr>';
   m.trans.forEach(function(t){h+='<tr><td>'+esc(t[0])+'</td><td><code>'+esc(t[1])+'</code></td><td><strong>'+esc(t[2])+'</strong></td></tr>'});
   h+='</table></div><p>考試時見到中欄關鍵字，即刻對返右欄，唔好俾長篇背景拖慢。</p>';
+  if(typeof IND_CASES!=="undefined"&&typeof indCasesForMod==="function"){
+    var list=indCasesForMod(i);
+    h+='<h3>🏭 本課 3 個不同行業 Case Reference</h3>'
+      +'<p class="lead">'+m.code+' 有 '+list.length+' 個行業 Case（'+list.map(function(c){return esc(c.ind)}).join("、")+'），行業唔重複。全部原創情境，唔係真題、唔影射真實公司；可引導模式逐步睇、做練習題、加筆記。</p>'
+      +'<div class="grid">'+list.map(function(c){return indCardHTML(c)}).join("")+'</div>'
+      +'<p><button class="btn" onclick="go(\'caseref\')">📚 去 Case Reference 資料庫按行業篩選全部 30 個</button></p>';
+  }
   return h;
 }
 /* ============ quiz engine ============ */
@@ -3312,6 +3329,7 @@ r.readAsText(file);
 
 /* --- 10 更新通知中心 --- */
 var CHANGELOG=[
+{v:"v17 每課3行業Case＋筆記十項改善",date:"2026-12-20",items:["每課至少 3 個不同行業原創 Case Reference（10 課共 30 個，行業唔重複）：背景／規模／問題／限制／逐步處理／考點／陷阱／官方連結，引導逐步睇、轉練習題、加筆記，Case Reference 庫行業＋模塊篩選，模塊頁直接顯示該課 3 個","浮動快速記大掣任何頁一撳即記自動連出處；手寫多頁／螢光筆／方格線條點點紙／相片上寫字標註","相片本機 OCR 認英文術語（相片唔上傳，首次下載引擎，中文手寫模糊會唔準要核對）；廣東話語音轉文字","整理重點：有 AI Key 先預覽確認先傳送摘要抽重點，無 Key 本機規則整理唔扮 AI；生成翻卡同練習","筆記 1/3/7/14 日間隔重溫記得唔記得；全文搜尋連標籤行業 Case 出處，顏色分類／收藏／置頂","匯出小冊（開啟列印存 PDF）／逐課／Anki TSV／備份連多頁圖片剔 Key；同步衝突逐則揀版本；考前最弱 20 條精華包"]},
 {v:"v11 十個溫習工具",date:"2026-12-19",items:["權限/RAID/子網/GPO/考試時間計算器逐步解釋，FSMO 情境檢查，Event ID 速查決策樹，PowerShell 速查卡，記憶熱力圖遺忘預警，一頁精華卡下載/語音","圖像圖標籤放大可橫捲，記憶中心加默寫畫圖畫布，配對可選計時，引導提示熟咗自動減少"]},
 {v:"v10 虛擬 Lab＋官方筆記＋十項加強",date:"2026-12-19",items:["虛擬設定 Lab：Server Manager/ADUC/GPO/DNS/DHCP/檔案/Hyper-V 簡化介面＋PowerShell 終端機，設定即時改變虛擬狀態，9 個任務含 4 個故障注入，自動核對評分可重置","官方筆記重點：10 模塊 40 重點繁中白話摘要＋英文關鍵句對照＋分析（點解重要/考試陷阱/關係/香港情境/口訣），遮一邊自測、逐句朗讀、轉翻卡","十項加強：考場全流程預演、英文速讀、PowerShell 速打、週報趨勢、疲勞保護、筆記標籤搜尋匯出、離線誠實標示、報考清單、考後路線、學習夥伴匯出"]},
 {v:"v9 Case 處理＋記憶定神零基礎",date:"2026-12-19",items:["Case 處理室：8 組原創情境 Case（背景/展品/要求/限制，連續 5 題單選多選 Yes-No 鎖定排序），引導/考試兩模式，錯題入錯題本","Case Reference 資料庫：篩選搜尋、每模塊已解範例、模式速查表、官方參考連結、Case 錯題回顧變體","記憶強化：口訣故事圖像、主動回憶、間隔 1/3/7/14/30 日、瞓前重溫、錯題日記、自製題、記憶宮殿、每週報告","每日練習包 5/10/20 題、無限變體、交錯練習、信心校準分估啱真識","定神訓練：漸進模擬四級、考場預演、1 分鐘呼吸、應急清單、三刀流卡","零基礎預設：基礎課、每模塊生活比喻入門、術語即解、Lab 零跳步，個人化可關閉","語音深化：翻卡連播停頓可揀、英文跟讀、語音答題後備打字","對照表中心 12+ 張、圖像圖庫 SVG、拖拉配對、Lab 庫 30+、資源配套中心"]},
@@ -3864,6 +3882,16 @@ function searchIndex(){
     m.vocab.forEach(function(v){idx.push({cat:"術語",title:v[0]+" = "+v[1],sub:m.code+"｜"+v[2],go:"go('cards')",text:(v[0]+v[1]+v[2]).toLowerCase()})});
   });
   (S.wrong||[]).forEach(function(w){idx.push({cat:"錯題",title:w.q,sub:w.mod+"｜"+w.exp,go:"go('cards')",text:(w.q+w.exp+w.mod).toLowerCase()})});
+  if(typeof IND_CASES!=="undefined")IND_CASES.forEach(function(c){
+    idx.push({cat:"行業 Case",title:c.ind+"："+c.title,sub:MODULES[c.mod].code+"｜"+c.points,
+     go:"refFilter.tab='industry';refFilter.ind='all';refFilter.indMod='"+c.mod+"';refFilter.indQ='"+c.ind+"';go('caseref')",
+     text:(c.ind+c.title+c.bg+c.problem+c.limits+c.steps.join(" ")+c.points+c.trap+MODULES[c.mod].code).toLowerCase()});
+  });
+  if(typeof mnItems==="function")mnItems().forEach(function(n){
+    idx.push({cat:"我的筆記",title:n.title,sub:(n.src&&n.src.label?n.src.label:"自由筆記")+"｜"+mnColorLabel(n.color),
+     go:"mnQ='"+String(n.title).replace(/'/g,"\\'").slice(0,40)+"';go('mynotes')",
+     text:mnHaystack(n)});
+  });
   RESLIB.forEach(function(r){idx.push({cat:"資源",title:r.name,sub:r.cat+"｜"+r.mods,go:"go('a3')",text:(r.name+r.cat+r.mods+r.reason).toLowerCase()})});
   [["影片總清單","videos"],["考綱逐點審計","audit"],["Case Study 訓練場","casedrill"],["PowerShell 判讀專項","psdrill"],["概念依賴地圖","depmap"],["五分鐘微學習","micro"],["信心預測","forecast"],["里程碑徽章","badges"],["備份遷移精靈","migrate"],["預備日數規劃","planner"]].forEach(function(x){
     idx.push({cat:"功能",title:x[0],sub:"平台功能頁",go:"go('"+x[1]+"')",text:x[0].toLowerCase()});
@@ -3990,7 +4018,7 @@ function viewBadges(){
   });
   h+='</div><h3>🎓 里程碑證書圖（本機生成，可下載）</h3>'
   +'<label class="flabel" for="certName">證書上嘅名字</label>'
-  +'<input type="text" id="certName" value="'+esc(st.certName||"學員")+'" oninput="b3(\'badges\',{}).certName=this.value;save()">'
+  +'<input type="text" id="certName" value="'+esc(st.certName||"")+'" oninput="b3(\'badges\',{}).certName=this.value;save()">'
   +'<p><button class="btn primary" onclick="downloadCert()">⬇ 下載證書 PNG</button></p>'
   +'<p><small>證書喺你部裝置本機生成，唔上傳任何資料；只係學習里程碑紀念，唔係 Microsoft 官方證書。</small></p>'
   +viewShareImgHTML()+'</section>';
@@ -4278,7 +4306,7 @@ function viewPrefs(){
   +'<p class="lead">全部設定即時生效、自動儲存喺呢部裝置，重新開啟自動還原；匯出／雲端備份會一齊帶走（AI Key 同雲端 Client ID 除外，永遠只留裝置）。</p>'
   +'<h3>👤 個人與目標</h3>'
   +'<label class="flabel" for="pfName">顯示名稱（首頁同每日任務會用嚟稱呼你）</label>'
-  +'<input type="text" id="pfName" value="'+esc(p.name)+'" placeholder="例：學員" onchange="setPref(\'name\',this.value.trim())">'
+  +'<input type="text" id="pfName" value="'+esc(p.name)+'" placeholder="例：學員姓名" onchange="setPref(\'name\',this.value.trim())">'
   +'<label class="flabel" for="pfExam">目標考試日期</label>'
   +'<input type="date" id="pfExam" value="'+esc(S.examDate||"")+'" onchange="setExamDatePref(this.value)" style="min-height:48px;padding:8px 12px;border:1.5px solid var(--line);border-radius:11px;background:var(--panel2);font-weight:700">'
   +'<label class="flabel">每日可用分鐘（今日任務按呢個時長生成）</label><div class="btnrow">'
@@ -4412,7 +4440,7 @@ function applyImportedState(o){
   var i=$("examDate");if(i)i.value=S.examDate||"";
   applyPrefs();save();updateTop();renderNav();
 }
-function mergeStates(cur,inc,prefsChoice){
+function mergeStates(cur,inc,prefsChoice,noteChoice){
   var out=JSON.parse(JSON.stringify(inc));
   function unionTrue(k){
     out[k]=out[k]||{};var c=cur[k]||{};
@@ -4466,12 +4494,16 @@ function mergeStates(cur,inc,prefsChoice){
   Object.keys(cur.notes||{}).forEach(function(k){
     if(!out.notes[k]||String(cur.notes[k]).length>String(out.notes[k]).length)out.notes[k]=cur.notes[k];
   });
-  /* 我的筆記逐則聯集：同 id 取較新 updated，兩邊都唔冚走 */
+  /* 我的筆記逐則聯集；同 id 內容衝突按用戶喺衝突面板揀嘅版本（預設較新） */
   (function(){
     var map={};
-    ((inc.myNotes&&inc.myNotes.items)||[]).concat((cur.myNotes&&cur.myNotes.items)||[]).forEach(function(n){
+    ((inc.myNotes&&inc.myNotes.items)||[]).forEach(function(n){if(n&&n.id)map[n.id]=n});
+    ((cur.myNotes&&cur.myNotes.items)||[]).forEach(function(n){
       if(!n||!n.id)return;
-      if(!map[n.id]||String(n.updated||"")>String(map[n.id].updated||""))map[n.id]=n;
+      if(!map[n.id]){map[n.id]=n;return}
+      if(noteChoice==="local")map[n.id]=n;
+      else if(noteChoice==="incoming")return;
+      else if(String(n.updated||"")>String(map[n.id].updated||""))map[n.id]=n;
     });
     out.myNotes={items:Object.keys(map).map(function(k){return map[k]})};
   })();
@@ -4559,7 +4591,10 @@ function restorePending(mode){
   var prefsChoice="local";
   var radios=document.getElementsByName("mergePrefs");
   for(var ri=0;ri<radios.length;ri++){if(radios[ri].checked)prefsChoice=radios[ri].value}
-  var next=mode==="merge"?mergeStates(sanitizedState(),pendingRestore.state,prefsChoice):pendingRestore.state;
+  var noteChoice="newer";
+  var nradios=document.getElementsByName("mergeNotes");
+  for(var ni=0;ni<nradios.length;ni++){if(nradios[ni].checked)noteChoice=nradios[ni].value}
+  var next=mode==="merge"?mergeStates(sanitizedState(),pendingRestore.state,prefsChoice,noteChoice):pendingRestore.state;
   if(mode==="merge"){
     next.batch4=next.batch4||{};next.batch4.mergeLog=next.batch4.mergeLog||[];
     next.batch4.mergeLog.push({at:new Date().toISOString(),source:src,prefs:prefsChoice,
@@ -4580,6 +4615,28 @@ function undoRestore(){
     startRestoreFlow(JSON.parse(raw),"還原前自動備份");
   }catch(e){toast("⚠️ 還原前備份讀取失敗。")}
 }
+
+function mnRestoreConflictHTML(){
+  if(!pendingRestore)return "";
+  var curItems=(S.myNotes&&S.myNotes.items)||[];
+  var incItems=(pendingRestore.state.myNotes&&pendingRestore.state.myNotes.items)||[];
+  var incMap={};incItems.forEach(function(n){if(n&&n.id)incMap[n.id]=n});
+  var conflicts=curItems.filter(function(n){
+    var inc=incMap[n.id];
+    return inc&&typeof mnNoteFingerprint==="function"&&mnNoteFingerprint(n)!==mnNoteFingerprint(inc);
+  });
+  if(!conflicts.length)return '<div class="callout green">📝 筆記同步檢查：無內容衝突，合併時逐則聯集，兩邊筆記都保留。</div>';
+  return '<div class="callout"><h3 style="margin-top:0">📝 筆記同步衝突 '+conflicts.length+' 則，請揀版本</h3>'
+   +'<ul>'+conflicts.slice(0,8).map(function(n){
+     var inc=incMap[n.id];
+     return '<li><strong>'+esc(n.title)+'</strong>：本機 '+esc(String(n.updated||"").slice(0,16).replace("T"," "))
+      +'（v'+(n.rev||1)+'） vs 匯入 '+esc(String(inc.updated||"").slice(0,16).replace("T"," "))+'（v'+(inc.rev||1)+'）</li>';
+   }).join("")+(conflicts.length>8?'<li>…另有 '+(conflicts.length-8)+' 則</li>':"")+'</ul>'
+   +'<p><strong>衝突筆記點處理？</strong>（無衝突筆記照樣兩邊保留；逐則細揀可去筆記中心匯入備份）</p>'
+   +'<label class="checkline"><input type="radio" name="mergeNotes" value="newer" checked> <span>每則取較新版本（推薦）</span></label>'
+   +'<label class="checkline"><input type="radio" name="mergeNotes" value="local"> <span>衝突筆記全部保留呢部裝置版本</span></label>'
+   +'<label class="checkline"><input type="radio" name="mergeNotes" value="incoming"> <span>衝突筆記全部用匯入版本</span></label></div>';
+}
 function conflictPanelHTML(){
   if(!pendingRestore)return "";
   var cur=summaryOf(S),inc=pendingRestore.summary,c=cloudState();
@@ -4596,6 +4653,7 @@ function conflictPanelHTML(){
   +row("顯示名稱",cur.name||"未設定",inc.name||"未設定")
   +'</table></div>'
   +mergePreviewHTML()
+  +mnRestoreConflictHTML()
   +'<p><strong>合併時設定點處理？</strong></p>'
   +'<label class="checkline"><input type="radio" name="mergePrefs" value="local" checked> <span>保留呢部裝置嘅個人化設定同考試日期（推薦）</span></label>'
   +'<label class="checkline"><input type="radio" name="mergePrefs" value="incoming"> <span>用匯入備份嘅個人化設定同考試日期</span></label>'
@@ -4869,7 +4927,7 @@ function viewCloud(){
 
 
 /* ============ 第四批十項（按優先次序，2026-12-19）============ */
-var APP_VERSION="v16",APP_VERSION_LABEL="v16 我的筆記中心：打字／手寫／圖片／語音＋出處跳轉＋備份小冊（2026-12-19）";
+var APP_VERSION="v17",APP_VERSION_LABEL="v17 每課 3 行業 Case＋筆記十項改善（2026-12-20）";
 function b4(){
   var st=b3("batch4",{});
   var def={variant:{},voice:{idx:0,sessions:0,attempts:0,correct:0,rate:0.95},
@@ -5335,7 +5393,8 @@ var OFFICIAL_LINKS={
  quorum:["Microsoft Learn：Failover cluster quorum witness","https://learn.microsoft.com/en-us/windows-server/failover-clustering/what-is-quorum-witness"],
  wac:["Microsoft Learn：Manage Virtual Machines with Windows Admin Center","https://learn.microsoft.com/en-us/windows-server/manage/windows-admin-center/use/manage-virtual-machines"],
  network:["Microsoft Learn：Implement and operate an on-premises and hybrid networking infrastructure","https://learn.microsoft.com/en-us/training/paths/implement-operate-premises-hybrid/?WT.mc_id=api_CatalogApi"],
- recovery:["Microsoft Learn：AD Forest Recovery - full server recovery","https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/forest-recovery-guide/ad-forest-recovery-perform-full-server-recovery"]
+ recovery:["Microsoft Learn：AD Forest Recovery - full server recovery","https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/forest-recovery-guide/ad-forest-recovery-perform-full-server-recovery"],
+ arc:["Microsoft Learn：Azure Arc-enabled servers Overview","https://learn.microsoft.com/en-au/azure/azure-arc/servers/overview"]
 };
 function officialLinkHTML(key){
  var l=OFFICIAL_LINKS[key]||OFFICIAL_LINKS.study;
@@ -5450,6 +5509,117 @@ var CASES=[
  CQ("o","Build List: Order the response steps for the deleted OU incident.",["Verify the OU and users are restored and can sign in","Confirm Recycle Bin is enabled and locate the deleted OU","Restore the OU from Deleted Objects","Check group memberships and GPO links after restore"],[1,2,3,0],"先確認可還原，執行還原，查群組同 GPO 連結，最後驗證登入。","還原後唔查連結可能有遺漏。","還原次序","確認→還原→檢查→驗證。")]}
 ];
 
+
+/* ---------- 行業 Case Reference：10 模塊 × 3 個唔同行業 = 30 個（全部原創情境，唔影射真實公司） ---------- */
+var IND_INDUSTRIES=["學校","醫院／診所","銀行／金融","零售連鎖","物流倉庫","製造工廠","酒店","政府／社福機構","律師樓／會計師樓","中小企辦公室","教會／非牟利"];
+function IC(id,mod,ind,title,size,bg,problem,limits,steps,points,trap,link,q,opts,ans,exp){
+ return{id:id,mod:mod,ind:ind,title:title,size:size,bg:bg,problem:problem,limits:limits,steps:steps,points:points,trap:trap,link:link,quiz:{q:q,opts:opts,ans:ans,exp:exp}};
+}
+var IND_CASES=[
+IC("ind-hotel-wac",0,"酒店","前台系統供應商只准重啟服務","中型酒店約 180 間房，IT 2 人，6 部 Server","酒店 24 小時運作，前台物業管理、門鎖同餐飲系統靠本地 Server；夜晚無 IT 駐場，供應商要遙距維護。","供應商一直用共用 Domain Admin 帳戶重啟服務；管理員逐部 RDP 睇健康，慢又危險。","唔可以俾供應商全權；前台唔可以停機等 IT 返嚟；方案要最少管理功夫。",["用 Windows Admin Center 一個瀏覽器畫面統一睇 6 部 Server 健康同服務狀態","建 JEA constrained endpoint，只准供應商跑指定服務嘅 Restart-Service 同睇狀態","供應商用自己帳戶登入，指令以虛擬帳戶執行，開 transcript 記錄","移除共用 Domain Admin 帳戶，夜更實測重啟流程"],"WAC browser-based 管理、JEA least privilege／constrained endpoint、虛擬帳戶","JEA 唔係俾人 RDP 入去做管理員；role capability 唔好開放 Invoke-Expression 等逃逸指令。","wac","A hotel vendor must restart only the front-desk service and must not have full admin rights. What should you implement?",["Give the vendor Domain Admins membership","A JEA constrained endpoint limited to that service","Share the local administrator password","Disable all remote management"],1,"JEA 只准指定 cmdlet，配合虛擬帳戶執行，正合 least privilege。"),
+IC("ind-factory-arc",0,"製造工廠","廠房 Server 入 Azure 統一管治、唔搬機","中型工廠 3 條生產線，約 250 名員工，8 部本地 Server","生產排程同品質記錄喺本地 Server，因延遲同廠房網絡唔可以搬上雲；總公司想用 Azure Policy 同 Update Manager 統一管。","每部機更新同設定靠人手巡查，邊部未打補丁無人知。","生產系統要留本地；唔可以開入站 Port 俾 Azure 入嚟；停產窗口短。",["喺本地 Server 裝 Connected Machine agent，註冊去 Azure Arc","用 resource group 同 tags 按生產線分類","用 Azure Policy 稽核設定、Update Manager 排維護窗口派更新","先試點非關鍵 Server，再擴展，監察 agent heartbeat"],"Azure Arc 將本地 Server 投影入 Azure、出站 HTTPS、Policy／Update Manager 統一管治","Arc 唔會將部機搬上 Azure，亦唔代替本地備份同 AD。","arc","A factory must keep servers on-premises but manage them with Azure Policy and Update Manager. What should you use?",["Migrate every server to Azure VMs","Azure Arc-enabled servers","Open inbound RDP to Azure","A second Active Directory forest"],1,"Arc 將本地 Server 投影入 Azure 管治平面，部機留喺廠房。"),
+IC("ind-sme-core",0,"中小企辦公室","細公司新 Server 揀 Server Core 減維護","35 人貿易公司，1 名兼職 IT，2 部 Server","公司換新 DC／檔案 Server，平日靠外判支援；老闆怕更新重開影響開單。","舊 Server 有完整桌面，同事成日喺 Server 上網裝軟件，攻擊面大、更新多。","預算有限；無專職 IT；要遙距管理但唔好複雜。",["新 Server 用 Server Core 安裝，減攻擊面同更新量","用 sconfig 設定 IP、改名、加網域","用 WAC／PowerShell 遙距管理，先 Enable-PSRemoting","定規則唔喺 Server 日常上網，並備份設定"],"Server Core minimize attack surface、sconfig、遠端管理","Server Core 唔係無管理介面，只係無完整 GUI；安裝前要確認角色支援。","wac","A small company wants to minimize attack surface and reduce patching on a new server. Which installation option?",["Desktop Experience","Windows Server Essentials with GUI","Server Core","A workstation OS"],2,"Server Core 無完整 GUI，攻擊面同更新量最細。"),
+IC("ind-bank-rodc",1,"銀行／金融","分行斷線登入、密碼最少暴露","區域銀行總行加 12 間分行，每分行約 15 名員工","分行要處理櫃台服務，WAN 偶爾中斷；分行 Server 放後台，物理保安較總行弱。","分行用可寫 DC 快取全部密碼，Server 被偷風險大；斷線時新員工登入唔到。","斷線要登入；被偷唔暴露全行密碼；特權帳戶唔可以喺分行快取。",["每分行部署 RODC（唯讀網域控制站）","Password Replication Policy 只容許該分行員工群組、拒絕特權群組","預先快取（prepopulate）本地員工密碼","斷線測試登入；被偷應變要重設已快取帳戶密碼"],"RODC、Password Replication Policy、prepopulate 預先快取","RODC 預設唔快取密碼，唔設定政策斷線都登入唔到；特權帳戶要 deny。","rodc","Branch staff must sign in during WAN outages, but a stolen branch server must not expose all passwords. Solution?",["RODC with a Password Replication Policy for local staff","Writable DC caching all passwords","Local accounts on every PC","Share one admin account"],0,"RODC 只快取政策容許嘅本地員工密碼，兼顧斷線登入同最少暴露。"),
+IC("ind-retail-rid",1,"零售連鎖","新店開張建唔到帳戶：RID Master 故障","零售連鎖 40 間店，總部 IT 5 人，2 部 DC","新店開張要批量建店員帳戶同電腦帳戶，總部兩部 DC 支援全連鎖。","DC01 硬件永久故障後，新帳戶建立間歇失敗；netdom query fsmo 顯示 RID Master 喺死咗嘅 DC01。","DC01 唔會再返嚟；唔可以停晒新店開張；唔好未查清楚就亂 seize。",["先 netdom query fsmo 確認五大角色持有者","確認 DC01 永久故障、唔會回歸","喺健康嘅 DC02 seize RID Master（同其他喺 DC01 嘅角色）","清理舊 DC metadata，驗證新帳戶建立同複寫"],"FSMO 五大角色、RID Master、seize 只用於永久故障、metadata cleanup","原機仲會返嚟就應該 transfer；seize 後原機永遠唔可以原狀上線。","study","The RID Master holder has permanently failed and new accounts cannot be created reliably. What must you do?",["Wait for replication","Transfer the role from the failed server","Seize the RID Master role on a healthy DC","Restart every store PC"],2,"原持有者永久離線先 seize，之後清理舊 DC。"),
+IC("ind-gov-pdc",1,"政府／社福機構","總部 DC 維護前轉移 PDC Emulator","社福機構總部加 8 個服務單位，約 400 名員工","總部 DC01 持 PDC Emulator，機房要停電維護一晚；各單位靠網域登入同時間同步。","之前維護無轉角色，密碼變更同時間同步出問題，Kerberos 登入失敗。","維護係計劃內、DC01 之後會返嚟；服務唔可以全停。",["維護前 netdom query fsmo 確認角色位置","將 PDC Emulator transfer 去 DC02（優雅交接）","確認時間同步層級同複寫正常","維護後按需要 transfer 返，dcdiag 驗證健康"],"PDC Emulator 管時間同步同密碼優先複寫、transfer vs seize","計劃停機唔好 seize；PDC 唔轉移會影響時間同密碼複寫。","study","A DC holding the PDC Emulator will be offline for planned maintenance and will return. Best action?",["Seize the role","Transfer the role before maintenance","Demote the DC","Do nothing"],1,"計劃維護用 transfer；seize 只用永久故障。"),
+IC("ind-hospital-gpo",2,"醫院／診所","病房共用電腦鎖定、醫生保留設定","私家醫院約 600 名員工，病房共用電腦 120 部","護士站／病房電腦多人共用，要鎖 USB 同桌面；醫生登入要保留自己臨床系統捷徑同設定，同時受病房安全限制。","用 Loopback Replace 令醫生設定全無，投訴多；唔鎖又怕病人資料外洩。","唔可以逐部手動設定；醫生設定要保留，衝突時病房安全優先。",["病房電腦 OU 套用 Loopback Merge","用戶自己設定保留，電腦 OU 安全設定合併，衝突電腦贏","Security Filtering 只套病房電腦","gpresult /r 抽查醫生同護士登入結果"],"Loopback Merge vs Replace、LSDOU、gpresult 排錯","Merge 衝突時電腦設定贏；Replace 會完全取代用戶設定。","gpo","Doctors must keep their settings on ward PCs while ward security settings also apply and win conflicts. Which loopback mode?",["Replace","Merge","Disable loopback","Block Inheritance"],1,"Merge 合併兩邊設定，衝突時電腦嗰邊贏。"),
+IC("ind-school-gpo",2,"學校","考試 OU 唔繼承軟件部署、密碼政策全校強制","中學 900 名學生，電腦室加考試專用機","學校用 GPO 派軟件；模擬考試機唔可以中途裝軟件；密碼政策全校必須生效。","Exam OU 繼承上層軟件部署 GPO，考試前彈安裝；有人想用 Block 擋晒，連密碼政策都擋埋。","考試機唔裝軟件；密碼政策唔可以被阻擋。",["Exam OU 開 Block Inheritance，擋軟件部署繼承","密碼政策 GPO 設 Enforced，穿過 Block","gpupdate 後 gpresult 驗證考試機同普通機","考試後還原連結安排"],"Block Inheritance、Enforced 贏 Block、LSDOU","Enforced 贏 Block Inheritance；Block 係擋上層繼承，唔係逐個 GPO 揀。","gpo","An Exam OU must not inherit software deployment, but the password policy must apply everywhere. Design?",["Block Inheritance on Exam OU + Enforced password policy","Enforced software deployment","Delete the password policy","Loopback Replace"],0,"Block 擋軟件部署，Enforced 令密碼政策穿牆生效。"),
+IC("ind-retail-gpo",2,"零售連鎖","收銀機統一鎖定、新政策先試點","零售連鎖 30 間店，每店 4 部收銀／後台電腦","收銀機只行 POS，唔俾上網改設定；總部新保安政策要先試點 2 間店。","政策直接全店推行曾令 POS 插件失效；店員登入收銀機見到桌面工具。","POS 唔可以停；新政策要可控試點；任何店員登入收銀機都同一鎖定。",["收銀機 OU 用 Loopback Replace 統一鎖桌面","新 GPO 用 Security Filtering 只套試點店群組","試點用 gpresult 驗證 POS 正常","分批擴大，保留回退連結"],"Loopback Replace、Security Filtering 試點、GPO 排錯","Security Filtering 要同時有 Read 同 Apply 權限；試點唔好直接改全域 GPO。","gpo","A new policy must apply only to two pilot stores first. Which GPO feature?",["Security Filtering to the pilot store group","Enforced on the domain","Block Inheritance everywhere","Loopback Merge"],0,"Security Filtering 按群組控制邊啲電腦／用戶套用政策。"),
+IC("ind-logistics-site",3,"物流倉庫","倉庫員工登入去咗遠處 DC","物流公司 4 個倉庫，約 500 名員工","每倉有本地 DC／RODC，員工開工要登入系統；倉庫之間 WAN 頻寬有限。","屯門倉員工成日向總部 DC 驗證，開工高峰登入慢；查到倉庫 subnet 未對應 site。","唔加 WAN 頻寬；員工要登入最近 DC；複寫唔好塞爆日間網絡。",["每倉建 AD Site，將倉庫 subnet 對應去 site","DC 放入正確 site，員工登入最近 DC","Site Link 設成本同複寫間隔，避開高峰","repadmin /replsummary 驗證 fails = 0"],"Site／Subnet 對應、最近 DC 登入、Site Link 成本排程、repadmin","Site 係實體位置唔係 OU；subnet 唔對應，用戶會亂搵 DC。","study","Warehouse users authenticate to a distant DC instead of the local one. Most likely cause?",["The warehouse subnet is not associated with its site","FSMO roles are missing","DHCP failover is off","GPO loopback is on"],0,"Subnet 對應 Site，先搵到最近 DC。"),
+IC("ind-law-trust",3,"律師樓／會計師樓","兩間事務所合併只開指定檔案 Server","兩間中型事務所合併，各約 80 人，各自 AD forest","合併初期兩邊系統未整合，A 所律師要存取 B 所一部案件檔案 Server，其他系統唔開放。","有人建議 forest-wide authentication，令對方用戶成為所有電腦嘅 Authenticated Users，太闊。","最小權限；唔共用管理員帳戶；案件資料敏感。",["兩林之間建 forest trust","用 selective authentication 收窄驗證範圍","只喺指定檔案 Server 俾 Allowed to Authenticate","再用 NTFS 群組控制案件資料夾，測試其他 Server 入唔到"],"Forest trust、selective authentication、least privilege","Trust 唔等於自動有檔案權限，仲要 NTFS；forest-wide 太闊。","study","Partner-forest users need access to only one file server with least privilege. Best design?",["Forest-wide authentication","Forest trust with selective authentication","Share a Domain Admin account","Merge both forests into one OU"],1,"Selective authentication 只開指定電腦，再加檔案權限。"),
+IC("ind-church-repl",3,"教會／非牟利","分堂複寫失敗先查 DNS 同時間","教會總堂加 6 間分堂，職員加義工約 200 個帳戶","分堂靠 RODC 登入，總堂改密碼／群組要複寫去分堂；義工流動大。","新義工喺分堂登入唔到，repadmin 顯示 fails 同 largest delta 幾日。","義工帳戶要快生效；無專職 IT 駐分堂；唔好亂重裝 DC。",["repadmin /replsummary 睇複寫錯誤摘要","先查 DNS SRV 記錄同 DC 時間同步","dcdiag 查 DC 健康","修好後強制複寫，驗證新帳戶登入"],"repadmin /replsummary、dcdiag、DNS／時間先查","複寫失敗先查 DNS 同時間，唔好第一步 seize FSMO。","study","repadmin shows many replication fails over several days. First checks?",["Reinstall the DC","DNS resolution and time synchronization","Seize all FSMO roles","Change GPO link order"],1,"複寫失敗反射動作：先 DNS、後時間，再 dcdiag。"),
+IC("ind-school-dhcp",4,"學校","考試日 DHCP 倒下、新機攞唔到 IP","中學 900 名學生，考試週 300 部電腦同時開機","校務同考試系統靠 DNS 搵 Server、DHCP 派 IP，全校電腦開機要攞地址。","舊 DHCP 單機故障，新電腦出現 169.254 APIPA 地址，攞唔到 IP。","唔逐部固定 IP；考試唔可以等維修；要共享租約自動接管。",["兩部 DHCP 建 Failover（load balance 模式）","兩機共享租約資料，TCP 647 同步","改 scope 設定後手動 replicate 去夥伴","模擬停一部，驗證新機照攞 IP"],"DHCP Failover、shared leases、APIPA 判讀、load balance","Split scope 唔共享租約；scope 設定改完要 replicate 去夥伴。","network","DHCP must continue automatically with shared leases during exams. Solution?",["Split scope 80/20","DHCP Failover in load balance mode","Static IPs for all PCs","A second DNS server only"],1,"共享租約加自動接管係 DHCP Failover。"),
+IC("ind-hotel-dns",4,"酒店","客房同員工網絡、供應商域名點解析","中型酒店 180 間房，員工加客房裝置約 600 部","酒店要解析物業管理供應商內部域名，只可去供應商指定 DNS；客房裝置唔可以接觸員工系統。","全部查詢去公眾 DNS 解析唔到供應商域名；DHCP 單機維修時前台新機攞唔到 IP。","供應商域名唔去公眾 DNS；前台服務唔停；客房／員工網絡分隔。",["Conditional forwarder 將供應商域名送去指定 DNS Server","員工 scope 做 DHCP Failover（hot standby）","DNS 用 AD-integrated zone 加 secure dynamic updates","Resolve-DnsName 驗證解析結果"],"Conditional forwarder、DHCP hot standby、secure dynamic updates","Conditional forwarder 按域名轉寄，唔係全部查詢送去供應商。","network","Queries for a vendor internal domain must go to a specific DNS server. Configure:",["Root hints only","A conditional forwarder for that domain","A public DNS resolver for everything","Hosts files on every PC"],1,"指定域名去指定 Server 用 conditional forwarder。"),
+IC("ind-factory-dhcp",4,"製造工廠","生產線裝置攞 IP 要穩定又可預測","工廠 3 條生產線，約 400 部網絡裝置","生產線控制器、品質電腦要穩定 IP；要解析設備供應商內部域名做維護。","DHCP 故障令新品質電腦攞唔到 IP；有人想全部裝置固定 IP，人手維護易衝突。","生產唔停；關鍵裝置地址要可預測；維護域名只去指定 Server。",["DHCP Failover load balance，共享租約自動接管","關鍵裝置用 DHCP reservation 保留地址","Conditional forwarder 處理供應商維護域名","監察租約同 APIPA 告警"],"DHCP reservation vs 固定 IP、DHCP Failover、conditional forwarder","Reservation 仍由 DHCP 中央管理，唔等於逐部手動固定 IP。","network","Key production devices need predictable addresses managed centrally. Best approach?",["Manual static IP on every device","DHCP reservations","APIPA addressing","Disable DHCP"],1,"Reservation 保留地址又保留中央管理。"),
+IC("ind-hospital-files",5,"醫院／診所","病人檔案權限同醫生院外存取","私家醫院 600 名員工，檔案 Server 存臨床文件","醫生組要改臨床文件，護士組只讀指定資料夾；醫生院外跟進個案要加密存取，唔想開 VPN；無權限者唔好見敏感資料夾名。","Share 同 NTFS 混亂，有人經網絡攞到過大權限；院外存取曾想開 TCP 445 去互聯網。","唔開 445 去互聯網；最小權限；敏感資料夾隱藏。",["Share 開寬、NTFS 按群組收窄，Deny 處理例外","開 Access-Based Enumeration 隱藏無權限資料夾","SMB over QUIC（UDP 443＋TLS）做院外加密存取","用 Effective Access 抽查實際權限"],"Share＋NTFS 取較嚴格、Deny 贏 Allow、ABE、SMB over QUIC","網絡有效權限取較嚴格者；本機登入只睇 NTFS。","smb","Doctors need encrypted file access from outside without a VPN. Which feature?",["Open TCP 445 to the internet","SMB over QUIC","Anonymous FTP","Disable SMB signing"],1,"SMB over QUIC 用 UDP 443 加 TLS，唔用 VPN 都安全。"),
+IC("ind-retail-sync",5,"零售連鎖","分店檔案同步、冷檔案上雲慳空間","零售連鎖 30 間店，總部加分店檔案 Server","價目、推廣素材要各店同步；分店硬碟細，舊推廣檔案佔位。","各店版本唔一致；分店磁碟成日滿。","分店唔換大硬碟；常用檔案要本地快開；舊檔唔刪。",["Azure File Sync 以 Azure Files 做中心，同步各店 Server","開 cloud tiering，冷檔案上雲，本地留 namespace／stub","設 volume free space policy 控制本地空間","驗證開冷檔會自動 recall 返嚟"],"Azure File Sync、cloud tiering、namespace／stub、recall","Tiering 唔係刪除，開檔會 recall；系統碟唔支援 tiering。","study","Branch disks are small but old files must stay available. Azure File Sync feature?",["Cloud tiering","NTFS compression only","Delete old files","DFS namespaces alone"],0,"Cloud tiering 冷檔案上雲、熱檔案留本地。"),
+IC("ind-law-refs",5,"律師樓／會計師樓","案件檔案櫃完整性同群組權限","事務所 80 人，案件檔案約 8 TB","案件檔案要長期保存，怕靜默損壞；實習生只可睇指定案件，合夥人可改。","舊檔案 Server 容量大但無完整性修復；權限逐個用戶俾，離職清理困難。","案件資料唔可以遺失；權限按群組；要知 ReFS 唔支援部分 NTFS 功能。",["評估 ReFS integrity streams 抗損同大容量支援","權限用保安群組喺 NTFS 控制，唔逐個用戶","確認唔需要壓縮／EFS／配額等 ReFS 唔支援功能先遷移","做備份同還原測試先正式切換"],"ReFS vs NTFS、integrity streams、群組授權","ReFS 唔係 NTFS 全功能取代，壓縮／EFS／配額要先查。","smb","Which ReFS feature helps detect and repair data corruption?",["Integrity streams","File compression","Disk quotas","EFS"],0,"ReFS integrity streams 自動偵測修復損壞。"),
+IC("ind-sme-hyperv",6,"中小企辦公室","一部主機整合三個服務","35 人公司，1 部新主機","公司想將 DC、檔案、會計系統整合，慳電慳位；會計系統月尾先忙。","舊三部機老化；新 VM 唔知揀邊代、記憶體點分。","預算一部主機；月尾會計唔可以慢；要 Secure Boot。",["Hyper-V 建 Generation 2 VM（UEFI／Secure Boot／vTPM）","Dynamic Memory 設 min／max，會計 VM 俾較高 weight","External switch 連公司 LAN","備份 VM；checkpoint 只作更新前快照"],"Gen2、Dynamic Memory、External switch、checkpoint 唔係備份","Dynamic Memory 唔等於無限 RAM，主機總量仍有限。","wac","Which VM generation supports UEFI, Secure Boot and vTPM?",["Generation 1","Generation 2","Both equally","Generation 1 with IDE boot"],1,"Gen2 用 UEFI，支援 Secure Boot 同 vTPM。"),
+IC("ind-school-hyperv",6,"學校","電腦科實驗 VM 唔出校園 LAN","中學電腦科，40 部實驗 VM","學生做網絡實驗，VM 要同老師主機互通交功課，唔可以連校務 LAN；進階班要 VM 入面再開 Hyper-V。","曾用 External switch 令實驗 VM 入到校園網絡；檢查點鏈長拖慢。","實驗隔離校務 LAN；老師主機要通；檢查點唔當備份。",["Internal switch 俾 VM 同主機互通、唔出 LAN","進階 VM 關機暴露 virtualization extensions 做 nested virtualization","清理長 checkpoint 鏈，正式備份另做","課後還原乾淨狀態"],"Internal vs Private vs External、nested virtualization、checkpoint","Private 連主機都唔通；Internal 先係主機通、LAN 唔通。","wac","Lab VMs must talk to the host but not reach the school LAN. Switch type?",["External","Internal","Private","No switch"],1,"Internal 主機加 VM 互通，唔出物理網絡。"),
+IC("ind-logistics-vm",6,"物流倉庫","倉庫管理系統 VM 更新前快照同擴容","物流倉庫，倉庫管理系統 VM 跑出貨流程","出貨高峰系統唔可以停；供應商要更新，失敗要快速回復；旺季要加 RAM／CPU。","有人想靠 checkpoint 長期保存當備份；VM 資源唔夠出貨慢。","更新窗口短；唔可以遺失出貨資料；擴容可能要重開機要排期。",["更新前做 Production Checkpoint 快照","確認正式備份可用，先開始更新","旺季前 resize／加資源，排維護窗口","更新驗證後合併／刪除檢查點"],"Checkpoint vs 備份、Production Checkpoint、resize 要重開","Checkpoint 唔代替備份，耐留會拖慢同佔空間。","wac","Which statement about checkpoints is true?",["They replace backups","They capture a point-in-time state but are not backups","They replicate to Azure automatically","Long chains improve performance"],1,"檢查點係時間快照，唔係備份方案。"),
+IC("ind-bank-cluster",7,"銀行／金融","支付系統叢集跨機房仲裁","區域銀行，支付系統 2 節點跨兩機房","支付服務要高可用，兩機房各一節點，無共享儲存做 disk witness，兩邊有互聯網。","網絡中斷時怕 split-brain，兩邊同時處理交易整亂資料。","唔可以雙主；一機房停電另一邊繼續；維護唔停機。",["Cloud Witness 做獨立第三票","Quorum 多數票嘅一邊先運行，防 split-brain","CSV 俾節點共享存取 VM 檔案","維護用 Live Migration 搬 VM，Get-ClusterQuorum 驗證"],"Quorum、cloud witness、CSV、Live Migration","Witness 唔好放喺節點自己身上；2 節點無 witness 平票危險。","quorum","Two cluster nodes in two buildings, no shared storage. Best witness?",["Disk witness on a node","Cloud witness in Azure","No witness","File share on a cluster node"],1,"Cloud witness 做獨立第三票，唔使共享儲存。"),
+IC("ind-hospital-cluster",7,"醫院／診所","病歷系統節點故障自動接管","私家醫院，病歷系統叢集 2 節點加見證","醫生查病歷唔可以等維修；一部節點硬件故障要另一部接管。","舊系統單機，故障時急症查唔到病歷。","接管要自動；資料唔可以兩邊寫亂；先驗證叢集設定。",["Failover Clustering 先用 Test-Cluster 驗證設定","設 witness 保 quorum 多數票","VM／角色放 CSV 共享儲存","模擬節點故障，驗證 failover 同資料一致"],"Test-Cluster 驗證、failover、quorum、CSV","叢集唔代替備份；驗證唔通過唔好硬上生產。","quorum","Which cmdlet validates cluster configuration before deployment?",["Test-Cluster","Get-GPO","Resolve-DnsName","dcdiag only"],0,"Test-Cluster 做叢集驗證測試。"),
+IC("ind-hotel-cluster",7,"酒店","訂房系統維護唔停機搬 VM","酒店集團 2 間酒店共用訂房系統叢集","訂房同前台系統 24 小時運作，節點要打補丁維護。","以往維護要夜晚停訂房系統，影響夜更入住。","維護唔停機；搬 VM 要近零停頓；共享儲存要兩節點存取。",["VM 檔案放 CSV，兩節點同時存取","維護前 Live Migration 搬 VM 去另一節點","確認 quorum／witness 健康","打補丁後按需要搬返，監察 heartbeat"],"Live Migration vs Quick Migration、CSV、heartbeat","Quick Migration 有短暫停頓；唔停機揀 Live Migration。","quorum","Moving a running VM between nodes with minimal downtime is:",["Quick Migration","Live Migration","Export and import","Checkpoint restore"],1,"Live Migration 運行中搬 VM，近零停機。"),
+IC("ind-gov-bitlocker",8,"政府／社福機構","社工手提電腦遺失保護","社福機構 400 名員工，社工手提電腦 150 部","社工帶手提電腦家訪，入面有個案資料；電腦遺失風險高。","手提電腦無磁碟加密，遺失硬碟可被讀；復原金鑰無集中備份。","個案資料唔外洩；忘記密碼要可復原；唔俾社工管理員權限亂裝軟件。",["BitLocker 全碟加密，TPM 保護金鑰","Recovery Key 備份去 AD／Entra ID","GPO 統一加密政策","遺失流程即停用帳戶，抽查 ProtectionStatus = On"],"BitLocker＋TPM、recovery key 備份","BitLocker 保護靜態資料，唔代替登入保安同備份。","study","Which technology protects data if a social worker laptop is stolen?",["Windows LAPS","BitLocker","WDAC","SMB signing"],1,"BitLocker 加密成個磁碟，遺失都讀唔到。"),
+IC("ind-factory-wdac",8,"製造工廠","生產電腦只准核准程式運行","工廠生產線電腦 80 部","生產電腦只行控制同品質程式，員工曾裝未核准軟件令停線。","惡意／未核准程式可運行；憑證被竊怕橫向移動去辦公室網絡。","生產唔停；只准核准程式；先審計後強制，避免誤擋。",["WDAC 政策先 audit mode 收集運行紀錄","核准程式清單確認後先 enforce","Credential Guard 隔離憑證（需 Secure Boot／VBS）","防火牆 Public profile 最嚴，生產網段只開必要 Port"],"WDAC 只准核准程式、Credential Guard、防火牆 profile","WDAC 方向係只准核准，唔係預設全開；先 audit 後 enforce。","study","Which feature allows only approved applications to run?",["BitLocker","Windows LAPS","Application Control (WDAC)","Access-Based Enumeration"],2,"WDAC 以政策決定邊啲程式可以執行。"),
+IC("ind-sme-laps",8,"中小企辦公室","全公司同一本地管理員密碼","35 人公司，40 部 PC","外判一直用同一本地管理員密碼維護全部 PC，離職員工都知。","一部密碼外洩，全部 PC 都開到；逐部人手改密碼維護唔到。","每部獨立密碼；授權管理員先取回；自動輪換。",["擴充 AD schema 支援 Windows LAPS","GPO 設定密碼備份去 AD 同輪換週期","試點 OU 驗證授權管理員取回密碼","全公司推行，移除共用密碼"],"Windows LAPS、密碼輪換、備份去 AD、試點推行","LAPS 管本地管理員密碼，唔係 domain admin 密碼。","laps","All PCs share the same local admin password. Best solution?",["Longer shared password","Windows LAPS with per-device rotation","BitLocker only","Disable all admin accounts with no backup"],1,"LAPS 每部機獨立隨機密碼、定期輪換並備份。"),
+IC("ind-church-recycle",9,"教會／非牟利","義工 OU 誤刪快速還原","教會總堂加分堂，義工帳戶 200 個","活動前職員誤刪義工 OU，AD Recycle Bin 已啟用，其他 DC 正常。","有人想即刻做權威還原停 DC，影響全堂登入。","最快、影響最細；唔停正常 DC；還原後查群組／GPO 連結。",["確認 Recycle Bin 已啟用","由 Deleted Objects 直接還原 OU","查 group membership 同 GPO link 有冇遺漏","驗證義工可以登入"],"AD Recycle Bin、Deleted Objects、權威還原唔係首選","Recycle Bin 要刪除前已啟用先救到；權威還原要停機。","recovery","An OU was deleted an hour ago and Recycle Bin was already enabled. Fastest recovery?",["Authoritative restore with downtime","Restore from Deleted Objects","Recreate all accounts manually","Seize FSMO roles"],1,"Recycle Bin 直接還原連屬性，最快影響最細。"),
+IC("ind-logistics-dr",9,"物流倉庫","倉庫系統磁碟複寫同容量預警","物流公司 4 個倉庫，倉庫系統資料要跨倉備援","主倉系統磁碟區要複寫去備援倉；管理層想預知容量不足。","備份還原要幾小時；磁碟空間成日臨滿先知。","出貨唔停太耐；分清磁碟複寫同 VM 災復；監控要提早告警。",["Storage Replica 做 volume-level 磁碟區複寫（同步／非同步按距離）","Azure Site Recovery 只用 VM 層災復，唔好混淆","System Insights 預測容量、Event Viewer 查事件","定期測試還原／切換，唔好淨係信複寫"],"Storage Replica vs ASR、System Insights predictive、Event Viewer","Storage Replica 係磁碟區層，ASR 係 VM 層；複寫唔代替備份，刪錯會複寫過去。","recovery","Storage Replica provides:",["Volume-level replication between servers","VM failover to Azure only","Email archiving","DNS failover"],0,"Storage Replica 係磁碟區層複寫。"),
+IC("ind-law-backup",9,"律師樓／會計師樓","稅季前備份還原測試同統一更新","會計師樓 80 人，稅季系統唔可以倒","稅季前要確保 DC 同檔案系統可還原；本地加 Arc Server 更新要統一派。","備份有做但從未測試還原；更新逐部人手，漏打補丁。","稅季唔停機；還原要驗證；更新排維護窗口。",["測試 System State／檔案還原去隔離環境","DSRM 密碼同還原流程記錄好","Azure Update Manager 統一派更新（連 Arc 機）","Get-WinEvent／Event Viewer 監察更新失敗"],"System State、DSRM、Update Manager＋Arc、測試還原","備份唔測試等於無備份；DSRM 係 DC 還原模式登入用。","arc","Azure Update Manager can patch which servers?",["Only Azure VMs","Arc-enabled on-premises servers as well","Only workstations","No servers"],1,"Update Manager 連 Arc 本地 Server 都管到。")
+];
+var indState={step:{},quiz:{}};
+function indById(id){return IND_CASES.filter(function(c){return c.id===id})[0]}
+function indCasesForMod(i){return IND_CASES.filter(function(c){return c.mod===i})}
+function indGuideHTML(c){
+ var s=indState.step[c.id]||0;
+ if(s<=0)return '<p><strong>🧭 處理步驟／決策（引導模式）：</strong>共 '+c.steps.length+' 步，逐步睇點處理，唔好一次過背答案。</p>'
+  +'<div class="btnrow"><button type="button" class="btn primary" onclick="indStep(\''+c.id+'\',1,this)">開始逐步睇 ➔</button></div>';
+ var done=s>=c.steps.length;
+ return '<p><strong>🧭 引導模式：第 '+Math.min(s,c.steps.length)+' / '+c.steps.length+' 步</strong></p><ol>'
+  +c.steps.slice(0,s).map(function(x){return '<li>'+esc(x)+'</li>'}).join("")+'</ol>'
+  +(done?'<p>✅ 呢個 Case 處理完。記住考點：'+esc(c.points)+'</p>':"")
+  +'<div class="btnrow">'
+  +(s>1?'<button type="button" class="btn" onclick="indStep(\''+c.id+'\',-1,this)">⬅ 上一步</button>':"")
+  +(!done?'<button type="button" class="btn primary" onclick="indStep(\''+c.id+'\',1,this)">下一步 ➔</button>'
+          :'<button type="button" class="btn" onclick="indStep(\''+c.id+'\',0,this)">↺ 重新逐步睇</button>')
+  +'</div>';
+}
+function indStep(id,delta,btn){
+ var c=indById(id);if(!c)return;
+ var s=indState.step[id]||0;
+ indState.step[id]=delta===0?0:Math.max(0,Math.min(c.steps.length,s+delta));
+ var card=btn&&btn.closest?btn.closest(".indcase"):null;
+ var box=card?card.querySelector(".indguide"):null;
+ if(box)box.innerHTML=indGuideHTML(c);else render();
+}
+function indQuizHTML(c){
+ var picked=indState.quiz[c.id];
+ var h='<p><strong>✏️ 練習題（由呢個 Case 轉）：</strong>'+esc(c.quiz.q)+'</p>';
+ c.quiz.opts.forEach(function(o,oi){
+  var cls="opt"+(picked!==undefined?(oi===c.quiz.ans?" right":(picked===oi?" wrong":"")):"");
+  h+='<button type="button" class="'+cls+'" onclick="indQuizPick(\''+c.id+'\','+oi+',this)"><span class="mark">'+String.fromCharCode(65+oi)+'</span><span>'+esc(o)+'</span></button>';
+ });
+ if(picked!==undefined)h+='<div class="explain show"><p>'+(picked===c.quiz.ans?"✅ 答啱。":"❌ 未啱，正確係 "+String.fromCharCode(65+c.quiz.ans)+"。")+esc(c.quiz.exp)+'</p><p><strong>陷阱：</strong>'+esc(c.trap)+'</p></div>';
+ return h;
+}
+function indQuizPick(id,oi,btn){
+ var c=indById(id);if(!c)return;
+ indState.quiz[id]=oi;touchActivity();
+ var card=btn&&btn.closest?btn.closest(".indcase"):null;
+ var box=card?card.querySelector(".indquiz"):null;
+ if(box)box.innerHTML=indQuizHTML(c);else render();
+}
+function indSpeak(id){
+ var c=indById(id);if(!c)return;
+ speakText(c.ind+" Case。"+c.title+"。行業背景："+c.bg+" 現況問題："+c.problem+" 處理步驟："+c.steps.join("。")+"。考點："+c.points+"。陷阱："+c.trap);
+}
+function indCardHTML(c){
+ return '<article class="mini indcase" data-ind="'+esc(c.ind)+'" data-mod="'+c.mod+'">'
+  +'<span class="tag">'+MODULES[c.mod].code+'</span><span class="tag blue">🏭 '+esc(c.ind)+'</span><span class="tag">原創情境</span>'
+  +'<h4>'+esc(c.title)+'</h4>'
+  +'<p><strong>行業背景：</strong>'+esc(c.bg)+'</p>'
+  +'<p><strong>公司規模：</strong>'+esc(c.size)+'</p>'
+  +'<p><strong>現況問題：</strong>'+esc(c.problem)+'</p>'
+  +'<p><strong>需求與限制：</strong>'+esc(c.limits)+'</p>'
+  +'<div class="callout blue indguide">'+indGuideHTML(c)+'</div>'
+  +'<details><summary><strong>一次過睇全部處理步驟</strong></summary><ol>'
+  +c.steps.map(function(x){return '<li>'+esc(x)+'</li>'}).join("")+'</ol></details>'
+  +'<p><strong>🎯 對應考點：</strong>'+esc(c.points)+'</p>'
+  +'<p><strong>⚠️ 常見陷阱：</strong>'+esc(c.trap)+'</p>'
+  +'<p><strong>官方參考：</strong>'+officialLinkHTML(c.link)+'</p>'
+  +'<div class="indquiz">'+indQuizHTML(c)+'</div>'
+  +'<div class="btnrow"><button type="button" class="btn small" onclick="indSpeak(\''+c.id+'\')">🔊 朗讀呢個 Case</button>'
+  +'<button type="button" class="btn small" onclick="go(\'mod\','+c.mod+',4)">去本課題庫練習</button>'
+  +mnAddBtn({kind:"industry-case",label:MODULES[c.mod].code+" 行業 Case（"+c.ind+"）："+c.title,zone:"caseref",mod:c.mod,tab:3,ind:c.ind,caseId:c.id},"📝 加筆記")
+  +'</div></article>';
+}
+function indCoverageHTML(){
+ return '<div class="tablewrap"><table><tr><th>課</th><th>3 個行業 Case（唔重複）</th><th>數量</th></tr>'
+  +MODULES.map(function(m,i){
+    var list=indCasesForMod(i);
+    return '<tr><td><strong>'+m.code+'</strong></td><td>'+list.map(function(c){return esc(c.ind)}).join("、")+'</td><td>'+list.length+' 個</td></tr>';
+  }).join("")+'</table></div>';
+}
 
 /* ---------- 已解範例（每模塊 1 個） ---------- */
 var WORKED=[
@@ -5751,14 +5921,24 @@ function speakCaseReview(caseId){
  speakText(txt);
 }
 /* ---------- Case Reference 資料庫 ---------- */
-var refFilter={q:"",mod:"all",diff:"all",tab:"cases"};
+var refFilter={q:"",mod:"all",diff:"all",tab:"industry",ind:"all",indMod:"all",indQ:""};
 function viewCaseRef(){
  var st=caseState();
  var h='<section class="card"><h2>📚 Case Reference 資料庫</h2>'
- +'<p class="lead">全部 Case 一個地方搜尋篩選：練習 Case、已解範例、模式速查表、官方參考、錯題回顧。全部原創情境，唔係真題；官方連結係參考文件。</p>'
- +'<div class="tabs" role="tablist">'+[["cases","練習 Case"],["worked","已解範例"],["patterns","模式速查表"],["links","官方參考"],["wrong","錯題回顧"]].map(function(t){
+ +'<p class="lead">每課最少 3 個不同行業 Case Reference（10 課共 30 個，行業唔重複），加練習 Case、已解範例、模式速查表、官方參考、錯題回顧。全部原創情境，唔係真題、唔影射真實公司；官方連結係參考文件。</p>'
+ +'<div class="tabs" role="tablist">'+[["industry","🏭 行業 Case（30）"],["cases","練習 Case"],["worked","已解範例"],["patterns","模式速查表"],["links","官方參考"],["wrong","錯題回顧"]].map(function(t){
    return '<button class="tabbtn" role="tab" aria-selected="'+(refFilter.tab===t[0])+'" onclick="refFilter.tab=\''+t[0]+'\';render()">'+t[1]+'</button>'}).join("")+'</div>';
- if(refFilter.tab==="cases"){
+ if(refFilter.tab==="industry"){
+  h+='<h3>🏭 每課 3 個不同行業覆蓋表</h3>'+indCoverageHTML()
+  +'<label class="flabel" for="indQ">搜尋行業 Case（行業／情境／考點／陷阱）</label><input type="text" id="indQ" value="'+esc(refFilter.indQ)+'" placeholder="例：酒店、RODC、仲裁、LAPS" oninput="refFilter.indQ=this.value;renderIndList()">'
+  +'<div class="grid" style="margin-top:10px"><div class="mini"><h4>行業篩選</h4><select class="prefsel" aria-label="行業篩選" onchange="refFilter.ind=this.value;renderIndList()"><option value="all">全部行業（30 個）</option>'
+  +IND_INDUSTRIES.map(function(ind){
+     var n=IND_CASES.filter(function(c){return c.ind===ind}).length;
+     return '<option value="'+esc(ind)+'"'+(refFilter.ind===ind?" selected":"")+'>'+esc(ind)+'（'+n+' 個）</option>'}).join("")+'</select></div>'
+  +'<div class="mini"><h4>模塊篩選</h4><select class="prefsel" aria-label="模塊篩選" onchange="refFilter.indMod=this.value;renderIndList()"><option value="all">全部模塊</option>'
+  +MODULES.map(function(m,i){return '<option value="'+i+'"'+(refFilter.indMod===String(i)?" selected":"")+'>'+m.code+'（3 個行業）</option>'}).join("")+'</select></div></div>'
+  +'<div id="indList">'+indListHTML()+'</div>';
+ }else if(refFilter.tab==="cases"){
   h+='<label class="flabel" for="refQ">搜尋 Case（情境/考點/關鍵字）</label><input type="text" id="refQ" value="'+esc(refFilter.q)+'" placeholder="例：RODC、權限、仲裁" oninput="refFilter.q=this.value;renderRefList()">'
   +'<div class="grid" style="margin-top:10px"><div class="mini"><h4>模塊</h4><select class="prefsel" onchange="refFilter.mod=this.value;renderRefList()"><option value="all">全部模塊</option>'
   +MODULES.map(function(m,i){return '<option value="'+i+'"'+(refFilter.mod===String(i)?" selected":"")+'>'+m.code+'</option>'}).join("")+'</select></div>'
@@ -5809,6 +5989,19 @@ function refListHTML(){
  }).join("")+'</div>';
 }
 function renderRefList(){var el=$("refList");if(el)el.innerHTML=refListHTML()}
+function indListHTML(){
+ var q=(refFilter.indQ||"").toLowerCase();
+ var list=IND_CASES.filter(function(c){
+  if(refFilter.ind!=="all"&&c.ind!==refFilter.ind)return false;
+  if(refFilter.indMod!=="all"&&c.mod!==parseInt(refFilter.indMod,10))return false;
+  if(q&&(c.ind+c.title+c.bg+c.problem+c.limits+c.points+c.trap+MODULES[c.mod].code).toLowerCase().indexOf(q)<0)return false;
+  return true;
+ });
+ if(!list.length)return '<div class="callout">搵唔到符合嘅行業 Case，試下清走搜尋字，或者揀全部行業／全部模塊。</div>';
+ return '<p>顯示 '+list.length+' / '+IND_CASES.length+' 個行業 Case Reference</p><div class="grid">'
+  +list.map(function(c){return indCardHTML(c)}).join("")+'</div>';
+}
+function renderIndList(){var el=$("indList");if(el)el.innerHTML=indListHTML()}
 function patternsHTML(q){
  q=(q||"").toLowerCase();
  var rows=PATTERNS.filter(function(p){return !q||p.join(" ").toLowerCase().indexOf(q)>=0});
@@ -9005,7 +9198,7 @@ function viewHKBooking(){
  +'<tr><td>交通</td><td>要預交通時間，提前到場</td><td>唔使出門，但要提早 check-in</td></tr>'
  +'<tr><td>監考</td><td>現場職員</td><td>網上監考員經攝影機監察，唔好離開座位/望出鏡頭外</td></tr>'
  +'</table></div>'
- +'<div class="callout"><strong>俾緊張考生嘅建議：</strong>入試場會緊張嘅話，揀考試中心穩陣啲，唔使驚屋企網絡/電腦出事；OnVUE 就要事前用同一部機做系統測試，房間清枱關門。</div>'
+ +'<div class="callout"><strong>俾怕緊張考生嘅建議：</strong>入試場會緊張嘅話，揀考試中心穩陣啲，唔使驚屋企網絡/電腦出事；OnVUE 就要事前用同一部機做系統測試，房間清枱關門。</div>'
  +'<h3>⚠️ 注意事項清單</h3>'
  +[["考試語言","英文作答（報名時核實語言選項）；非母語額外時間選項報名時核實係咪適用、點申請。"],
  ["考試時間","約 120 分鐘，合格 700/1000（以官方考試頁為準）。"],
@@ -9152,6 +9345,23 @@ function checkForUpdate(){
    文字與出處存 localStorage（入一般備份）；圖片／手寫／錄音存 IndexedDB（唔上傳伺服器）。
    一般匯出 JSON 與筆記備份會附圖片；語音只存裝置、唔入備份（介面明示）。AI Key 永遠唔入任何匯出。 */
 function mnSafeId(v){return typeof v==="string"&&/^[A-Za-z0-9_-]{1,64}$/.test(v)}
+var MN_COLORS=[["none","⚪ 無分類","#98a2b3"],["red","🔴 弱點","#d92d20"],["yellow","🟡 要留意","#dc8a00"],["green","🟢 已掌握","#12805c"],["blue","🔵 資料","#0b5cad"],["purple","🟣 靈感","#7c3aed"]];
+var MN_SRS_DAYS=[1,3,7,14];
+function mnColorLabel(k){var f=MN_COLORS.filter(function(c){return c[0]===k})[0];return f?f[1]:"⚪ 無分類"}
+function mnColorHex(k){var f=MN_COLORS.filter(function(c){return c[0]===k})[0];return f?f[2]:"#98a2b3"}
+function mnTodayStr(){return new Date().toISOString().slice(0,10)}
+function mnAddDays(dateStr,days){
+ var d=new Date((dateStr||mnTodayStr())+"T00:00:00");d.setDate(d.getDate()+days);
+ return d.toISOString().slice(0,10);
+}
+function mnEnsureSrs(n){
+ if(!n.srs||typeof n.srs!=="object")n.srs={stage:0,due:mnAddDays(String(n.created||mnTodayStr()).slice(0,10),1),last:"",forget:0,remember:0};
+ if(typeof n.srs.stage!=="number")n.srs.stage=0;
+ if(!n.srs.due)n.srs.due=mnAddDays(mnTodayStr(),MN_SRS_DAYS[Math.min(n.srs.stage,3)]);
+ if(typeof n.srs.forget!=="number")n.srs.forget=0;
+ if(typeof n.srs.remember!=="number")n.srs.remember=0;
+ return n.srs;
+}
 function mnState(){
  if(!S.myNotes||typeof S.myNotes!=="object"||!Array.isArray(S.myNotes.items))S.myNotes={items:[]};
  /* 匯入備份嘅 id/mediaId 一律驗證，唔合格式即重新產生，杜絕 inline handler 注入 */
@@ -9159,12 +9369,50 @@ function mnState(){
   if(!n||typeof n!=="object")return;
   if(!mnSafeId(n.id))n.id=mnId();
   if(n.mediaId&&!mnSafeId(n.mediaId))n.mediaId="";
+  if(!Array.isArray(n.pageMediaIds))n.pageMediaIds=n.mediaId?[n.mediaId]:[];
+  n.pageMediaIds=n.pageMediaIds.filter(function(x){return mnSafeId(x)});
   if(!Array.isArray(n.tags))n.tags=[];
   if(typeof n.title!=="string")n.title=String(n.title||"未命名筆記");
   if(typeof n.body!=="string")n.body="";
   if(["text","hand","image","voice"].indexOf(n.type)<0)n.type="text";
+  if(MN_COLORS.map(function(c){return c[0]}).indexOf(n.color)<0)n.color="none";
+  n.fav=!!n.fav;n.pinned=!!n.pinned;
+  if(typeof n.summary!=="string")n.summary="";
+  if(!n.ocr||typeof n.ocr!=="object")n.ocr={text:"",terms:[],at:""};
+  if(!Array.isArray(n.ocr.terms))n.ocr.terms=[];
+  if(typeof n.rev!=="number")n.rev=1;
+  mnEnsureSrs(n);
  });
  return S.myNotes;
+}
+function mnCurrentSource(){
+ var zone=route.zone||"home";
+ var zoneName=(typeof ZONE_NAMES!=="undefined"&&ZONE_NAMES[zone])?ZONE_NAMES[zone]:zone;
+ var label=zoneName,src={kind:"page",label:label,zone:zone};
+ if(zone==="mod"&&MODULES[route.mod]){
+  var m=MODULES[route.mod];
+  label=m.code+" "+m.title+"｜"+(TABNAMES[route.tab]||"");
+  src={kind:"module",label:label,zone:"mod",mod:route.mod,tab:route.tab};
+ }else if(zone==="caselab"&&typeof caseState==="function"){
+  var cur=caseState().current;
+  if(cur&&typeof caseById==="function"&&caseById(cur.id)){
+   var c=caseById(cur.id);
+   src={kind:"case",label:"Case："+c.title,zone:"caselab",mod:c.mod};
+  }else src={kind:"case",label:"Case 處理室",zone:"caselab"};
+ }else if(zone==="caseref"){
+  src={kind:"industry-case",label:"Case Reference 資料庫（行業 Case）",zone:"caseref",tab:3};
+ }else{
+  var h2=document.querySelector("#view h2");
+  if(h2&&h2.textContent.trim())label=zoneName+"｜"+h2.textContent.trim().slice(0,60);
+  src={kind:"page",label:label,zone:zone};
+  if(route.mod!==undefined&&MODULES[route.mod])src.mod=route.mod;
+  if(route.tab!==undefined)src.tab=route.tab;
+ }
+ return src;
+}
+function mnQuickNote(){
+ openNoteEditor(mnCurrentSource(),"text",null);
+ toast("📝 快速記：已自動連出處「"+mnCurrentSource().label+"」，打字／手寫／圖片／語音都得。");
 }
 function mnItems(){return mnState().items}
 function mnId(){return "mn"+Date.now().toString(36)+Math.random().toString(36).slice(2,8)}
@@ -9233,13 +9481,21 @@ function mnConfirm(msg,fn){
  document.body.appendChild(d);
 }
 function mnConfirmYes(){var b=$("mnConfirmBox");if(b)b.remove();if(mnConfirmFn){var f=mnConfirmFn;mnConfirmFn=null;f()}}
+function mnBlankPage(bg){return{strokes:[],bg:bg||"grid",bgImg:""}}
+function mnCurPage(){return mnEdit.pages[mnEdit.page]||mnEdit.pages[0]}
 function openNoteEditor(src,type,editId){
  var item=editId?mnItems().filter(function(x){return x.id===editId})[0]:null;
+ var pages=[mnBlankPage("grid")];
+ if(item&&item.type==="hand"&&Array.isArray(item.handPages)&&item.handPages.length){
+  pages=JSON.parse(JSON.stringify(item.handPages));
+  pages.forEach(function(p){if(!Array.isArray(p.strokes))p.strokes=[];if(!p.bg)p.bg="grid";if(typeof p.bgImg!=="string")p.bgImg=""});
+ }
  mnEdit={id:item?item.id:null,type:item?item.type:(type||"text"),
   src:item?item.src:(src||{kind:"free",label:"自由筆記",zone:"mynotes"}),
   title:item?item.title:"",body:item?item.body:"",tags:item?(item.tags||[]).join(", "):"",
-  pinned:item?!!item.pinned:false,mediaData:null,mediaKind:null,
-  strokes:[],color:"#0b5cad",width:6,eraser:false,clearArmed:false,imgInfo:""};
+  pinned:item?!!item.pinned:false,fav:item?!!item.fav:false,catColor:item?(item.color||"none"):"none",
+  mediaData:null,mediaKind:null,pages:pages,page:0,tool:"pen",annotate:false,
+  penColor:"#0b5cad",width:6,clearArmed:false,imgInfo:"",ocrMsg:"",speechMsg:""};
  var old=$("mnEditor");if(old)old.remove();
  var d=document.createElement("div");d.className="mn-overlay";d.id="mnEditor";d.setAttribute("role","dialog");d.setAttribute("aria-label","筆記編輯器");
  document.body.appendChild(d);
@@ -9249,15 +9505,45 @@ function openNoteEditor(src,type,editId){
 function mnCloseEditor(){
  if(mnRec&&mnRec.state==="recording"){try{mnRec.stop()}catch(e){}}
  if(mnRecTimer)clearInterval(mnRecTimer);mnRecTimer=null;
+ if(mnSpeechRec){try{mnSpeechRec.stop()}catch(e){}mnSpeechRec=null}
  var d=$("mnEditor");if(d)d.remove();mnEdit=null;
 }
 function mnSyncFields(){
  if(!mnEdit)return;
- var t=$("mnTitle"),b=$("mnBody"),g=$("mnTags");
+ var t=$("mnTitle"),b=$("mnBody"),g=$("mnTags"),c=$("mnCatColor");
  if(t)mnEdit.title=t.value;if(b)mnEdit.body=b.value;if(g)mnEdit.tags=g.value;
+ if(c)mnEdit.catColor=c.value;
 }
-function mnSetType(t){mnSyncFields();mnEdit.type=t;mnRenderEditor()}
+function mnSetType(t){mnSyncFields();mnEdit.type=t;mnEdit.annotate=false;mnRenderEditor()}
 function mnTogglePinEdit(){mnSyncFields();mnEdit.pinned=!mnEdit.pinned;mnRenderEditor()}
+function mnToggleFavEdit(){mnSyncFields();mnEdit.fav=!mnEdit.fav;mnRenderEditor()}
+var mnSpeechRec=null;
+function mnSpeechToText(){
+ var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+ var msg=$("mnSpeechMsg");
+ if(!SR){if(msg)msg.textContent="⚠️ 呢部裝置／瀏覽器唔支援語音辨識轉文字，請打字或錄音。iPad Safari 新版通常支援，質素視裝置而定。";return}
+ if(mnSpeechRec){try{mnSpeechRec.stop()}catch(e){}mnSpeechRec=null;if(msg)msg.textContent="⏹️ 已停止聽寫。";return}
+ var r=new SR();mnSpeechRec=r;
+ r.lang="yue-Hant-HK";r.interimResults=true;r.continuous=false;
+ if(msg)msg.textContent="🎤 聽緊…請用廣東話講，講完自動入正文。辨識由瀏覽器／裝置提供，部分裝置可能經其語音服務處理；唔想用可打字或錄音存裝置。";
+ r.onresult=function(e){
+  var finalTxt="",interim="";
+  for(var i=e.resultIndex;i<e.results.length;i++){
+   if(e.results[i].isFinal)finalTxt+=e.results[i][0].transcript;
+   else interim+=e.results[i][0].transcript;
+  }
+  var ta=$("mnBody");
+  if(ta&&finalTxt){ta.value=(ta.value?ta.value.replace(/\s+$/,"")+" ":"")+finalTxt.trim();mnEdit.body=ta.value}
+  var m2=$("mnSpeechMsg");if(m2)m2.textContent=interim?("🎤 聽緊："+interim):"✅ 已轉文字入正文，可再撳講多句或直接修改。";
+ };
+ r.onerror=function(ev){
+  var m2=$("mnSpeechMsg");
+  if(m2)m2.textContent="⚠️ 語音辨識失敗（"+(ev&&ev.error?ev.error:"未知")+"）。請允許麥克風權限再試，或改打字／錄音。";
+  mnSpeechRec=null;
+ };
+ r.onend=function(){mnSpeechRec=null};
+ try{r.start()}catch(e){if(msg)msg.textContent="⚠️ 啟動唔到語音辨識，請打字或錄音。";mnSpeechRec=null}
+}
 function mnRenderEditor(){
  var d=$("mnEditor");if(!d||!mnEdit)return;
  var e=mnEdit,item=e.id?mnItems().filter(function(x){return x.id===e.id})[0]:null;
@@ -9271,16 +9557,22 @@ function mnRenderEditor(){
   +'<input type="text" id="mnTitle" value="'+esc(e.title)+'" placeholder="例：RODC 密碼複寫易錯位">'
   +'<div id="mnTypeArea">'+mnTypeAreaHTML(item)+'</div>'
   +'<label class="flabel" for="mnBody">'+(e.type==="text"?"正文":"文字說明（可選，方便搜尋）")+'</label>'
-  +'<textarea id="mnBody" placeholder="寫低你嘅理解、易錯位、口訣…">'+esc(e.body)+'</textarea>'
+  +'<div class="btnrow"><button type="button" class="btn bigbtn" onclick="mnSpeechToText()">🎤 廣東話講出嚟轉文字</button></div>'
+  +'<p id="mnSpeechMsg" role="status">'+esc(e.speechMsg||"")+'</p>'
+  +'<textarea id="mnBody" placeholder="寫低你嘅理解、易錯位、口訣…或者撳上面用廣東話講出嚟。">'+esc(e.body)+'</textarea>'
   +'<label class="flabel" for="mnTags">標籤（用逗號分開）</label>'
   +'<input type="text" id="mnTags" value="'+esc(e.tags)+'" placeholder="例：弱點, Mod 02, 考前必睇">'
+  +'<label class="flabel" for="mnCatColor">顏色分類</label>'
+  +'<select id="mnCatColor" onchange="mnEdit.catColor=this.value">'
+  +MN_COLORS.map(function(c){return '<option value="'+c[0]+'"'+(e.catColor===c[0]?" selected":"")+'>'+c[1]+'</option>'}).join("")+'</select>'
   +'<div class="btnrow" style="margin-top:14px">'
   +'<button type="button" class="btn" aria-pressed="'+e.pinned+'" onclick="mnTogglePinEdit()">📌 '+(e.pinned?"取消置頂":"置頂")+'</button>'
+  +'<button type="button" class="btn" aria-pressed="'+e.fav+'" onclick="mnToggleFavEdit()">⭐ '+(e.fav?"取消收藏":"收藏")+'</button>'
   +'<button type="button" class="btn primary bigbtn" onclick="mnSaveNote()">💾 儲存筆記</button>'
   +'<button type="button" class="btn bigbtn" onclick="mnCloseEditor()">取消</button></div>'
   +'<p><small>筆記只存呢部裝置，唔上傳伺服器。圖片／手寫會本機壓縮入 IndexedDB；語音只存裝置、唔入備份匯出。</small></p></div>';
  d.innerHTML=h;
- if(e.type==="hand")mnInitCanvas();
+ if(e.type==="hand"||e.annotate)mnInitCanvas();
 }
 function mnExistingMediaHTML(item){
  if(!item||!item.mediaId)return "";
@@ -9289,58 +9581,148 @@ function mnExistingMediaHTML(item){
  if(item.type==="voice")return '<p>現有錄音：</p><audio controls src="'+esc(m.dataUrl)+'" style="width:100%"></audio><p><small>重新錄音會取代舊錄音。</small></p>';
  return '<p>現有圖片：</p><img class="mn-img" src="'+esc(m.dataUrl)+'" alt="筆記現有圖片"><p><small>重新上載／重畫會取代舊圖；唔郁就保留。</small></p>';
 }
+function mnCanvasToolsHTML(){
+ var e=mnEdit,page=mnCurPage();
+ var cols=["#0b5cad","#10233c","#b42318","#137547","#9a6200","#7c3aed","#f2c200"];
+ var h='<div class="mn-tools" role="group" aria-label="畫筆工具">'
+  +[["pen","🖊️ 筆"],["highlight","🖍️ 螢光筆"],["eraser","🧽 橡皮"]].map(function(t){
+    return '<button type="button" class="btn" aria-pressed="'+(e.tool===t[0])+'" onclick="mnSetTool(\''+t[0]+'\')">'+t[1]+(e.tool===t[0]?"（使用中）":"")+'</button>'}).join("")
+  +cols.map(function(c){return '<button type="button" class="mn-swatch" style="background:'+c+'" aria-label="筆色 '+c+'" aria-pressed="'+(e.tool!=="eraser"&&e.penColor===c)+'" onclick="mnSetColor(\''+c+'\')"></button>'}).join("")
+  +'<label>筆粗 <input type="range" min="2" max="24" value="'+e.width+'" aria-label="筆粗" oninput="mnEdit.width=parseInt(this.value,10)"></label></div>'
+  +'<div class="mn-tools" role="group" aria-label="紙面背景"><span><strong>背景：</strong></span>'
+  +[["grid","▦ 方格紙"],["lines","☰ 橫線紙"],["dots","⁚ 點陣紙"],["white","⬜ 白紙"]].map(function(b){
+    return '<button type="button" class="btn small" aria-pressed="'+(page.bg===b[0])+'" onclick="mnSetBg(\''+b[0]+'\')">'+b[1]+'</button>'}).join("")
+  +'</div>'
+  +'<div class="mn-pagebar" role="group" aria-label="手寫頁數">'
+  +'<button type="button" class="btn" '+(e.page<=0?"disabled":"")+' onclick="mnPageNav(-1)">⬅ 上一頁</button>'
+  +'<strong>第 '+(e.page+1)+' / '+e.pages.length+' 頁</strong>'
+  +'<button type="button" class="btn" '+(e.page>=e.pages.length-1?"disabled":"")+' onclick="mnPageNav(1)">下一頁 ➔</button>'
+  +'<button type="button" class="btn primary" onclick="mnAddPage()">＋ 加新一頁</button>'
+  +(e.pages.length>1?'<button type="button" class="btn danger" onclick="mnDeletePage(this)">🗑️ 刪呢頁</button>':"")
+  +'<button type="button" class="btn" onclick="mnUndoStroke()">↩️ 復原一筆</button>'
+  +'<button type="button" class="btn danger" onclick="mnClearCanvas(this)">'+(e.clearArmed?"⚠️ 再撳一次確定清除呢頁":"🧹 清除呢頁")+'</button></div>';
+ return h;
+}
 function mnTypeAreaHTML(item){
  var e=mnEdit;
- if(e.type==="text")return '<div class="callout blue">打字筆記：標題＋正文＋標籤，之後喺「我的筆記」搜尋、置頂、轉翻卡都得。</div>';
+ if(e.type==="text")return '<div class="callout blue">打字筆記：標題＋正文＋標籤＋顏色分類，之後喺「我的筆記」全文搜尋、收藏置頂、間隔重溫、轉翻卡都得。下面有廣東話語音轉文字掣。</div>';
  if(e.type==="hand"){
-  var cols=["#0b5cad","#10233c","#b42318","#137547","#9a6200","#7c3aed"];
-  return mnExistingMediaHTML(item)
-   +'<p><strong>🖊️ 手寫畫布</strong>（Apple Pencil 筆壓愈大線愈粗、自動防手掌誤觸；手指都畫得）</p>'
-   +'<canvas id="mnCanvas" width="1200" height="800" aria-label="手寫筆記畫布"></canvas>'
-   +'<div class="mn-tools" role="group" aria-label="畫筆工具">'
-   +cols.map(function(c){return '<button type="button" class="mn-swatch" style="background:'+c+'" aria-label="筆色 '+c+'" aria-pressed="'+(!e.eraser&&e.color===c)+'" onclick="mnSetColor(\''+c+'\')"></button>'}).join("")
-   +'<label>筆粗 <input type="range" min="2" max="24" value="'+e.width+'" aria-label="筆粗" oninput="mnEdit.width=parseInt(this.value,10)"></label></div>'
-   +'<div class="btnrow"><button type="button" class="btn" aria-pressed="'+e.eraser+'" onclick="mnToggleEraser()">🧽 橡皮'+(e.eraser?"（使用中）":"")+'</button>'
-   +'<button type="button" class="btn" onclick="mnUndoStroke()">↩️ 復原一筆</button>'
-   +'<button type="button" class="btn danger" onclick="mnClearCanvas(this)">'+(e.clearArmed?"⚠️ 再撳一次確定清除":"🧹 清除畫布")+'</button></div>';
+  var page=mnCurPage();
+  if(item&&item.mediaId&&MN_MEDIA[item.mediaId]&&!page.bgImg&&!page.strokes.length&&!(item.handPages&&item.handPages.length)){
+   page.bgImg=MN_MEDIA[item.mediaId].dataUrl;page.bg="white";
+  }
+  return '<p><strong>🖊️ 手寫畫布（多頁）</strong>（Apple Pencil 筆壓愈大線愈粗、自動防手掌誤觸；手指都畫得。螢光筆半透明粗線，方格／橫線／點陣背景任揀。）</p>'
+   +'<canvas id="mnCanvas" width="1200" height="800" aria-label="手寫筆記畫布第 '+(e.page+1)+' 頁"></canvas>'
+   +mnCanvasToolsHTML()
+   +'<p><small>每一頁會分開存入裝置 IndexedDB；筆畫亦會保留，之後編輯可以繼續寫落去。</small></p>';
  }
  if(e.type==="image"){
-  return mnExistingMediaHTML(item)
+  var hasImg=!!(e.mediaData||(item&&item.mediaId&&MN_MEDIA[item.mediaId]));
+  var h=mnExistingMediaHTML(item)
    +'<div class="btnrow"><label class="btn primary bigbtn" for="mnImgFile" style="cursor:pointer">🖼️ 相簿揀相上載</label>'
    +'<label class="btn bigbtn" for="mnCamFile" style="cursor:pointer">📷 影相上載</label></div>'
    +'<input type="file" id="mnImgFile" accept="image/*" style="display:none" onchange="mnPickImage(this)">'
    +'<input type="file" id="mnCamFile" accept="image/*" capture="environment" style="display:none" onchange="mnPickImage(this)">'
-   +'<div id="mnImgPreview">'+(e.mediaData?'<img class="mn-img" src="'+esc(e.mediaData)+'" alt="上載圖片預覽">':"")+'</div>'
+   +'<div id="mnImgPreview">'+(e.mediaData&&!e.annotate?'<img class="mn-img" src="'+esc(e.mediaData)+'" alt="上載圖片預覽">':"")+'</div>'
    +'<p id="mnImgInfo" role="status">'+esc(e.imgInfo||"圖片會喺裝置本機壓縮儲存，唔上傳伺服器。")+'</p>';
+  if(hasImg){
+   h+='<div class="btnrow"><button type="button" class="btn bigbtn" aria-pressed="'+e.annotate+'" onclick="mnToggleAnnotate()">✍️ '+(e.annotate?"完成標註（睇返相片）":"喺相片上寫字標註")+'</button>'
+    +'<button type="button" class="btn bigbtn" onclick="mnOcrEditor()">🔎 本機 OCR 認英文術語</button></div>'
+    +'<p id="mnOcrMsg" role="status">'+esc(e.ocrMsg||"OCR 誠實標示：相片唔上傳，喺裝置本機認英文／數字；首次要用網絡下載 OCR 引擎，之後先可離線認。中文、手寫、模糊相會唔準，結果要自己核對。")+'</p>';
+   if(e.annotate){
+    h+='<p><strong>✍️ 相片標註畫布</strong>（直接喺相上面寫字畫圈，儲存時合成一張圖）</p>'
+     +'<canvas id="mnCanvas" width="1200" height="800" aria-label="相片標註畫布"></canvas>'
+     +mnCanvasToolsHTML();
+   }
+  }
+  return h;
  }
  /* voice */
  var supported=!!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia&&window.MediaRecorder);
  return mnExistingMediaHTML(item)
   +(supported
     ?'<div class="btnrow"><button type="button" class="btn primary bigbtn" id="mnRecBtn" onclick="mnRecToggle()">🎙️ 開始錄音</button></div>'
-     +'<p id="mnRecInfo" role="status">錄音存喺裝置 IndexedDB，可播可刪；唔入備份匯出（換裝置唔會跟過去）。最長 3 分鐘自動停。</p>'
+     +'<p id="mnRecInfo" role="status">錄音存喺裝置 IndexedDB，可播可刪；唔入備份匯出（換裝置唔會跟過去）。最長 3 分鐘自動停。想變文字，用下面「廣東話講出嚟轉文字」。</p>'
      +'<div id="mnRecPreview">'+(e.mediaData?'<audio controls src="'+esc(e.mediaData)+'" style="width:100%"></audio>':"")+'</div>'
-    :'<div class="callout red">⚠️ 呢部裝置／瀏覽器唔支援網頁錄音（需要麥克風權限同 MediaRecorder）。可改用打字或手寫筆記；用 Safari 開並允許麥克風再試。</div>');
+    :'<div class="callout red">⚠️ 呢部裝置／瀏覽器唔支援網頁錄音（需要麥克風權限同 MediaRecorder）。可改用打字、手寫，或下面廣東話語音轉文字。</div>');
 }
-function mnSetColor(c){mnSyncFields();mnEdit.color=c;mnEdit.eraser=false;mnRenderEditor()}
-function mnToggleEraser(){mnSyncFields();mnEdit.eraser=!mnEdit.eraser;mnRenderEditor()}
-function mnUndoStroke(){if(mnEdit.strokes.length){mnEdit.strokes.pop();mnRedrawCanvas()}else toast("未有筆畫可復原。")}
+function mnSetColor(c){mnSyncFields();mnEdit.penColor=c;if(mnEdit.tool==="eraser")mnEdit.tool="pen";mnRenderEditor()}
+function mnSetTool(t){mnSyncFields();mnEdit.tool=t;mnRenderEditor()}
+function mnToggleEraser(){mnSetTool(mnEdit.tool==="eraser"?"pen":"eraser")}
+function mnSetBg(bg){mnSyncFields();mnCurPage().bg=bg;mnRenderEditor()}
+function mnPageNav(d){mnSyncFields();mnEdit.page=Math.max(0,Math.min(mnEdit.pages.length-1,mnEdit.page+d));mnEdit.clearArmed=false;mnRenderEditor()}
+function mnAddPage(){mnSyncFields();mnEdit.pages.push(mnBlankPage(mnCurPage().bg||"grid"));mnEdit.page=mnEdit.pages.length-1;mnRenderEditor();toast("📄 已加第 "+mnEdit.pages.length+" 頁手寫。")}
+function mnDeletePage(btn){
+ if(mnEdit.pages.length<=1)return;
+ if(!mnEdit.clearArmed){mnEdit.clearArmed=true;btn.textContent="⚠️ 再撳一次確定刪呢頁";setTimeout(function(){if(mnEdit)mnEdit.clearArmed=false},4000);return}
+ mnEdit.pages.splice(mnEdit.page,1);mnEdit.page=Math.max(0,mnEdit.page-1);mnEdit.clearArmed=false;mnSyncFields();mnRenderEditor();toast("🗑️ 已刪呢一頁手寫。");
+}
+function mnToggleAnnotate(){
+ mnSyncFields();
+ var item=mnEdit.id?mnById(mnEdit.id):null;
+ var img=mnEdit.mediaData||(item&&item.mediaId&&MN_MEDIA[item.mediaId]?MN_MEDIA[item.mediaId].dataUrl:"");
+ if(!img){toast("⚠️ 未有相片，請先上載相片先標註。");return}
+ mnEdit.annotate=!mnEdit.annotate;
+ if(mnEdit.annotate){
+  mnEdit.pages=[{strokes:[],bg:"white",bgImg:img}];mnEdit.page=0;
+ }
+ mnRenderEditor();
+}
+function mnUndoStroke(){var pg=mnCurPage();if(pg.strokes.length){pg.strokes.pop();mnRedrawCanvas()}else toast("未有筆畫可復原。")}
 function mnClearCanvas(btn){
- if(!mnEdit.clearArmed){mnEdit.clearArmed=true;btn.textContent="⚠️ 再撳一次確定清除";setTimeout(function(){if(mnEdit)mnEdit.clearArmed=false},4000);return}
- mnEdit.strokes=[];mnEdit.clearArmed=false;mnRedrawCanvas();toast("🧹 畫布已清除。");
+ if(!mnEdit.clearArmed){mnEdit.clearArmed=true;btn.textContent="⚠️ 再撳一次確定清除呢頁";setTimeout(function(){if(mnEdit)mnEdit.clearArmed=false},4000);return}
+ mnCurPage().strokes=[];mnEdit.clearArmed=false;mnRedrawCanvas();toast("🧹 呢一頁已清除（背景／相片保留）。");
+}
+function mnDrawPage(ctx,page,W,H,done){
+ ctx.fillStyle="#ffffff";ctx.fillRect(0,0,W,H);
+ function drawPaper(){
+  ctx.strokeStyle="#d7e3f0";ctx.lineWidth=1.5;
+  if(page.bg==="grid"){
+   for(var x=60;x<W;x+=60){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke()}
+   for(var y=60;y<H;y+=60){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke()}
+  }else if(page.bg==="lines"){
+   for(var y2=80;y2<H;y2+=64){ctx.beginPath();ctx.moveTo(0,y2);ctx.lineTo(W,y2);ctx.stroke()}
+  }else if(page.bg==="dots"){
+   ctx.fillStyle="#b9cadd";
+   for(var dx=60;dx<W;dx+=60)for(var dy=60;dy<H;dy+=60){ctx.beginPath();ctx.arc(dx,dy,3,0,7);ctx.fill()}
+  }
+ }
+ function drawInk(){
+  var ink=document.createElement("canvas");ink.width=W;ink.height=H;
+  var ic=ink.getContext("2d");ic.lineCap="round";ic.lineJoin="round";
+  page.strokes.forEach(function(st){
+   ic.globalCompositeOperation=st.tool==="eraser"?"destination-out":"source-over";
+   ic.globalAlpha=st.tool==="highlight"?0.35:1;
+   ic.strokeStyle=st.c;ic.fillStyle=st.c;
+   for(var i=1;i<st.pts.length;i++){
+    ic.lineWidth=st.w*(st.pts[i][2]||1);
+    ic.beginPath();ic.moveTo(st.pts[i-1][0],st.pts[i-1][1]);ic.lineTo(st.pts[i][0],st.pts[i][1]);ic.stroke();
+   }
+   if(st.pts.length===1){ic.lineWidth=st.w;ic.beginPath();ic.arc(st.pts[0][0],st.pts[0][1],st.w/2,0,7);ic.fill()}
+  });
+  ic.globalAlpha=1;ic.globalCompositeOperation="source-over";
+  ctx.drawImage(ink,0,0);
+  if(done)done();
+ }
+ if(page.bgImg){
+  var img=new Image();
+  img.onload=function(){
+   var scale=Math.min(W/img.naturalWidth,H/img.naturalHeight);
+   var w=img.naturalWidth*scale,h=img.naturalHeight*scale;
+   ctx.drawImage(img,(W-w)/2,(H-h)/2,w,h);
+   drawInk();
+  };
+  img.onerror=function(){drawPaper();drawInk()};
+  img.src=page.bgImg;
+ }else{drawPaper();drawInk()}
 }
 function mnRedrawCanvas(){
- var c=$("mnCanvas");if(!c)return;var ctx=c.getContext("2d");
- ctx.fillStyle="#ffffff";ctx.fillRect(0,0,c.width,c.height);
- ctx.lineCap="round";ctx.lineJoin="round";
- mnEdit.strokes.forEach(function(st){
-  ctx.strokeStyle=st.c;
-  for(var i=1;i<st.pts.length;i++){
-   ctx.lineWidth=st.w*(st.pts[i][2]||1);
-   ctx.beginPath();ctx.moveTo(st.pts[i-1][0],st.pts[i-1][1]);ctx.lineTo(st.pts[i][0],st.pts[i][1]);ctx.stroke();
-  }
-  if(st.pts.length===1){ctx.lineWidth=st.w;ctx.beginPath();ctx.arc(st.pts[0][0],st.pts[0][1],st.w/2,0,7);ctx.fillStyle=st.c;ctx.fill()}
- });
+ var c=$("mnCanvas");if(!c||!mnEdit)return;
+ mnDrawPage(c.getContext("2d"),mnCurPage(),c.width,c.height);
+}
+function mnRenderPageDataUrl(page,cb){
+ var c=document.createElement("canvas");c.width=1200;c.height=800;
+ mnDrawPage(c.getContext("2d"),page,1200,800,function(){cb(c.toDataURL("image/png"))});
 }
 function mnInitCanvas(){
  var c=$("mnCanvas");if(!c||c._mnBound)return;c._mnBound=true;
@@ -9351,8 +9733,9 @@ function mnInitCanvas(){
   if(e.pointerType==="touch"&&penActive)return;
   if(e.pointerType==="pen")penActive=true;
   drawing=true;mnEdit.clearArmed=false;
-  cur={c:mnEdit.eraser?"#ffffff":mnEdit.color,w:mnEdit.eraser?mnEdit.width*3:mnEdit.width,pts:[pos(e)]};
-  mnEdit.strokes.push(cur);
+  var tool=mnEdit.tool||"pen";
+  cur={c:mnEdit.penColor,w:tool==="eraser"?mnEdit.width*3:(tool==="highlight"?Math.max(18,mnEdit.width*4):mnEdit.width),tool:tool,pts:[pos(e)]};
+  mnCurPage().strokes.push(cur);
   try{c.setPointerCapture(e.pointerId)}catch(_){}
   mnRedrawCanvas();e.preventDefault();
  });
@@ -9393,12 +9776,83 @@ function mnPickImage(input){
  var info=$("mnImgInfo");if(info)info.textContent="⏳ 本機壓縮中…";
  mnCompressImage(file,function(dataUrl,msg){
   mnEdit.imgInfo=msg;
-  if(dataUrl){mnEdit.mediaData=dataUrl;mnEdit.mediaKind="image"}
-  var pv=$("mnImgPreview");if(pv&&dataUrl)pv.innerHTML='<img class="mn-img" src="'+esc(dataUrl)+'" alt="上載圖片預覽">';
+  if(dataUrl){mnEdit.mediaData=dataUrl;mnEdit.mediaKind="image";mnEdit.annotate=false;mnSyncFields();mnRenderEditor();return}
   var i2=$("mnImgInfo");if(i2)i2.textContent=msg;
   if(!dataUrl)toast(msg);
  });
  input.value="";
+}
+/* ---------- 本機 OCR 認英文術語（相片唔上傳；引擎首次下載） ---------- */
+var mnOcrLoading=null;
+function mnLoadOcr(){
+ if(window.Tesseract&&window.Tesseract.createWorker)return Promise.resolve(window.Tesseract);
+ if(mnOcrLoading)return mnOcrLoading;
+ mnOcrLoading=new Promise(function(res,rej){
+  var sc=document.createElement("script");
+  sc.src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js";
+  sc.onload=function(){window.Tesseract?res(window.Tesseract):rej(new Error("OCR 引擎載入失敗"))};
+  sc.onerror=function(){mnOcrLoading=null;rej(new Error("下載唔到 OCR 引擎（可能離線）"))};
+  document.head.appendChild(sc);
+ });
+ return mnOcrLoading;
+}
+function mnExtractTerms(text){
+ var found={},terms=[];
+ var lower=String(text||"").toLowerCase();
+ if(typeof VOCAB_DICT!=="undefined"){
+  Object.keys(VOCAB_DICT).forEach(function(k){
+   if(k.length>2&&lower.indexOf(k)>=0&&!found[k]){found[k]=1;terms.push({word:VOCAB_DICT[k].word,mean:VOCAB_DICT[k].mean,tip:VOCAB_DICT[k].tip,mod:VOCAB_DICT[k].mod})}
+  });
+ }
+ var caps=String(text||"").match(/\b[A-Z][A-Za-z]{2,}(?:\s+[A-Z][A-Za-z]{2,}){0,2}\b/g)||[];
+ caps.forEach(function(w){
+  var key=w.toLowerCase();
+  if(!found[key]&&terms.length<24){found[key]=1;terms.push({word:w,mean:"（OCR 認到嘅英文詞，自己核對意思）",tip:"",mod:"OCR"})}
+ });
+ return terms.slice(0,24);
+}
+function mnRunOcr(dataUrl,onMsg){
+ onMsg("⏳ 本機 OCR 準備中…首次要下載英文 OCR 引擎（相片唔會上傳），之後喺裝置認字。");
+ return mnLoadOcr().then(function(T){
+  onMsg("⏳ OCR 引擎已載入，喺裝置本機認英文／數字中…中文、手寫、模糊相會唔準。");
+  return T.createWorker("eng").then(function(worker){
+   return worker.recognize(dataUrl).then(function(ret){
+    return worker.terminate().then(function(){return ret.data.text||""});
+   }).catch(function(e){return worker.terminate().then(function(){throw e})});
+  });
+ });
+}
+function mnOcrEditor(){
+ var item=mnEdit.id?mnById(mnEdit.id):null;
+ var img=mnEdit.mediaData||(item&&item.mediaId&&MN_MEDIA[item.mediaId]?MN_MEDIA[item.mediaId].dataUrl:"");
+ var msg=$("mnOcrMsg");
+ function setMsg(t){mnEdit.ocrMsg=t;var m=$("mnOcrMsg");if(m)m.textContent=t}
+ if(!img){setMsg("⚠️ 未有相片，請先上載相片先 OCR。");return}
+ mnRunOcr(img,setMsg).then(function(text){
+  var terms=mnExtractTerms(text);
+  mnEdit.ocrText=text;mnEdit.ocrTerms=terms;
+  var ta=$("mnBody");
+  var add="OCR 英文術語："+(terms.length?terms.map(function(t){return t.word+(t.mean&&t.mod!=="OCR"?" = "+t.mean:"")}).join("；"):"未認到已知術語");
+  if(ta){ta.value=(ta.value?ta.value.replace(/\s+$/,"")+"\n":"")+add;mnEdit.body=ta.value}
+  setMsg("✅ 本機 OCR 完成，認到 "+terms.length+" 個英文術語，已加入正文（請自己核對，OCR 可能認錯字）。原文節錄："+String(text).replace(/\s+/g," ").slice(0,180));
+ }).catch(function(e){
+  setMsg("⚠️ OCR 未能完成："+e.message+"。相片無上傳；可連網絡再試，或手動將英文術語打入正文，整理功能一樣抽到。");
+ });
+}
+function mnOcrNote(id){
+ var n=mnById(id);if(!n)return;
+ mnHydrate(function(){
+  var m=n.mediaId?MN_MEDIA[n.mediaId]:null;
+  if(!m){toast("⚠️ 呢則筆記未有可 OCR 嘅圖片（可能換裝置未匯入備份）。");return}
+  toast("🔎 本機 OCR 認英文術語中…相片唔上傳，首次要下載引擎。");
+  mnRunOcr(m.dataUrl,function(t){toast(t)}).then(function(text){
+   var terms=mnExtractTerms(text);
+   n.ocr={text:String(text).slice(0,4000),terms:terms,at:new Date().toISOString()};
+   n.updated=new Date().toISOString();n.rev=(n.rev||1)+1;
+   save();mnRenderList();
+   toast("✅ OCR 完成：認到 "+terms.length+" 個英文術語，已存入筆記（請核對準確度）。");
+  }).catch(function(e){toast("⚠️ OCR 未能完成："+e.message+"。相片無上傳，可連網絡再試。")});
+ });
 }
 function mnRecToggle(){
  if(mnRec&&mnRec.state==="recording"){mnRec.stop();return}
@@ -9443,64 +9897,153 @@ function mnSaveNote(){
  mnSyncFields();var e=mnEdit;
  var item=e.id?mnItems().filter(function(x){return x.id===e.id})[0]:null;
  var title=e.title.trim(),body=e.body.trim();
+ var hasInk=e.pages.some(function(pg){return pg.strokes.length});
  if(e.type==="text"&&!title&&!body){toast("⚠️ 打字筆記要至少寫標題或正文先儲存。");return}
- if(e.type==="hand"&&!e.strokes.length&&!item){toast("⚠️ 畫布仲係空白，畫幾筆先儲存。");return}
+ if(e.type==="hand"&&!hasInk&&!item){toast("⚠️ 畫布仲係空白，畫幾筆先儲存。");return}
  if(e.type==="image"&&!e.mediaData&&!item){toast("⚠️ 未揀圖片，請先相簿揀相或影相上載。");return}
  if(e.type==="voice"&&!e.mediaData&&!item){toast("⚠️ 未錄音，請先錄一段先儲存。");return}
  if(!title)title=(e.src&&e.src.label?e.src.label:mnTypeLabel(e.type)+"筆記")+"（"+new Date().toISOString().slice(0,10)+"）";
- var now=new Date().toISOString();
+ var now=new Date().toISOString(),isNew=!item;
  if(!item){
-  item={id:mnId(),type:e.type,title:title,body:body,tags:mnParseTags(e.tags),pinned:e.pinned,
-   src:e.src,mediaId:"",created:now,updated:now};
+  item={id:mnId(),type:e.type,title:title,body:body,tags:mnParseTags(e.tags),pinned:e.pinned,fav:e.fav,
+   color:e.catColor||"none",src:e.src,mediaId:"",pageMediaIds:[],created:now,updated:now,rev:1,
+   srs:{stage:0,due:mnAddDays(mnTodayStr(),1),last:"",forget:0,remember:0},summary:"",ocr:{text:"",terms:[],at:""}};
   mnItems().unshift(item);
  }else{
-  item.title=title;item.body=body;item.tags=mnParseTags(e.tags);item.pinned=e.pinned;item.updated=now;
+  item.title=title;item.body=body;item.tags=mnParseTags(e.tags);item.pinned=e.pinned;item.fav=e.fav;
+  item.color=e.catColor||"none";item.updated=now;item.rev=(item.rev||1)+1;
  }
- var mediaData=e.mediaData,mediaKind=e.mediaKind;
- if(e.type==="hand"&&e.strokes.length){
-  var c=$("mnCanvas");
-  if(c){mediaData=c.toDataURL("image/png");mediaKind="hand"}
- }
+ if(e.ocrText||e.ocrTerms)item.ocr={text:String(e.ocrText||"").slice(0,4000),terms:e.ocrTerms||[],at:now};
+ mnEnsureSrs(item);
  function finish(){
   save();touchActivity();mnCloseEditor();
-  toast("✅ 筆記已儲存喺裝置："+title);
+  toast("✅ 筆記已儲存喺裝置："+title+"（"+MN_SRS_DAYS[Math.min(item.srs.stage,3)]+" 日後間隔重溫）");
   if(route.zone==="mynotes")render();
  }
+ /* 手寫多頁：逐頁合成圖片存 IndexedDB，筆畫保留可再編輯 */
+ if(e.type==="hand"&&(hasInk||isNew)){
+  item.handPages=JSON.parse(JSON.stringify(e.pages));
+  var jobs=e.pages.map(function(pg,idx){
+   return new Promise(function(res){mnRenderPageDataUrl(pg,function(dataUrl){res({idx:idx,dataUrl:dataUrl})})});
+  });
+  Promise.all(jobs).then(function(rendered){
+   var oldIds=(item.pageMediaIds||[]).slice();
+   var puts=rendered.map(function(r){
+    var mid=oldIds[r.idx]||mnId();
+    return mnMediaPut(mid,r.dataUrl,"hand").then(function(ok){return{id:mid,ok:ok}});
+   });
+   return Promise.all(puts).then(function(results){
+    item.pageMediaIds=results.map(function(r){return r.id});
+    item.mediaId=item.pageMediaIds[0]||"";
+    oldIds.slice(results.length).forEach(function(mid){mnMediaDelete(mid)});
+    if(results.some(function(r){return !r.ok}))toast("⚠️ 部分手寫頁 IndexedDB 寫入失敗，可能只保留今次開啟期間，請匯出筆記備份保險。");
+    finish();
+   });
+  });
+  return;
+ }
+ /* 相片標註：合成標註圖取代原圖 */
+ if(e.type==="image"&&e.annotate&&hasInk){
+  mnRenderPageDataUrl(mnCurPage(),function(dataUrl){
+   var mid=item.mediaId||mnId();item.mediaId=mid;item.pageMediaIds=[mid];
+   mnMediaPut(mid,dataUrl,"image").then(function(ok){
+    if(!ok)toast("⚠️ IndexedDB 寫入失敗，標註圖可能只保留今次開啟期間，請匯出備份保險。");
+    finish();
+   });
+  });
+  return;
+ }
+ var mediaData=e.mediaData,mediaKind=e.mediaKind;
  if(mediaData){
-  var mid=item.mediaId||mnId();item.mediaId=mid;
-  mnMediaPut(mid,mediaData,mediaKind||e.type).then(function(ok){
+  var mid2=item.mediaId||mnId();item.mediaId=mid2;
+  if(e.type!=="voice")item.pageMediaIds=[mid2];
+  mnMediaPut(mid2,mediaData,mediaKind||e.type).then(function(ok){
    if(!ok)toast("⚠️ IndexedDB 寫入失敗，圖片／錄音可能只保留今次開啟期間，請匯出筆記備份保險。");
    finish();
   });
  }else finish();
 }
 /* ---------- 筆記中心 ---------- */
-var mnQ="",mnFilter="all",mnTag="";
+var mnQ="",mnFilter="all",mnTag="",mnColorFilter="all",mnReviewReveal={},mnPractice=null,mnWeakOpen=false;
+function mnDueNotes(){
+ var today=mnTodayStr();
+ return mnItems().filter(function(n){return mnEnsureSrs(n).due<=today})
+  .sort(function(a,b){return String(a.srs.due)<String(b.srs.due)?-1:1});
+}
+function mnReviewHTML(){
+ var due=mnDueNotes();
+ if(!mnItems().length)return "";
+ if(!due.length)return '<div class="callout green">🧠 間隔重溫（1／3／7／14 日）：今日無到期筆記，做得好。下一則到期：'
+  +esc(mnItems().map(function(n){return mnEnsureSrs(n).due}).sort()[0]||"")+'。</div>';
+ var n=due[0],srs=mnEnsureSrs(n),revealed=!!mnReviewReveal[n.id];
+ return '<div class="mn-review"><h3 style="margin-top:0">🧠 今日到期重溫 '+due.length+' 則（1／3／7／14 日間隔）</h3>'
+  +'<p><span class="tag blue">'+mnTypeLabel(n.type)+'</span><span class="tag">'+esc(mnColorLabel(n.color))+'</span>'
+  +'<span class="tag">第 '+(srs.stage+1)+' 段・到期 '+esc(srs.due)+'</span></p>'
+  +'<h4>'+esc(n.title)+'</h4><p><small>出處：'+esc(n.src&&n.src.label?n.src.label:"自由筆記")+'</small></p>'
+  +(revealed
+    ?((n.summary?'<p><strong>重點整理：</strong></p><p class="mn-body">'+esc(n.summary)+'</p>':"")
+      +(n.body?'<p class="mn-body">'+esc(n.body)+'</p>':"")
+      +(!n.summary&&!n.body?'<p>（呢則係'+mnTypeLabel(n.type)+'筆記，撳下面跳返出處或喺清單睇原圖／聽錄音。）</p>':"")
+      +'<div class="btnrow"><button class="btn primary bigbtn" onclick="mnReviewAnswer(\''+n.id+'\',true)">✅ 記得（推去下一段）</button>'
+      +'<button class="btn bigbtn" onclick="mnReviewAnswer(\''+n.id+'\',false)">🔁 唔記得（明日再溫）</button></div>')
+    :'<p>先唔好睇答案，自己講一次呢則筆記嘅重點，講完先揭曉。</p>'
+      +'<div class="btnrow"><button class="btn primary bigbtn" onclick="mnReviewReveal[\''+n.id+'\']=true;render()">👀 揭曉答案</button>'
+      +(n.src&&n.src.zone?'<button class="btn bigbtn" onclick="mnJump(\''+n.id+'\')">↩️ 跳返出處</button>':"")+'</div>')
+  +'</div>';
+}
+function mnReviewAnswer(id,remember){
+ var n=mnById(id);if(!n)return;
+ var srs=mnEnsureSrs(n);
+ srs.last=mnTodayStr();
+ if(remember){
+  srs.remember=(srs.remember||0)+1;
+  srs.stage=Math.min(3,srs.stage+1);
+  srs.due=mnAddDays(mnTodayStr(),MN_SRS_DAYS[srs.stage]);
+ }else{
+  srs.forget=(srs.forget||0)+1;
+  srs.stage=0;srs.due=mnAddDays(mnTodayStr(),1);
+ }
+ delete mnReviewReveal[id];
+ if(typeof scheduleSRS==="function")scheduleSRS("mynote:"+id,srs.stage);
+ touchActivity();save();render();
+ toast(remember?"✅ 記得！下次重溫："+srs.due+"（"+MN_SRS_DAYS[srs.stage]+" 日後）":"🔁 唔緊要，明日再溫呢則，間隔重設做 1 日。");
+}
 function viewMyNotes(){
  mnHydrate(function(){if(route.zone==="mynotes"){mnRenderList();mnRefreshStorage()}});
  var items=mnItems();
  var oldCount=Object.keys(S.notes||{}).filter(function(k){return String(S.notes[k]||"").trim()}).length;
  var h='<section class="card"><h2>📝 我的筆記中心</h2>'
-  +'<p class="lead">打字、手寫（Apple Pencil／手指）、上載圖片、語音錄音，全部存喺呢部裝置，唔上傳伺服器。每個模塊、考點、題目、Case、Lab 都有「📝 加筆記」掣，筆記會自動連返出處，一撳跳返去。</p>'
+  +'<p class="lead">打字、手寫多頁（螢光筆／方格紙／相片標註）、上載圖片本機 OCR、廣東話語音轉文字同錄音，全部存喺呢部裝置，唔上傳伺服器。任何頁右下角「📝 快速記」一撳即記，自動連出處；每課行業 Case、模塊、考點、題目、Lab 都有加筆記掣。</p>'
   +'<div class="btnrow"><button class="btn primary bigbtn" onclick="openNoteEditor(null,\'text\',null)">✏️ 打字筆記</button>'
   +'<button class="btn bigbtn" onclick="openNoteEditor(null,\'hand\',null)">🖊️ 手寫筆記</button>'
   +'<button class="btn bigbtn" onclick="openNoteEditor(null,\'image\',null)">🖼️ 上載圖片</button>'
   +'<button class="btn bigbtn" onclick="openNoteEditor(null,\'voice\',null)">🎙️ 語音筆記</button></div>'
+  +mnReviewHTML()
   +'<div id="mnStorage" style="margin-top:14px">'+mnStorageHTML()+'</div>'
   +(oldCount?'<div class="callout blue">你之前喺模塊頁底寫咗 '+oldCount+' 格舊筆記。<button class="btn small" onclick="mnMigrateOld()">匯入嚟筆記中心（保留原文）</button></div>':"")
-  +'<label class="flabel" for="mnSearch">搜尋筆記（標題／正文／標籤／出處）</label>'
-  +'<input type="text" id="mnSearch" value="'+esc(mnQ)+'" placeholder="例：RODC、弱點、Mod 02" oninput="mnQ=this.value;mnRenderList()">'
+  +'<label class="flabel" for="mnSearch">全文搜尋（標題／正文／標籤／顏色／行業 Case／出處／OCR／整理重點）</label>'
+  +'<input type="text" id="mnSearch" value="'+esc(mnQ)+'" placeholder="例：RODC、酒店、弱點、Mod 02" oninput="mnQ=this.value;mnRenderList()">'
   +'<div class="tabs" role="tablist" aria-label="筆記篩選">'
-  +[["all","全部"],["pinned","📌 置頂"],["text","✏️ 打字"],["hand","🖊️ 手寫"],["image","🖼️ 圖片"],["voice","🎙️ 語音"]].map(function(f){
+  +[["all","全部"],["due","🧠 今日到期"],["pinned","📌 置頂"],["fav","⭐ 收藏"],["text","✏️ 打字"],["hand","🖊️ 手寫"],["image","🖼️ 圖片"],["voice","🎙️ 語音"]].map(function(f){
     return '<button class="tabbtn" aria-selected="'+(mnFilter===f[0])+'" onclick="mnSetFilter(\''+f[0]+'\')">'+f[1]+'</button>'}).join("")
-  +'</div><div id="mnTagRow">'+mnTagRowHTML()+'</div>'
+  +'</div>'
+  +'<label class="flabel" for="mnColorSel">顏色分類篩選</label>'
+  +'<select id="mnColorSel" onchange="mnColorFilter=this.value;mnRenderList()"><option value="all">全部顏色</option>'
+  +MN_COLORS.map(function(c){return '<option value="'+c[0]+'"'+(mnColorFilter===c[0]?" selected":"")+'>'+c[1]+'</option>'}).join("")+'</select>'
+  +'<div id="mnTagRow">'+mnTagRowHTML()+'</div>'
+  +'<div id="mnPracticeBox">'+mnPracticeHTML()+'</div>'
   +'<div id="mnList">'+mnListHTML()+'</div>'
-  +'<h3>備份、列印與重溫</h3>'
-  +'<div class="btnrow"><button class="btn" onclick="mnExportNotes()">⬇ 匯出筆記備份（文字＋圖片）</button>'
-  +'<label class="btn" for="mnImportFile" style="cursor:pointer">⬆ 匯入筆記備份</label>'
-  +'<input type="file" id="mnImportFile" accept="application/json,.json" style="display:none" onchange="mnImportNotes(this)">'
-  +'<button class="btn" onclick="mnBooklet()">🖨️ 下載列印筆記小冊（HTML）</button></div>'
-  +'<p><small>一般「匯出進度 JSON」亦會附筆記文字＋圖片（唔含 AI Key）；語音筆記只存裝置、唔入任何備份，換裝置前請留意。雲端同步／加密備份只含筆記文字，圖片請用上面筆記備份。小冊下載後用瀏覽器開啟再列印／存 PDF。</small></p>'
+  +mnWeak20HTML()
+  +'<h3>匯出、列印與備份（連圖片、剔除 AI Key）</h3>'
+  +'<label class="flabel" for="mnExportScope">匯出範圍</label>'
+  +'<select id="mnExportScope"><option value="filtered">目前搜尋／篩選結果</option><option value="all">全部筆記</option><option value="weak20">考前最弱 20 條精華包</option>'
+  +MODULES.map(function(m,i){return '<option value="mod'+i+'">逐課：'+m.code+' '+esc(m.title.split("、")[0])+'</option>'}).join("")+'</select>'
+  +'<div class="btnrow"><button class="btn" onclick="mnBooklet()">🖨️ 下載小冊（HTML，開啟後列印／存 PDF）</button>'
+  +'<button class="btn" onclick="mnExportAnki()">🃏 匯出 Anki（TSV）</button>'
+  +'<button class="btn" onclick="mnExportNotes()">⬇ 匯出筆記備份 JSON（文字＋圖片）</button>'
+  +'<label class="btn" for="mnImportFile" style="cursor:pointer">⬆ 匯入筆記備份（衝突會俾你揀版本）</label>'
+  +'<input type="file" id="mnImportFile" accept="application/json,.json" style="display:none" onchange="mnImportNotes(this)"></div>'
+  +'<p><small>小冊連圖片同多頁手寫，下載後用瀏覽器開啟再列印或存 PDF（平台內唔直接印）。Anki TSV 含標題／正文／整理重點／標籤／出處，圖片唔入 Anki 檔。一般「匯出進度 JSON」亦附筆記文字＋圖片；語音只存裝置、唔入任何備份；AI Key 永遠剔除。</small></p>'
   +'</section>';
  return h;
 }
@@ -9513,56 +10056,256 @@ function mnTagRowHTML(){
  return '<p>標籤篩選：'+keys.map(function(t){
   return '<button class="btn small" aria-pressed="'+(mnTag===t)+'" data-mn-tag="'+esc(t)+'" onclick="mnSetTag(this.getAttribute(\'data-mn-tag\'))">#'+esc(t)+'（'+tags[t]+'）</button>'}).join(" ")+'</p>';
 }
+function mnHaystack(n){
+ return (n.title+" "+n.body+" "+(n.tags||[]).join(" ")+" "+mnColorLabel(n.color)+" "
+  +(n.src?(n.src.label+" "+(n.src.kind||"")+" "+(n.src.ind||"")+" "+(n.src.mod!==undefined&&MODULES[n.src.mod]?MODULES[n.src.mod].code:"")):"")
+  +" "+(n.summary||"")+" "+(n.ocr?(n.ocr.text+" "+(n.ocr.terms||[]).map(function(t){return t.word}).join(" ")):"")).toLowerCase();
+}
 function mnFiltered(){
- var q=mnQ.trim().toLowerCase();
+ var q=mnQ.trim().toLowerCase(),today=mnTodayStr();
  return mnItems().filter(function(n){
   if(mnFilter==="pinned"&&!n.pinned)return false;
+  if(mnFilter==="fav"&&!n.fav)return false;
+  if(mnFilter==="due"&&mnEnsureSrs(n).due>today)return false;
   if(["text","hand","image","voice"].indexOf(mnFilter)>=0&&n.type!==mnFilter)return false;
+  if(mnColorFilter!=="all"&&n.color!==mnColorFilter)return false;
   if(mnTag&&(n.tags||[]).indexOf(mnTag)<0)return false;
-  if(q){
-   var hay=(n.title+" "+n.body+" "+(n.tags||[]).join(" ")+" "+(n.src?n.src.label:"")).toLowerCase();
-   if(hay.indexOf(q)<0)return false;
-  }
+  if(q&&mnHaystack(n).indexOf(q)<0)return false;
   return true;
  }).sort(function(a,b){
   if(!!a.pinned!==!!b.pinned)return a.pinned?-1:1;
+  if(!!a.fav!==!!b.fav)return a.fav?-1:1;
   return String(b.updated)<String(a.updated)?-1:1;
  });
 }
 function mnListHTML(){
  var list=mnFiltered(),total=mnItems().length;
- if(!total)return '<div class="callout">🌱 未有筆記。撳上面四個大掣開始，或者去任何模塊／題目／Case／Lab 撳「📝 加筆記」，出處會自動記低。</div>';
+ if(!total)return '<div class="callout">🌱 未有筆記。撳上面四個大掣、右下角「📝 快速記」，或者去任何模塊／行業 Case／題目／Lab 撳「📝 加筆記」，出處會自動記低。</div>';
  if(!list.length)return '<div class="callout">搵唔到符合筆記，試下清走搜尋或篩選。</div>';
- return '<p>顯示 '+list.length+' / '+total+' 則筆記（置頂優先、最新喺前）</p><div class="mn-grid">'
+ return '<p>顯示 '+list.length+' / '+total+' 則筆記（置頂、收藏優先，最新喺前）</p><div class="mn-grid">'
   +list.map(function(n){
-   var m=n.mediaId?MN_MEDIA[n.mediaId]:null;
+   var pageIds=(n.pageMediaIds&&n.pageMediaIds.length)?n.pageMediaIds:(n.mediaId?[n.mediaId]:[]);
    var media="";
-   if(n.mediaId&&!m)media='<div class="callout blue">媒體載入中…如一直載入唔到，可能係換裝置後未匯入筆記備份。</div>';
-   else if(m&&n.type==="voice")media='<audio controls preload="metadata" src="'+esc(m.dataUrl)+'" aria-label="語音筆記播放"></audio><p><small>🎙️ 語音只存裝置，唔入備份匯出。</small></p>';
-   else if(m)media='<img class="mn-img" src="'+esc(m.dataUrl)+'" alt="'+esc(n.title)+' 圖片（撳放大）" onclick="mnLightbox(\''+n.id+'\')"><p><small>撳圖片放大睇。</small></p>';
-   return '<article class="mn-card'+(n.pinned?" pinned":"")+'">'
-    +'<span class="tag blue">'+mnTypeLabel(n.type)+'</span>'+(n.pinned?'<span class="tag">📌 置頂</span>':"")
+   if(n.type==="voice"){
+    var vm=n.mediaId?MN_MEDIA[n.mediaId]:null;
+    media=vm?'<audio controls preload="metadata" src="'+esc(vm.dataUrl)+'" aria-label="語音筆記播放"></audio><p><small>🎙️ 語音只存裝置，唔入備份匯出。</small></p>'
+     :(n.mediaId?'<div class="callout blue">錄音載入中…如一直載入唔到，可能係換裝置後未匯入備份。</div>':"");
+   }else if(pageIds.length){
+    media=pageIds.map(function(mid,idx){
+     var m=MN_MEDIA[mid];
+     if(!m)return '<div class="callout blue">第 '+(idx+1)+' 頁媒體載入中…如一直載入唔到，可能係換裝置後未匯入筆記備份。</div>';
+     return '<img class="mn-img" src="'+esc(m.dataUrl)+'" alt="'+esc(n.title)+' 第 '+(idx+1)+' 頁（撳放大）" onclick="mnLightbox(\''+n.id+'\','+idx+')">'
+      +(pageIds.length>1?'<p><small>第 '+(idx+1)+' / '+pageIds.length+' 頁，撳圖片放大睇。</small></p>':'<p><small>撳圖片放大睇。</small></p>');
+    }).join("");
+   }
+   var srs=mnEnsureSrs(n);
+   var ocrHtml=(n.ocr&&n.ocr.terms&&n.ocr.terms.length)
+    ?'<p><strong>🔎 OCR 英文術語：</strong>'+n.ocr.terms.map(function(t){return '<span class="tag">'+esc(t.word)+(t.mean&&t.mod!=="OCR"?" = "+esc(t.mean):"")+'</span>'}).join(" ")+'</p>':"";
+   return '<article class="mn-card'+(n.pinned?" pinned":"")+'" data-color="'+esc(n.color||"none")+'">'
+    +'<span class="tag blue">'+mnTypeLabel(n.type)+'</span>'
+    +'<span class="tag"><span class="mn-dot" style="background:'+mnColorHex(n.color)+'"></span>'+esc(mnColorLabel(n.color))+'</span>'
+    +(n.pinned?'<span class="tag">📌 置頂</span>':"")+(n.fav?'<span class="tag">⭐ 收藏</span>':"")
     +(n.tags||[]).map(function(t){return '<span class="tag">#'+esc(t)+'</span>'}).join("")
     +'<h4>'+esc(n.title)+'</h4>'
-    +(n.body?'<p class="mn-body">'+esc(n.body)+'</p>':"")+media
-    +'<p><small>出處：'+esc(n.src&&n.src.label?n.src.label:"自由筆記")+'｜更新：'+esc(String(n.updated||"").slice(0,16).replace("T"," "))+'</small></p>'
+    +(n.summary?'<p><strong>🧠 重點整理：</strong></p><p class="mn-body">'+esc(n.summary)+'</p>':"")
+    +(n.body?'<p class="mn-body">'+esc(n.body)+'</p>':"")+ocrHtml+media
+    +'<p><small>出處：'+esc(n.src&&n.src.label?n.src.label:"自由筆記")
+    +(n.src&&n.src.ind?'｜行業：'+esc(n.src.ind):"")
+    +'｜更新：'+esc(String(n.updated||"").slice(0,16).replace("T"," "))
+    +'｜版本 v'+(n.rev||1)+'｜下次重溫：'+esc(srs.due)+'（第 '+(srs.stage+1)+' 段）</small></p>'
     +'<div class="btnrow">'
     +(n.src&&n.src.zone?'<button class="btn small" onclick="mnJump(\''+n.id+'\')">↩️ 跳返出處</button>':"")
     +'<button class="btn small" aria-pressed="'+!!n.pinned+'" onclick="mnTogglePin(\''+n.id+'\')">📌 '+(n.pinned?"取消置頂":"置頂")+'</button>'
+    +'<button class="btn small" aria-pressed="'+!!n.fav+'" onclick="mnToggleFav(\''+n.id+'\')">⭐ '+(n.fav?"取消收藏":"收藏")+'</button>'
     +'<button class="btn small" onclick="openNoteEditor(null,null,\''+n.id+'\')">✏️ 編輯</button>'
-    +'<button class="btn small" onclick="mnToCard(\''+n.id+'\')">🎧 轉翻卡＋間隔重溫</button>'
+    +'<button class="btn small" onclick="mnOrganize(\''+n.id+'\')">🧠 整理重點</button>'
+    +'<button class="btn small" onclick="mnMakeCards(\''+n.id+'\')">🎧 生成翻卡</button>'
+    +'<button class="btn small" onclick="mnMakePractice(\''+n.id+'\')">✏️ 生成練習</button>'
+    +(n.type==="image"||n.type==="hand"?'<button class="btn small" onclick="mnOcrNote(\''+n.id+'\')">🔎 OCR 英文術語</button>':"")
     +'<button class="btn small danger" onclick="mnDeleteNote(\''+n.id+'\')">🗑️ 刪除</button>'
-    +'</div></article>';
+    +'</div>'
+    +'<label class="flabel" for="mnColor-'+n.id+'">顏色分類</label>'
+    +'<select id="mnColor-'+n.id+'" onchange="mnSetNoteColor(\''+n.id+'\',this.value)">'
+    +MN_COLORS.map(function(c){return '<option value="'+c[0]+'"'+(n.color===c[0]?" selected":"")+'>'+c[1]+'</option>'}).join("")+'</select>'
+    +'</article>';
   }).join("")+'</div>';
 }
 function mnRenderList(){var el=$("mnList");if(el)el.innerHTML=mnListHTML();var tr=$("mnTagRow");if(tr)tr.innerHTML=mnTagRowHTML()}
 function mnById(id){return mnItems().filter(function(x){return x.id===id})[0]}
 function mnTogglePin(id){var n=mnById(id);if(!n)return;n.pinned=!n.pinned;n.updated=new Date().toISOString();save();mnRenderList();toast(n.pinned?"📌 已置頂："+n.title:"已取消置頂。")}
+function mnToggleFav(id){var n=mnById(id);if(!n)return;n.fav=!n.fav;n.updated=new Date().toISOString();n.rev=(n.rev||1)+1;save();mnRenderList();toast(n.fav?"⭐ 已收藏："+n.title:"已取消收藏。")}
+function mnSetNoteColor(id,color){
+ var n=mnById(id);if(!n)return;
+ n.color=color;n.updated=new Date().toISOString();n.rev=(n.rev||1)+1;save();mnRenderList();
+ toast("🎨 已改顏色分類："+mnColorLabel(color));
+}
+/* ---------- 整理重點：有 Key 用 AI（先預覽確認），無 Key 本機規則唔扮 AI ---------- */
+function mnLocalOrganize(n){
+ var text=[n.title,n.body,n.ocr?n.ocr.text:""].join("\n");
+ var lines=text.split(/\n|。|；|;/).map(function(x){return x.trim()}).filter(function(x){return x.length>=6});
+ var seen={},points=[];
+ lines.forEach(function(l){var k=l.slice(0,40);if(!seen[k]&&points.length<5){seen[k]=1;points.push(l.slice(0,120))}});
+ var terms=mnExtractTerms(text);
+ if(n.ocr&&n.ocr.terms)n.ocr.terms.forEach(function(t){
+  if(!terms.some(function(x){return x.word.toLowerCase()===t.word.toLowerCase()}))terms.push(t);
+ });
+ var summary="【本機規則整理，唔係 AI】\n"
+  +(points.length?points.map(function(x,i){return (i+1)+". "+x}).join("\n"):"（正文太短，未抽到重點；寫多兩句理解再整理。）")
+  +(terms.length?"\n英文術語："+terms.slice(0,10).map(function(t){return t.word+(t.mean&&t.mod!=="OCR"?" = "+t.mean:"")}).join("；"):"")
+  +"\n出處："+(n.src&&n.src.label?n.src.label:"自由筆記");
+ return{summary:summary,terms:terms};
+}
+function mnOrganize(id){
+ var n=mnById(id);if(!n)return;
+ var ag=(typeof AGENTS!=="undefined"?AGENTS.filter(Boolean)[0]:null);
+ if(!ag||!ag.base){
+  var local=mnLocalOrganize(n);
+  n.summary=local.summary;
+  if(local.terms.length)n.ocr={text:n.ocr?n.ocr.text:"",terms:local.terms,at:n.ocr?n.ocr.at:""};
+  n.updated=new Date().toISOString();n.rev=(n.rev||1)+1;save();mnRenderList();
+  toast("🧠 已用本機規則整理重點（無 AI Key，唔扮 AI）：抽重點句＋英文術語。");
+  return;
+ }
+ var isLocal=/localhost|127\.0\.0\.1/.test(ag.base);
+ var preview=(n.title+"\n"+(n.body||"")).slice(0,600);
+ mnConfirm("用你設定嘅 AI Agent 整理呢則筆記？\n\n將傳送以下筆記文字去 "+(isLocal?"本地 Agent（完全本機唔上傳）":"你揀嘅雲端 Agent（費用自付）")+"：\n"+preview+"\n\n唔傳 AI Key 以外嘅個人資料。唔想傳就取消，會改用本機規則整理。",function(){
+  toast("🤖 AI 整理中…");
+  callAgent(ag,"整理以下 AZ-802 溫習筆記，用繁體中文（香港用字）輸出：1) 三至五點重點摘要；2) 英文術語表（英文 = 中文意思）；3) 一條自測問題連答案。唔好捏造筆記無講嘅內容。\n標題："+n.title+"\n正文："+(n.body||"")+"\nOCR："+(n.ocr?n.ocr.text:""))
+  .then(function(txt){
+   n.summary="【AI 整理，未經官方核實，請對照 Microsoft Learn】\n"+txt;
+   var terms=mnExtractTerms(n.title+" "+n.body+" "+txt);
+   if(terms.length)n.ocr={text:n.ocr?n.ocr.text:"",terms:terms,at:n.ocr?n.ocr.at:""};
+   n.updated=new Date().toISOString();n.rev=(n.rev||1)+1;save();mnRenderList();
+   toast("🤖 AI 已整理重點並存入筆記，可再生成翻卡／練習。");
+  })
+  .catch(function(e){
+   var local=mnLocalOrganize(n);n.summary=local.summary;
+   n.updated=new Date().toISOString();n.rev=(n.rev||1)+1;save();mnRenderList();
+   toast("❌ AI 連線失敗（"+e.message+"），已降級本機規則整理，唔彈付費升級。");
+  });
+ });
+}
+function mnMakeCards(id){
+ var n=mnById(id);if(!n)return;
+ if(!n.summary){var local=mnLocalOrganize(n);n.summary=local.summary}
+ S.vocabBook=S.vocabBook||{};
+ var made=0;
+ var back=(n.summary||n.body||n.title);
+ S.vocabBook[n.title]={word:n.title,mean:back,tip:"出處："+(n.src?n.src.label:"自由筆記"),mod:"我的筆記",added:mnTodayStr()};
+ made++;
+ var terms=(n.ocr&&n.ocr.terms&&n.ocr.terms.length)?n.ocr.terms:mnExtractTerms(n.title+" "+n.body+" "+n.summary);
+ terms.slice(0,12).forEach(function(t){
+  if(t.mod==="OCR")return;
+  S.vocabBook[t.word]={word:t.word,mean:t.mean,tip:t.tip||("筆記："+n.title),mod:t.mod||"我的筆記",added:mnTodayStr()};
+  made++;
+ });
+ scheduleSRS("mynote:"+id,mnEnsureSrs(n).stage);
+ touchActivity();save();mnRenderList();
+ toast("🎧 已生成 "+made+" 張翻卡（筆記重點＋英文術語），入間隔重溫。去翻卡頁溫。");
+}
+function mnMakePractice(id){
+ var n=mnById(id);if(!n)return;
+ var terms=((n.ocr&&n.ocr.terms&&n.ocr.terms.length)?n.ocr.terms:mnExtractTerms(n.title+" "+n.body+" "+(n.summary||"")))
+  .filter(function(t){return t.mod!=="OCR"&&t.mean});
+ if(!terms.length){
+  toast("⚠️ 呢則筆記未抽到已知英文術語，未能生成練習。先撳「整理重點」或 OCR，或者去本課題庫練習。");
+  return;
+ }
+ var pool=[];
+ if(typeof VOCAB_DICT!=="undefined")Object.keys(VOCAB_DICT).forEach(function(k){pool.push(VOCAB_DICT[k])});
+ var qs=terms.slice(0,3).map(function(t,qi){
+  var distractors=pool.filter(function(x){return x.word.toLowerCase()!==t.word.toLowerCase()})
+   .sort(function(){return Math.random()-0.5}).slice(0,3).map(function(x){return x.mean});
+  var opts=distractors.concat([t.mean]).sort(function(){return Math.random()-0.5});
+  return{q:"英文術語「"+t.word+"」中文意思係？（出自筆記："+n.title+"）",opts:opts,ans:opts.indexOf(t.mean),
+   exp:t.word+" = "+t.mean+(t.tip?"。認樣提示："+t.tip:"")};
+ });
+ mnPractice={noteId:id,title:n.title,qs:qs,picked:{}};
+ render();
+ var box=$("mnPracticeBox");if(box)box.scrollIntoView({behavior:"smooth",block:"start"});
+ toast("✏️ 已由筆記生成 "+qs.length+" 條練習題，喺筆記清單上面作答。");
+}
+function mnPracticeHTML(){
+ if(!mnPractice)return "";
+ var h='<div class="callout blue"><h3 style="margin-top:0">✏️ 筆記生成練習：'+esc(mnPractice.title)+'</h3>';
+ mnPractice.qs.forEach(function(q,qi){
+  var picked=mnPractice.picked[qi];
+  h+='<p><strong>第 '+(qi+1)+' 題：</strong>'+esc(q.q)+'</p>';
+  q.opts.forEach(function(o,oi){
+   var cls="opt"+(picked!==undefined?(oi===q.ans?" right":(picked===oi?" wrong":"")):"");
+   h+='<button type="button" class="'+cls+'" onclick="mnPracticePick('+qi+','+oi+')"><span class="mark">'+String.fromCharCode(65+oi)+'</span><span>'+esc(o)+'</span></button>';
+  });
+  if(picked!==undefined)h+='<div class="explain show"><p>'+(picked===q.ans?"✅ 答啱。":"❌ 未啱。")+esc(q.exp)+'</p></div>';
+ });
+ h+='<div class="btnrow"><button class="btn" onclick="mnPractice=null;render()">關閉練習</button></div></div>';
+ return h;
+}
+function mnPracticePick(qi,oi){
+ if(!mnPractice)return;
+ mnPractice.picked[qi]=oi;touchActivity();render();
+ var box=$("mnPracticeBox");if(box)box.scrollIntoView({block:"start"});
+}
+/* ---------- 考前最弱 20 條精華包 ---------- */
+function mnWeakScore(n){
+ var score=0,srs=mnEnsureSrs(n);
+ if(n.color==="red")score+=40;else if(n.color==="yellow")score+=20;else if(n.color==="green")score-=20;
+ if(n.pinned)score+=10;if(n.fav)score+=8;
+ score+=(srs.forget||0)*15-(srs.remember||0)*4;
+ if(srs.due<=mnTodayStr())score+=12;
+ if((n.tags||[]).some(function(t){return /弱點|錯|必睇|考前/.test(t)}))score+=18;
+ if(n.src&&n.src.mod!==undefined&&MODULES[n.src.mod]){
+  var m=MODULES[n.src.mod],best=S.quizBest[m.id];
+  if(best===undefined)score+=12;else score+=Math.max(0,80-best)/2;
+  score+=S.wrong.filter(function(w){return w.modId===m.id}).length*4;
+ }
+ return score;
+}
+function mnWeak20(){
+ var notes=mnItems().slice().sort(function(a,b){return mnWeakScore(b)-mnWeakScore(a)}).slice(0,20)
+  .map(function(n){return{kind:"note",note:n,score:mnWeakScore(n)}});
+ if(notes.length>=20)return notes;
+ /* 筆記唔夠 20 則，用最弱模塊考點補充，清楚標示 */
+ var weakMods=MODULES.map(function(m,i){
+  var best=S.quizBest[m.id];
+  var risk=(best===undefined?40:Math.max(0,80-best))+S.wrong.filter(function(w){return w.modId===m.id}).length*6+(S.done[m.id]?0:10);
+  return{i:i,m:m,risk:risk};
+ }).sort(function(a,b){return b.risk-a.risk});
+ var out=notes.slice(),ci=0;
+ while(out.length<20&&weakMods.length){
+  var wm=weakMods[ci%weakMods.length];
+  var concept=wm.m.concepts[Math.floor(ci/weakMods.length)%wm.m.concepts.length];
+  out.push({kind:"concept",mod:wm.i,concept:concept,score:wm.risk});
+  ci++;if(ci>60)break;
+ }
+ return out.slice(0,20);
+}
+function mnWeak20HTML(){
+ var pack=mnWeak20();
+ if(!pack.length)return "";
+ var noteCount=pack.filter(function(x){return x.kind==="note"}).length;
+ var h='<h3>🎯 考前最弱 20 條精華包</h3>'
+  +'<p>按顏色弱點、唔記得次數、到期、標籤同模塊弱點自動排序：'+noteCount+' 則你嘅筆記'
+  +(noteCount<20?"，唔夠 20 則用最弱模塊考點補充（已標示）":"")+'。匯出範圍揀「考前最弱 20 條」可下載小冊／Anki。</p>'
+  +'<div class="btnrow"><button class="btn" aria-expanded="'+mnWeakOpen+'" onclick="mnWeakOpen=!mnWeakOpen;render()">'+(mnWeakOpen?"收起精華包":"👀 睇最弱 20 條")+'</button></div>';
+ if(mnWeakOpen){
+  h+='<ol>'+pack.map(function(x){
+   if(x.kind==="note"){
+    var n=x.note;
+    return '<li><strong>'+esc(n.title)+'</strong> <span class="tag">'+esc(mnColorLabel(n.color))+'</span>'
+     +'<br><small>出處：'+esc(n.src&&n.src.label?n.src.label:"自由筆記")+'｜唔記得 '+(mnEnsureSrs(n).forget||0)+' 次｜下次重溫 '+esc(mnEnsureSrs(n).due)+'</small>'
+     +(n.summary?'<p class="mn-body">'+esc(n.summary)+'</p>':(n.body?'<p class="mn-body">'+esc(n.body.slice(0,240))+'</p>':""))+'</li>';
+   }
+   return '<li><strong>補充考點（'+MODULES[x.mod].code+'）：'+esc(x.concept[0])+'</strong>'
+    +'<p>'+esc(x.concept[1])+'</p><p><span class="tag">🎯 題眼：'+esc(x.concept[2])+'</span></p></li>';
+  }).join("")+'</ol>';
+ }
+ return h;
+}
 function mnDeleteNote(id){
  var n=mnById(id);if(!n)return;
  mnConfirm("確定刪除筆記「"+n.title+"」？"+(n.mediaId?"連同圖片／錄音一齊刪，":"")+"刪咗唔能夠復原（除非你有備份）。",function(){
   S.myNotes.items=mnItems().filter(function(x){return x.id!==id});
-  if(n.mediaId)mnMediaDelete(n.mediaId);
+  (n.pageMediaIds&&n.pageMediaIds.length?n.pageMediaIds:(n.mediaId?[n.mediaId]:[])).forEach(function(mid){mnMediaDelete(mid)});
   save();mnRenderList();mnRefreshStorage();toast("🗑️ 已刪除筆記："+n.title);
  });
 }
@@ -9581,16 +10324,19 @@ function mnToCard(id){
  toast("✅ 已轉翻卡並入 1/3/7/14/30 日間隔重溫："+n.title);
 }
 var mnZoom=1;
-function mnLightbox(id){
- var n=mnById(id);if(!n||!n.mediaId||!MN_MEDIA[n.mediaId])return;
+function mnLightbox(id,pageIdx){
+ var n=mnById(id);if(!n)return;
+ var ids=(n.pageMediaIds&&n.pageMediaIds.length)?n.pageMediaIds:(n.mediaId?[n.mediaId]:[]);
+ var mid=ids[pageIdx||0]||ids[0];
+ if(!mid||!MN_MEDIA[mid])return;
  mnZoom=1;
  var old=$("mnLightbox");if(old)old.remove();
  var d=document.createElement("div");d.className="mn-lightbox";d.id="mnLightbox";d.setAttribute("role","dialog");d.setAttribute("aria-label","圖片放大");
  d.innerHTML='<div class="btnrow"><button class="btn bigbtn" onclick="mnZoomImg(0.25)">＋ 放大</button>'
   +'<button class="btn bigbtn" onclick="mnZoomImg(-0.25)">－ 縮細</button>'
   +'<button class="btn primary bigbtn" onclick="document.getElementById(\'mnLightbox\').remove()">✕ 關閉</button></div>'
-  +'<img id="mnLightImg" src="'+esc(MN_MEDIA[n.mediaId].dataUrl)+'" alt="'+esc(n.title)+'">'
-  +'<p style="color:#fff"><strong>'+esc(n.title)+'</strong>'+(n.body?"<br>"+esc(n.body):"")+'</p>';
+  +'<img id="mnLightImg" src="'+esc(MN_MEDIA[mid].dataUrl)+'" alt="'+esc(n.title)+'">'
+  +'<p style="color:#fff"><strong>'+esc(n.title)+(ids.length>1?"（第 "+((pageIdx||0)+1)+" / "+ids.length+" 頁）":"")+'</strong>'+(n.body?"<br>"+esc(n.body):"")+'</p>';
  document.body.appendChild(d);
 }
 function mnZoomImg(d){
@@ -9635,26 +10381,78 @@ function mnRefreshStorage(){
  }
 }
 /* ---------- 匯出／匯入／小冊 ---------- */
-function mnNotesWithMedia(cb){
+function mnNotesWithMedia(cb,onlyIds){
  mnHydrate(function(){
   var items=JSON.parse(JSON.stringify(mnItems()));
+  if(onlyIds)items=items.filter(function(n){return onlyIds.indexOf(n.id)>=0});
   var voiceCount=0;
   items.forEach(function(n){
-   if(n.type==="voice"){voiceCount++;delete n.mediaId;n.voiceOmitted=true;return}
+   if(n.type==="voice"){voiceCount++;delete n.mediaId;n.pageMediaIds=[];n.voiceOmitted=true;return}
+   var ids=(n.pageMediaIds&&n.pageMediaIds.length)?n.pageMediaIds:(n.mediaId?[n.mediaId]:[]);
+   n.pageMediaData=ids.map(function(mid){return MN_MEDIA[mid]?MN_MEDIA[mid].dataUrl:""});
    if(n.mediaId&&MN_MEDIA[n.mediaId])n.mediaData=MN_MEDIA[n.mediaId].dataUrl;
   });
   cb(items,voiceCount);
  });
 }
+function mnExportScope(){
+ var sel=$("mnExportScope");
+ return sel?sel.value:"filtered";
+}
+function mnExportList(){
+ var scope=mnExportScope();
+ if(scope==="all")return{label:"全部筆記",notes:mnItems().slice(),concepts:[]};
+ if(scope==="weak20"){
+  var pack=mnWeak20();
+  return{label:"考前最弱 20 條精華包",
+   notes:pack.filter(function(x){return x.kind==="note"}).map(function(x){return x.note}),
+   concepts:pack.filter(function(x){return x.kind==="concept"})};
+ }
+ if(scope.indexOf("mod")===0){
+  var mi=parseInt(scope.slice(3),10);
+  return{label:MODULES[mi].code+" 逐課筆記",
+   notes:mnItems().filter(function(n){return n.src&&n.src.mod===mi}),concepts:[]};
+ }
+ return{label:"目前搜尋／篩選結果",notes:mnFiltered(),concepts:[]};
+}
 function mnExportNotes(){
  mnNotesWithMedia(function(items,voiceCount){
   var payload={format:"az802-mynotes-v1",app:"Microsoft AZ-802 互動教學平台",
    exportedAt:new Date().toISOString(),items:items,
-   note:"My notes backup: text + images. Voice notes omitted (device only). No AI keys."};
+   note:"My notes backup: text + images (incl. multi-page handwriting). Voice notes omitted (device only). No AI keys."};
   downloadBlob(new Blob([JSON.stringify(payload,null,2)],{type:"application/json"}),
    "az802-mynotes-"+new Date().toISOString().slice(0,10)+".json");
-  toast("⬇ 筆記備份已匯出（"+items.length+" 則，含圖片"+(voiceCount?"；"+voiceCount+" 則語音按設計唔入備份":"")+"，唔含 AI Key）。");
+  toast("⬇ 筆記備份已匯出（"+items.length+" 則，含圖片同多頁手寫"+(voiceCount?"；"+voiceCount+" 則語音按設計唔入備份":"")+"，唔含 AI Key）。");
  });
+}
+function mnExportAnki(){
+ var ex=mnExportList();
+ if(!ex.notes.length&&!ex.concepts.length){toast("⚠️ 呢個範圍未有筆記，未能匯出 Anki。");return}
+ function clean(t){return String(t||"").replace(/\t/g," ").replace(/\r?\n/g,"<br>")}
+ var lines=["#separator:tab","#html:true","#columns:Front\tBack\tTags"];
+ ex.notes.forEach(function(n){
+  var back=[n.summary,n.body,
+   n.ocr&&n.ocr.terms&&n.ocr.terms.length?"OCR 英文術語："+n.ocr.terms.map(function(t){return t.word+(t.mean&&t.mod!=="OCR"?" = "+t.mean:"")}).join("；"):"",
+   "出處："+(n.src&&n.src.label?n.src.label:"自由筆記")+(n.src&&n.src.ind?"｜行業："+n.src.ind:""),
+   "顏色分類："+mnColorLabel(n.color)].filter(Boolean).join("\n");
+  var tags=(n.tags||[]).concat([n.color!=="none"?mnColorLabel(n.color).replace(/^[^\s]+\s/,""):"",n.src&&n.src.mod!==undefined&&MODULES[n.src.mod]?MODULES[n.src.mod].code.replace(" ",""):""])
+   .filter(Boolean).join(" ").replace(/\s+/g," ");
+  lines.push(clean(n.title)+"\t"+clean(back)+"\t"+clean(tags));
+  ((n.ocr&&n.ocr.terms)||[]).filter(function(t){return t.mod!=="OCR"}).forEach(function(t){
+   lines.push(clean(t.word)+"\t"+clean(t.mean+(t.tip?"<br>"+t.tip:""))+"\t"+clean(tags+" 英文術語"));
+  });
+ });
+ ex.concepts.forEach(function(x){
+  lines.push(clean(MODULES[x.mod].code+" 補充考點："+x.concept[0])+"\t"+clean(x.concept[1]+"<br>題眼："+x.concept[2])+"\t"+MODULES[x.mod].code.replace(" ","")+" 最弱20");
+ });
+ downloadBlob(new Blob(["\ufeff"+lines.join("\n")],{type:"text/plain;charset=utf-8"}),
+  "az802-anki-"+new Date().toISOString().slice(0,10)+".tsv");
+ toast("🃏 Anki TSV 已匯出（"+ex.label+"，"+(lines.length-3)+" 張卡，含標籤同出處，唔含 AI Key；圖片唔入 Anki 檔）。");
+}
+/* ---------- 同步衝突：匯入同 id 內容唔同，俾用戶逐則揀版本 ---------- */
+var mnImportPending=null;
+function mnNoteFingerprint(n){
+ return [n.title,n.body,(n.tags||[]).join(","),n.color,n.pinned,n.fav,n.summary||""].join("|");
 }
 function mnImportNotes(input){
  var file=input.files&&input.files[0];input.value="";if(!file)return;
@@ -9664,48 +10462,127 @@ function mnImportNotes(input){
    var obj=JSON.parse(r.result);
    var items=obj&&obj.format==="az802-mynotes-v1"&&Array.isArray(obj.items)?obj.items:null;
    if(!items){toast("⚠️ 呢個檔案唔係有效嘅筆記備份，請用「匯出筆記備份」產生嘅 JSON。");return}
-   var added=0,updated=0,pending=[],rejectedMedia=0;
+   var added=[],conflicts=[],same=0;
    items.forEach(function(inc){
     if(!inc||!inc.id||!inc.title)return;
     var cur=mnById(inc.id);
-    var mediaData=inc.mediaData;delete inc.mediaData;delete inc.voiceOmitted;
-    if(!cur){mnItems().push(inc);added++;cur=inc}
-    else if(String(inc.updated||"")>String(cur.updated||"")){
-     Object.keys(inc).forEach(function(k){cur[k]=inc[k]});updated++;
-    }
-    if(mediaData&&cur.mediaId&&mnValidMedia(mediaData,cur.type))pending.push([cur.mediaId,mediaData,cur.type]);
-    else if(mediaData)rejectedMedia++;
+    if(!cur)added.push(inc);
+    else if(mnNoteFingerprint(cur)===mnNoteFingerprint(inc))same++;
+    else conflicts.push({id:inc.id,cur:JSON.parse(JSON.stringify(cur)),inc:inc,
+     choice:String(inc.updated||"")>String(cur.updated||"")?"incoming":"local"});
    });
-   pending.forEach(function(p){mnMediaPut(p[0],p[1],p[2])});
-   save();render();
-   toast("✅ 筆記備份已匯入：新增 "+added+" 則、更新 "+updated+" 則（圖片已存入裝置）"+(rejectedMedia?"；⚠️ 已拒絕 "+rejectedMedia+" 個格式唔合格嘅媒體":"")+"。");
+   if(conflicts.length){
+    mnImportPending={added:added,conflicts:conflicts,same:same};
+    mnShowImportConflicts();
+    toast("⚠️ 發現 "+conflicts.length+" 則筆記同步衝突，請逐則揀保留邊個版本（未揀之前唔會覆蓋）。");
+   }else{
+    mnApplyImport(added,[],same);
+   }
   }catch(e){toast("⚠️ 匯入失敗：檔案唔係有效 JSON。")}
  };
  r.readAsText(file);
 }
+function mnShowImportConflicts(){
+ var old=$("mnConflictBox");if(old)old.remove();
+ var d=document.createElement("div");d.className="mn-overlay";d.id="mnConflictBox";
+ d.setAttribute("role","dialog");d.setAttribute("aria-label","筆記同步衝突，揀版本");
+ var h='<div class="mn-sheet"><h3>⚠️ 筆記同步衝突：逐則揀版本</h3>'
+  +'<p>匯入檔有 '+mnImportPending.conflicts.length+' 則筆記同呢部裝置內容唔同，另外新增 '+mnImportPending.added.length+' 則、相同 '+mnImportPending.same+' 則。預設已揀較新版本，你可以逐則改；撳「套用」先會寫入，唔會靜靜覆蓋。</p>';
+ mnImportPending.conflicts.forEach(function(c,idx){
+  function ver(label,n,choice){
+   return '<div class="mini"><h4>'+label+'</h4><p><strong>'+esc(n.title)+'</strong></p>'
+    +'<p class="mn-body">'+esc(String(n.body||"").slice(0,240)||"（無正文）")+'</p>'
+    +'<p><small>更新：'+esc(String(n.updated||"").slice(0,16).replace("T"," "))+'｜版本 v'+(n.rev||1)+'｜'+esc(mnColorLabel(n.color))+'</small></p>'
+    +'<button type="button" class="btn '+(c.choice===choice?"primary":"")+'" aria-pressed="'+(c.choice===choice)+'" onclick="mnImportChoice('+idx+',\''+choice+'\')">'+(c.choice===choice?"✅ 用呢個版本":"用呢個版本")+'</button></div>';
+  }
+  h+='<div class="mn-conflict"><h4>衝突 '+(idx+1)+'：'+esc(c.cur.title)+'</h4><div class="grid">'
+   +ver("📱 呢部裝置版本",c.cur,"local")+ver("⬇ 匯入版本",c.inc,"incoming")+'</div></div>';
+ });
+ h+='<div class="btnrow"><button type="button" class="btn primary bigbtn" onclick="mnApplyImportPending()">✅ 套用我揀嘅版本</button>'
+  +'<button type="button" class="btn bigbtn" onclick="mnCancelImport()">取消匯入（保留現有）</button></div></div>';
+ d.innerHTML=h;document.body.appendChild(d);
+}
+function mnImportChoice(idx,choice){
+ if(!mnImportPending||!mnImportPending.conflicts[idx])return;
+ mnImportPending.conflicts[idx].choice=choice;mnShowImportConflicts();
+}
+function mnCancelImport(){
+ mnImportPending=null;
+ var d=$("mnConflictBox");if(d)d.remove();
+ toast("已取消匯入，現有筆記無任何改動。");
+}
+function mnApplyImportPending(){
+ if(!mnImportPending)return;
+ var p=mnImportPending;mnImportPending=null;
+ var d=$("mnConflictBox");if(d)d.remove();
+ mnApplyImport(p.added,p.conflicts,p.same);
+}
+function mnApplyImport(added,conflicts,same){
+ var pending=[],rejectedMedia=0,updated=0,kept=0;
+ function queueMedia(note,inc){
+  var ids=(note.pageMediaIds&&note.pageMediaIds.length)?note.pageMediaIds:(note.mediaId?[note.mediaId]:[]);
+  var datas=Array.isArray(inc.pageMediaData)?inc.pageMediaData:(inc.mediaData?[inc.mediaData]:[]);
+  datas.forEach(function(dataUrl,idx){
+   if(!dataUrl)return;
+   if(ids[idx]&&mnValidMedia(dataUrl,note.type))pending.push([ids[idx],dataUrl,note.type]);
+   else rejectedMedia++;
+  });
+ }
+ added.forEach(function(inc){
+  var mediaData=inc.mediaData,pageData=inc.pageMediaData;
+  delete inc.mediaData;delete inc.pageMediaData;delete inc.voiceOmitted;
+  mnItems().push(inc);
+  queueMedia(inc,{mediaData:mediaData,pageMediaData:pageData});
+ });
+ conflicts.forEach(function(c){
+  if(c.choice!=="incoming"){kept++;return}
+  var cur=mnById(c.id);if(!cur)return;
+  var inc=c.inc,mediaData=inc.mediaData,pageData=inc.pageMediaData;
+  delete inc.mediaData;delete inc.pageMediaData;delete inc.voiceOmitted;
+  Object.keys(inc).forEach(function(k){cur[k]=inc[k]});
+  updated++;
+  queueMedia(cur,{mediaData:mediaData,pageMediaData:pageData});
+ });
+ pending.forEach(function(p){mnMediaPut(p[0],p[1],p[2])});
+ mnState();save();render();
+ toast("✅ 筆記匯入完成：新增 "+added.length+" 則、更新 "+updated+" 則、保留本機 "+kept+" 則、相同 "+same+" 則（圖片已存入裝置）"
+  +(rejectedMedia?"；⚠️ 已拒絕 "+rejectedMedia+" 個格式唔合格嘅媒體":"")+"。");
+}
 function mnBooklet(){
  mnHydrate(function(){
-  var list=mnFiltered().length?mnFiltered():mnItems();
-  if(!list.length){toast("未有筆記，未能產生小冊。");return}
-  var body=list.map(function(n){
-   var m=n.mediaId?MN_MEDIA[n.mediaId]:null;
-   return '<article><h2>'+(n.pinned?"📌 ":"")+esc(n.title)+'</h2>'
-    +'<p class="meta">'+mnTypeLabel(n.type)+'｜出處：'+esc(n.src?n.src.label:"自由筆記")
+  var ex=mnExportList();
+  if(!ex.notes.length&&!ex.concepts.length){toast("⚠️ 呢個範圍未有筆記，未能產生小冊。揀全部或逐課再試。");return}
+  var body=ex.notes.map(function(n){
+   var ids=(n.pageMediaIds&&n.pageMediaIds.length)?n.pageMediaIds:(n.mediaId?[n.mediaId]:[]);
+   var imgs=n.type==="voice"?"":ids.map(function(mid,idx){
+    var m=MN_MEDIA[mid];
+    return m?'<img src="'+esc(m.dataUrl)+'" alt="'+esc(n.title)+' 第 '+(idx+1)+' 頁">':"";
+   }).join("");
+   return '<article><h2>'+(n.pinned?"📌 ":"")+(n.fav?"⭐ ":"")+esc(n.title)+'</h2>'
+    +'<p class="meta">'+mnTypeLabel(n.type)+'｜'+esc(mnColorLabel(n.color))
+    +'｜出處：'+esc(n.src&&n.src.label?n.src.label:"自由筆記")
+    +(n.src&&n.src.ind?'｜行業：'+esc(n.src.ind):"")
     +'｜標籤：'+esc((n.tags||[]).join(", "))+'｜更新：'+esc(String(n.updated||"").slice(0,10))+'</p>'
+    +(n.summary?'<h3>重點整理</h3><p style="white-space:pre-wrap">'+esc(n.summary)+'</p>':"")
     +(n.body?'<p style="white-space:pre-wrap">'+esc(n.body)+'</p>':"")
-    +(m&&n.type!=="voice"?'<img src="'+esc(m.dataUrl)+'" alt="'+esc(n.title)+'">':"")
+    +(n.ocr&&n.ocr.terms&&n.ocr.terms.length?'<p>OCR 英文術語：'+esc(n.ocr.terms.map(function(t){return t.word+(t.mean&&t.mod!=="OCR"?" = "+t.mean:"")}).join("；"))+'</p>':"")
+    +imgs
     +(n.type==="voice"?'<p>🎙️ 語音筆記（只存裝置，唔入小冊／備份）</p>':"")
     +'</article>';
+  }).join("")
+  +ex.concepts.map(function(x){
+   return '<article><h2>補充考點（'+MODULES[x.mod].code+'）：'+esc(x.concept[0])+'</h2>'
+    +'<p>'+esc(x.concept[1])+'</p><p>題眼：'+esc(x.concept[2])+'</p></article>';
   }).join("");
   var html='<!doctype html><html lang="zh-Hant-HK"><head><meta charset="utf-8">'
    +'<title>AZ-802 我的筆記小冊</title><style>body{font-family:"PingFang HK","Microsoft JhengHei",sans-serif;max-width:820px;margin:24px auto;padding:0 18px;line-height:1.7;color:#10233c}'
    +'article{border-bottom:2px solid #cfdce9;padding:18px 0;page-break-inside:avoid}img{max-width:100%;height:auto}.meta{color:#52667d}'
    +'@media print{body{margin:0}}</style></head><body><h1>📝 AZ-802 我的筆記小冊</h1>'
-   +'<p>產生日期：'+new Date().toISOString().slice(0,10)+'｜共 '+list.length+' 則（跟目前搜尋／篩選）</p>'
+   +'<p>產生日期：'+new Date().toISOString().slice(0,10)+'｜範圍：'+esc(ex.label)+'｜共 '+(ex.notes.length+ex.concepts.length)+' 條（連圖片，唔含 AI Key）</p>'
    +body+'</body></html>';
   downloadBlob(new Blob([html],{type:"text/html;charset=utf-8"}),
    "az802-mynotes-booklet-"+new Date().toISOString().slice(0,10)+".html");
-  toast("🖨️ 筆記小冊已下載，用瀏覽器開啟後列印或存 PDF。");
+  toast("🖨️ 筆記小冊已下載（"+ex.label+"，連圖片），用瀏覽器開啟後列印或存 PDF。");
  });
 }
 /* 一般備份附圖片：exportJSON／雲端下載改用呢個（語音唔入，AI Key 永遠唔入） */
@@ -9720,6 +10597,13 @@ function mnBackupEnvelopeWithMedia(cb){
 function mnAbsorbImportedMedia(){
  var items=mnItems(),changed=false;
  items.forEach(function(n){
+  var ids=(n.pageMediaIds&&n.pageMediaIds.length)?n.pageMediaIds:(n.mediaId?[n.mediaId]:[]);
+  if(Array.isArray(n.pageMediaData)){
+   n.pageMediaData.forEach(function(dataUrl,idx){
+    if(dataUrl&&ids[idx]&&mnValidMedia(dataUrl,n.type))mnMediaPut(ids[idx],dataUrl,n.type);
+   });
+   delete n.pageMediaData;changed=true;
+  }
   if(n.mediaData&&n.mediaId){mnMediaPut(n.mediaId,n.mediaData,n.type);delete n.mediaData;changed=true}
   else if(n.mediaData){delete n.mediaData;changed=true}
   if(n.voiceOmitted)delete n.voiceOmitted;
