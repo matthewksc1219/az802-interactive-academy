@@ -3,7 +3,7 @@
 import hashlib, json, pathlib, subprocess, sys, zipfile, datetime
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-VERSION = "1.4.5"
+VERSION = "1.4.6"
 NAME = f"az802-interactive-academy-v{VERSION}"
 
 def main():

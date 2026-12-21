@@ -1225,24 +1225,52 @@ function viewA2(){
   +'<tr><td>服務起唔到</td><td><code>Get-WinEvent -LogName System -MaxEvents 20</code></td><td>最近錯誤事件</td></tr></table></div></section>';
 }
 var RESLIB=[
-{cat:"官方 Microsoft Learn",name:"Exam AZ-802 官方主頁與 Exam Sandbox",url:"https://learn.microsoft.com/en-us/credentials/certifications/exams/az-802/",mods:"全部",price:"免費",lang:"英文",time:"15 分鐘熟悉介面",verified:"2026-12-19",reason:"報考資訊與考試介面沙盒，考前必去一次。"},
-{cat:"官方 Microsoft Learn",name:"AZ-802 Study Guide（官方考綱）",url:"https://learn.microsoft.com/en-us/credentials/certifications/resources/study-guides/az-802",mods:"全部",price:"免費",lang:"英文",time:"30 分鐘逐項對照",verified:"2026-12-19",reason:"覆蓋地圖同溫習範圍以此為準，唔估考點。"},
-{cat:"官方 Microsoft Learn",name:"Microsoft 官方免費 Practice Assessment",url:"https://learn.microsoft.com/en-us/credentials/certifications/practice-assessments-for-microsoft-certifications",mods:"全部",price:"免費",lang:"英文",time:"約 45 分鐘",verified:"2026-12-19",reason:"官方免費練習測驗，考前感受真題型同難度。"},
-{cat:"已購 Udemy 課程",name:"Administering Windows Server Hybrid Core Infrastructure",url:"https://www.udemy.com/course/az-800-course-administering-windows-server-hybrid-core-inf/",mods:"Mod 01–10 對應章節見各模塊 Tab 2",price:"已購",lang:"英文",time:"按章節分段",verified:"2026-12-19",reason:"主線影片課程，概念 1.25x、實機 1.0x 跟打。"},
-{cat:"YouTube 名師",name:"John Savill's Technical Training（搜尋關鍵字）",kw:"John Savill AZ-800 Windows Server hybrid",mods:"Mod 01–10",price:"免費",lang:"英文",time:"每片 10–30 分鐘",verified:"2026-12-19",reason:"概念講解清晰，卡關時按模塊關鍵字搜尋。"},
-{cat:"YouTube 名師",name:"Cyber Simon（搜尋關鍵字）",kw:"Cyber Simon Windows Server Active Directory",mods:"Mod 02–05 為主",price:"免費",lang:"英文",time:"每片 10–20 分鐘",verified:"2026-12-19",reason:"AD/GPO 實操向，適合 Lab 跟打前預習。"},
-{cat:"免費 Lab / 沙盒",name:"Microsoft Learn Interactive Sandbox 實驗",url:"https://learn.microsoft.com/en-us/credentials/certifications/resources/study-guides/az-802",mods:"各模塊 Tab 2 列明實驗名",price:"免費",lang:"英文",time:"每實驗 20–45 分鐘",verified:"2026-12-19",reason:"Intel MacBook 唔使裝大型 VM，瀏覽器即做 Lab。"},
-{cat:"PowerShell 官方文件",name:"PowerShell 指令官方文件（經 Microsoft Learn 搜尋）",kw:"site:learn.microsoft.com PowerShell Get-ADUser",mods:"Mod 01–10",price:"免費",lang:"英文",time:"查閱式",verified:"2026-12-19",reason:"cmdlet 參數以官方文件為準，配合練習場速查表。"},
-{cat:"社群高質筆記",name:"社群筆記收錄原則（待核實先加入）",kw:"AZ-802 study notes Windows Server hybrid",mods:"全部",price:"免費",lang:"英文/中文",time:"查閱式",verified:"2026-12-19",reason:"只收官方或可信免費資源；嚴禁考試題庫洩漏、盜版課程同未授權內容，新資源核實後先加入同一結構。"}];
+{id:"reslib-0",cat:"官方 Microsoft Learn",name:"Exam AZ-802 官方主頁與 Exam Sandbox",url:"https://learn.microsoft.com/en-us/credentials/certifications/exams/az-802/",mods:"全部",price:"免費",lang:"英文",time:"15 分鐘熟悉介面",verified:"2026-12-21",reason:"報考資訊與考試介面沙盒，考前必去一次。"},
+{id:"reslib-1",cat:"官方 Microsoft Learn",name:"AZ-802 Study Guide（官方考綱）",url:"https://learn.microsoft.com/en-us/credentials/certifications/resources/study-guides/az-802",mods:"全部",price:"免費",lang:"英文",time:"30 分鐘逐項對照",verified:"2026-12-21",reason:"覆蓋地圖同溫習範圍以此為準，唔估考點。2026-12-21 再核實：7 大範疇權重不變（AD DS 20–25%、Hybrid 10–15%、VMs 10–15%、Networking 10–15%、Storage 15–20%、Secure 10–15%、Monitor 15–20%）。"},
+{id:"reslib-2",cat:"官方 Microsoft Learn",name:"Microsoft 官方免費 Practice Assessment",url:"https://learn.microsoft.com/en-us/credentials/certifications/practice-assessments-for-microsoft-certifications",mods:"全部",price:"免費",lang:"英文",time:"待推出確認",verified:"2026-12-21",reason:"入口已列出、認證頁講未推出，登入後先確認到唔到：官方認證頁 2026-12-21 仍寫 AZ-802 Practice Assessment 未推出（通常考試 GA 後 8 星期內），但官方 Practice Assessments 清單頁已列 AZ-802 入口（要登入 AI Skills Navigator）；未實測入到測驗，唔好當已經做到。"},
+{id:"learn-path-adds",cat:"官方 Microsoft Learn 路徑",name:"Deploy and manage Active Directory Domain Services",url:"https://learn.microsoft.com/en-us/training/paths/deploy-manage-active-directory-domain-services",mods:"Mod 02 AD DS、Mod 03 GPO、Mod 04 站台信任複寫",price:"免費",lang:"英文",time:"8 個模組，按模組逐個做",verified:"2026-12-21",reason:"官方頁面明示 helps you prepare for Exam AZ-802。覆蓋最大佔分 AD DS 20–25%，取代逐模塊 Learn 項全部指向 Study Guide 嘅重複連結。"},
+{id:"learn-path-hybrid",cat:"官方 Microsoft Learn 路徑",name:"Manage Windows Servers and workloads in a hybrid environment",url:"https://learn.microsoft.com/en-us/training/paths/manage-windows-servers-workloads-hybrid-environment",mods:"Mod 01 部署/WAC/Arc/JEA",price:"免費",lang:"英文",time:"按模組逐個做（未核實總時數）",verified:"2026-12-21",reason:"官方頁面明示 helps you prepare for Exam AZ-802。WAC、PowerShell remoting、JEA、Azure Arc 直達。"},
+{id:"learn-path-vm",cat:"官方 Microsoft Learn 路徑",name:"Manage virtual machines",url:"https://learn.microsoft.com/en-us/training/paths/manage-virtual-machines",mods:"Mod 07 Hyper-V（兼 Mod 08 高可用概念）",price:"免費",lang:"英文",time:"按模組逐個做（未核實總時數）",verified:"2026-12-21",reason:"官方頁面明示 helps you prepare for Exam AZ-802。Hyper-V、巢狀虛擬化、Azure VM。"},
+{id:"learn-path-networking",cat:"官方 Microsoft Learn 路徑",name:"Implement and manage an on-premises and hybrid networking infrastructure",url:"https://learn.microsoft.com/en-us/training/paths/implement-manage-premises-hybrid-networking-infrastructure",mods:"Mod 05 DNS/DHCP",price:"免費",lang:"英文",time:"按模組逐個做（未核實總時數）",verified:"2026-12-21",reason:"官方頁面明示 helps you prepare for Exam AZ-802。DNS 區域、轉發、DNSSEC、DHCP failover、IPAM。"},
+{id:"learn-path-storage",cat:"官方 Microsoft Learn 路徑",name:"Manage storage and file services",url:"https://learn.microsoft.com/training/paths/manage-storage-file-services/",mods:"Mod 06 儲存",price:"免費",lang:"英文",time:"6 個模組，按模組逐個做",verified:"2026-12-21",reason:"官方頁面明示 helps you prepare for Exam AZ-802。Azure File Sync、DFS、FSRM、S2D、Storage Replica、iSCSI，佔分 15–20%。"},
+{id:"learn-path-secure",cat:"官方 Microsoft Learn 路徑",name:"Secure Windows Server infrastructure",url:"https://learn.microsoft.com/en-us/training/paths/secure-windows-server-infrastructure",mods:"Mod 09 安全加固",price:"免費",lang:"英文",time:"按模組逐個做（未核實總時數）",verified:"2026-12-21",reason:"官方頁面明示 helps you prepare for Exam AZ-802。LAPS、安全基準、Defender、gMSA/dMSA、Protected Users。"},
+{id:"learn-path-monitor",cat:"官方 Microsoft Learn 路徑",name:"Monitor and troubleshoot Windows Server environments",url:"https://learn.microsoft.com/en-us/training/paths/monitor-troubleshoot-windows-server-environments",mods:"Mod 10 監控排錯",price:"免費",lang:"英文",time:"9 個模組，按模組逐個做",verified:"2026-12-21",reason:"官方頁面明示 helps you prepare for Exam AZ-802。Performance Monitor、Azure Monitor、VM Insights、AD 排錯，佔分 15–20%。"},
+{id:"lab-ms-identity-gpo",cat:"官方免費 Lab 指示（MicrosoftLearning）",name:"Lab: Implementing identity services and Group Policy",url:"https://microsoftlearning.github.io/AZ-800-Administering-Windows-Server-Hybrid-Core-Infrastructure/Instructions/Labs/LAB_01_Implementing_identity_services_and_Group_Policy.html",mods:"Mod 02 AD DS、Mod 03 GPO",price:"免費",lang:"英文",time:"約 45 分鐘",verified:"2026-12-21",reason:"MicrosoftLearning 官方 AZ-800 課程 Lab，內容對應 AZ-802 考點。身份服務同 Group Policy 實操。 ⚠️ 要自己嘅 VM 先做到，唔係撳入去就有沙盒；唔好執行不明腳本，先睇清先做。"},
+{id:"lab-ms-managing-server",cat:"官方免費 Lab 指示（MicrosoftLearning）",name:"Lab: Managing Windows Server",url:"https://microsoftlearning.github.io/AZ-800-Administering-Windows-Server-Hybrid-Core-Infrastructure/Instructions/Labs/LAB_03_Managing_Windows_Server.html",mods:"Mod 01 部署/WAC/Arc/JEA",price:"免費",lang:"英文",time:"約 45 分鐘",verified:"2026-12-21",reason:"MicrosoftLearning 官方 AZ-800 課程 Lab，內容對應 AZ-802 考點。Windows Server 日常管理實操。 ⚠️ 要自己嘅 VM 先做到，唔係撳入去就有沙盒；唔好執行不明腳本，先睇清先做。"},
+{id:"lab-ms-wac-hybrid",cat:"官方免費 Lab 指示（MicrosoftLearning）",name:"Lab: Using Windows Admin Center in hybrid scenarios",url:"https://microsoftlearning.github.io/AZ-800-Administering-Windows-Server-Hybrid-Core-Infrastructure/Instructions/Labs/LAB_04_Using_Windows_Admin_Center_in_hybrid_scenarios.html",mods:"Mod 01 部署/WAC/Arc/JEA",price:"免費",lang:"英文",time:"約 90 分鐘，要 Azure 訂閱",verified:"2026-12-21",reason:"MicrosoftLearning 官方 AZ-800 課程 Lab，內容對應 AZ-802 考點。WAC 混合場景實操。 ⚠️ 要 Azure 訂閱（同自己嘅 VM）先做到，唔係撳入去就有沙盒；唔好執行不明腳本，先睇清先做，做完記得清理 Azure 資源免繼續收費。"},
+{id:"lab-ms-virtualization",cat:"官方免費 Lab 指示（MicrosoftLearning）",name:"Lab: Implementing and configuring virtualization in Windows Server",url:"https://microsoftlearning.github.io/AZ-800-Administering-Windows-Server-Hybrid-Core-Infrastructure/Instructions/Labs/LAB_05_Implementing_and_configuring_virtualization_in_Windows_Server.html",mods:"Mod 07 Hyper-V",price:"免費",lang:"英文",time:"約 60 分鐘",verified:"2026-12-21",reason:"MicrosoftLearning 官方 AZ-800 課程 Lab，內容對應 AZ-802 考點。Hyper-V 虛擬化實操。 ⚠️ 要自己嘅 VM 先做到，唔係撳入去就有沙盒；唔好執行不明腳本，先睇清先做。"},
+{id:"lab-ms-hybrid-networking",cat:"官方免費 Lab 指示（MicrosoftLearning）",name:"Lab: Implementing hybrid networking infrastructure",url:"https://microsoftlearning.github.io/AZ-800-Administering-Windows-Server-Hybrid-Core-Infrastructure/Instructions/Labs/LAB_08_Implementing_hybrid_networking_infrastructure.html",mods:"Mod 05 DNS/DHCP",price:"免費",lang:"英文",time:"約 60 分鐘，要 Azure 訂閱",verified:"2026-12-21",reason:"MicrosoftLearning 官方 AZ-800 課程 Lab，內容對應 AZ-802 考點。混合網絡基礎設施實操。 ⚠️ 要 Azure 訂閱（同自己嘅 VM）先做到，唔係撳入去就有沙盒；唔好執行不明腳本，先睇清先做，做完記得清理 Azure 資源免繼續收費。"},
+{id:"lab-ms-storage",cat:"官方免費 Lab 指示（MicrosoftLearning）",name:"Lab: Implementing storage solutions in Windows Server",url:"https://microsoftlearning.github.io/AZ-800-Administering-Windows-Server-Hybrid-Core-Infrastructure/Instructions/Labs/LAB_09_Implementing_storage_solutions_in_Windows_Server.html",mods:"Mod 06 儲存",price:"免費",lang:"英文",time:"約 90 分鐘",verified:"2026-12-21",reason:"MicrosoftLearning 官方 AZ-800 課程 Lab，內容對應 AZ-802 考點。儲存方案實操。 ⚠️ 要自己嘅 VM 先做到，唔係撳入去就有沙盒；唔好執行不明腳本，先睇清先做。"},
+{id:"lab-ms-security",cat:"官方免費 Lab 指示（MicrosoftLearning）",name:"Lab: Configuring security in Windows Server",url:"https://microsoftlearning.github.io/AZ-801-Configuring-Windows-Server-Hybrid-Advanced-Services/Instructions/Labs/LAB_01_Configuring_security_in_Windows_Server.html",mods:"Mod 09 安全加固",price:"免費",lang:"英文",time:"約 40 分鐘",verified:"2026-12-21",reason:"MicrosoftLearning 官方 AZ-801 課程 Lab，內容對應 AZ-802 考點。Credential Guard、LAPS 等安全設定實操。 ⚠️ 要自己嘅 VM 先做到，唔係撳入去就有沙盒；唔好執行不明腳本，先睇清先做。"},
+{id:"lab-ms-failover-cluster",cat:"官方免費 Lab 指示（MicrosoftLearning）",name:"Lab: Implementing failover clustering",url:"https://microsoftlearning.github.io/AZ-801-Configuring-Windows-Server-Hybrid-Advanced-Services/Instructions/Labs/LAB_AK_03_Implementing_failover_clustering.html",mods:"Mod 08 高可用/叢集",price:"免費",lang:"英文",time:"約 60 分鐘",verified:"2026-12-21",reason:"MicrosoftLearning 官方 AZ-801 課程 Lab，內容對應 AZ-802 考點。Failover clustering 實操。 ⚠️ 要自己嘅 VM 先做到，唔係撳入去就有沙盒；唔好執行不明腳本，先睇清先做。"},
+{id:"lab-ms-azure-recovery",cat:"官方免費 Lab 指示（MicrosoftLearning）",name:"Lab: Implementing Azure-based recovery services",url:"https://microsoftlearning.github.io/AZ-801-Configuring-Windows-Server-Hybrid-Advanced-Services/Instructions/Labs/LAB_05_Implementing_Azure-based_recovery_services.html",mods:"Mod 10 監控排錯",price:"免費",lang:"英文",time:"約 60 分鐘，要 Azure 訂閱",verified:"2026-12-21",reason:"MicrosoftLearning 官方 AZ-801 課程 Lab，內容對應 AZ-802 考點。Azure 復原服務實操。 ⚠️ 要 Azure 訂閱（同自己嘅 VM）先做到，唔係撳入去就有沙盒；唔好執行不明腳本，先睇清先做，做完記得清理 Azure 資源免繼續收費。"},
+{id:"reslib-3",cat:"已購 Udemy 課程",name:"Administering Windows Server Hybrid Core Infrastructure",url:"https://www.udemy.com/course/az-800-course-administering-windows-server-hybrid-core-inf/",mods:"Mod 01–10 對應章節見各模塊 Tab 2",price:"已購",lang:"英文",time:"按章節分段",verified:"2026-12-21",reason:"主線影片課程，概念 1.25x、實機 1.0x 跟打。2026-12-21 掃描未見值得新增嘅更新，保留現有連結。"},
+{id:"reslib-4",cat:"YouTube 名師",name:"John Savill's Technical Training（搜尋關鍵字）",kw:"John Savill AZ-800 Windows Server hybrid",mods:"Mod 01–10",price:"免費",lang:"英文",time:"每片 10–30 分鐘",verified:"2026-12-21",reason:"概念講解清晰，卡關時按模塊關鍵字搜尋。2026-12-21 掃描未見值得新增嘅新片，保留搜尋關鍵字，唔估造影片連結。"},
+{id:"reslib-5",cat:"YouTube 名師",name:"Cyber Simon（搜尋關鍵字）",kw:"Cyber Simon Windows Server Active Directory",mods:"Mod 02–05 為主",price:"免費",lang:"英文",time:"每片 10–20 分鐘",verified:"2026-12-21",reason:"AD/GPO 實操向，適合 Lab 跟打前預習。2026-12-21 掃描未見值得新增嘅新片，保留搜尋關鍵字，唔估造影片連結。"},
+{id:"reslib-6",cat:"官方 Microsoft Learn",name:"Microsoft Learn 路徑模組練習（唔保證有沙盒）",url:"https://learn.microsoft.com/en-us/credentials/certifications/resources/study-guides/az-802",mods:"Mod 01–10（經上面 7 條官方路徑入）",price:"免費",lang:"英文",time:"按模組逐個做",verified:"2026-12-21",reason:"每條路徑嘅模組練習形式唔同，部分要 Azure 訂閱或自己嘅 VM，唔好假設撳入去就有瀏覽器沙盒；入路徑睇該模組說明先決定做唔做。"},
+{id:"reslib-7",cat:"PowerShell 官方文件",name:"PowerShell 指令官方文件（經 Microsoft Learn 搜尋）",kw:"site:learn.microsoft.com PowerShell Get-ADUser",mods:"Mod 01–10",price:"免費",lang:"英文",time:"查閱式",verified:"2026-12-21",reason:"cmdlet 參數以官方文件為準，配合練習場速查表。"},
+{id:"reslib-8",cat:"社群高質筆記",name:"社群筆記收錄原則（待核實先加入）",kw:"AZ-802 study notes Windows Server hybrid",mods:"全部",price:"免費",lang:"英文/中文",time:"查閱式",verified:"2026-12-21",reason:"只收官方或可信免費資源；嚴禁考試題庫洩漏、盜版課程同未授權內容，新資源核實後先加入同一結構。"}];
+/* 每模塊對應嘅官方 AZ-802 學習路徑（2026-12-21 核實，取代逐模塊全部指向 Study Guide） */
+var LEARN_PATH_BY_MOD=[
+["Manage Windows Servers and workloads in a hybrid environment","https://learn.microsoft.com/en-us/training/paths/manage-windows-servers-workloads-hybrid-environment"],
+["Deploy and manage Active Directory Domain Services","https://learn.microsoft.com/en-us/training/paths/deploy-manage-active-directory-domain-services"],
+["Deploy and manage Active Directory Domain Services","https://learn.microsoft.com/en-us/training/paths/deploy-manage-active-directory-domain-services"],
+["Deploy and manage Active Directory Domain Services","https://learn.microsoft.com/en-us/training/paths/deploy-manage-active-directory-domain-services"],
+["Implement and manage an on-premises and hybrid networking infrastructure","https://learn.microsoft.com/en-us/training/paths/implement-manage-premises-hybrid-networking-infrastructure"],
+["Manage storage and file services","https://learn.microsoft.com/training/paths/manage-storage-file-services/"],
+["Manage virtual machines","https://learn.microsoft.com/en-us/training/paths/manage-virtual-machines"],
+["Manage virtual machines","https://learn.microsoft.com/en-us/training/paths/manage-virtual-machines"],
+["Secure Windows Server infrastructure","https://learn.microsoft.com/en-us/training/paths/secure-windows-server-infrastructure"],
+["Monitor and troubleshoot Windows Server environments","https://learn.microsoft.com/en-us/training/paths/monitor-troubleshoot-windows-server-environments"]];
 var resFilter="全部",resSearch="";
 function viewA3(){
   var cats=["全部"].concat(RESLIB.map(function(r){return r.cat}).filter(function(v,i,a){return a.indexOf(v)===i}));
   var list=RESLIB.filter(function(r){
     return (resFilter==="全部"||r.cat===resFilter)&&
-      (r.name+r.cat+r.mods+r.reason).toLowerCase().indexOf(resSearch.toLowerCase())>=0;
+      (r.name+r.cat+r.mods+r.reason+r.price+r.lang+r.time+r.verified).toLowerCase().indexOf(resSearch.toLowerCase())>=0;
   });
   var h='<section class="card"><h2>🌐 溫習資源庫（可持續擴充）</h2>'
-    +'<p class="lead">只收官方或可信免費資源；嚴禁考試題庫洩漏（exam dumps）、盜版課程同未授權內容。付費資源只標示可選，唔引導購買；已購課程標明已購。</p>'
+    +'<p class="lead">只收官方或可信免費資源；嚴禁考試題庫洩漏（exam dumps）、盜版課程同未授權內容。付費資源只標示可選，唔引導購買；已購課程標明已購。2026-12-21 新增 7 條 Microsoft Learn 官方 AZ-802 學習路徑同 9 個 MicrosoftLearning 官方免費 Lab 指示頁；Lab 要自己嘅 VM／部分要 Azure 訂閱先做到，唔係撳入去就有沙盒，唔好執行不明腳本，先睇清先做。</p>'
     +'<label class="flabel" for="resCat">按分類篩選</label><select id="resCat" onchange="resFilter=this.value;render()">'
     +cats.map(function(c){return '<option'+(resFilter===c?" selected":"")+'>'+esc(c)+'</option>'}).join("")+'</select>'
     +'<label class="flabel" for="resQ">搜尋資源（名稱/模塊/關鍵字）</label>'
@@ -1408,13 +1436,13 @@ function tabVideo(m,i){
   m.yt.forEach(function(k){
     h+='<div class="cmdrow"><pre><code>'+esc(k)+'</code></pre><button class="btn small" onclick="copyText(this.previousElementSibling.textContent,this)">複製關鍵字</button></div>';
   });
-  h+='<p>🧪 Microsoft Learn 免費 Interactive Sandbox：<strong>'+esc(m.sandbox)+'</strong>（喺 Learn 課程頁啟動，唔使自己裝機）</p>'
+  h+='<p>🧪 Microsoft Learn 官方 AZ-802 學習路徑：<a href="'+LEARN_PATH_BY_MOD[i][1]+'" target="_blank" rel="noopener"><strong>'+esc(LEARN_PATH_BY_MOD[i][0])+'</strong> ↗</a>（'+esc(m.sandbox)+'；路徑內練習形式按模組而定，部分要 Azure 訂閱或自己 VM，唔保證有瀏覽器沙盒）</p>'
     +'<label class="checkline"><input type="checkbox" '+(S.watched[m.id]?"checked":"")+' onchange="S.watched[\''+m.id+'\']=this.checked;touchActivity();toast(this.checked?\'✅ 已標記睇完，去 Lab 跟打一次鞏固。\':\'已取消標記。\')"> 已看完本模塊影片</label>';
   return h;
 }
 function tabLab(m,i){
   var h='<h3>🧪 微顆粒級零跳步 Lab</h3>'+(typeof labZeroHTML==="function"?labZeroHTML(m):"")
-    +'<div class="callout blue"><strong>Intel MacBook 輕量化：</strong>優先用 Microsoft Learn 免費沙盒，唔使喺 Mac 本機開大型 VM；要用本地 Lab 就還原 <code>DC01 / SVR01</code> 乾淨快照先開始，做完再還原。Azure 免費額度同支出警報教學見「作戰包與成本守門」。</div>'
+    +'<div class="callout blue"><strong>Intel MacBook 輕量化：</strong>先睇 Microsoft Learn 官方路徑模組練習（部分要 Azure 訂閱或自己 VM，唔保證有沙盒）；要用本地 Lab 就還原 <code>DC01 / SVR01</code> 乾淨快照先開始，做完再還原。Azure 免費額度同支出警報教學見「作戰包與成本守門」。</div>'
     +'<h3>GUI 點擊路徑（零跳步）</h3><ol>';
   m.gui.forEach(function(g){h+='<li>'+esc(g)+'</li>'});
   h+='</ol><h3>逐行 PowerShell（附一鍵 Copy）</h3>';
@@ -1986,7 +2014,7 @@ function viewCoverage(){
   var total=0,doneN=0;
   MODULES.forEach(function(m){m.concepts.forEach(function(c){total++;if(S.coverage[m.id+"|"+c[0]])doneN++})});
   var h='<section class="card"><h2>🗺️ 考綱覆蓋地圖</h2>'
-    +'<p class="lead">逐項對照官方考綱勾選覆蓋。佔分比重用官方公佈嘅領域範圍，逐項內容以 <a href="https://learn.microsoft.com/en-us/credentials/certifications/resources/study-guides/az-802" target="_blank" rel="noopener">Microsoft 官方 AZ-802 Study Guide</a> 現行版本為準，呢度唔估未公佈數字。</p>'
+    +'<p class="lead">逐項對照官方考綱勾選覆蓋。佔分比重用官方公佈嘅領域範圍（2026-12-21 再核實，7 大範疇權重不變：AD DS 20–25%、Hybrid 10–15%、VMs 10–15%、Networking 10–15%、Storage 15–20%、Secure 10–15%、Monitor 15–20%），逐項內容以 <a href="https://learn.microsoft.com/en-us/credentials/certifications/resources/study-guides/az-802" target="_blank" rel="noopener">Microsoft 官方 AZ-802 Study Guide</a> 現行版本為準，呢度唔估未公佈數字。</p>'
     +'<p><strong>已覆蓋 '+doneN+' / '+total+' 項（'+Math.round(doneN/total*100)+'%）</strong></p>';
   MODULES.forEach(function(m,i){
     h+='<h3>'+m.code+' '+esc(m.title)+' <span class="tag">'+esc(m.weight)+'</span></h3>';
@@ -3150,7 +3178,7 @@ return h;
 function viewOfficial(){
 var list=S.officialScores||[],r=readiness(),last=list[list.length-1];
 var h='<section class="card"><h2>📏 官方練習測驗成績校準</h2>'
-+'<p class="lead">手動輸入 Microsoft Practice Assessment 分數同日期，同平台就緒度對照。平台唔會自動抓取官方成績，唔扮同步。</p>'+officialCalibReminderHTML()
++'<p class="lead">手動輸入 Microsoft Practice Assessment 分數同日期，同平台就緒度對照。平台唔會自動抓取官方成績，唔扮同步。狀態（2026-12-21 核實）：入口已列出、認證頁講未推出（通常考試 GA 後 8 星期內），要登入 AI Skills Navigator 後先確認到唔到，未實測入到測驗。</p>'+officialCalibReminderHTML()
 +'<p><a class="btn primary" href="https://learn.microsoft.com/en-us/credentials/certifications/practice-assessments-for-microsoft-certifications" target="_blank" rel="noopener">去官方免費 Practice Assessment</a></p>'
 +'<label class="flabel" for="offScore">官方練習分數（%）</label><input type="text" id="offScore" inputmode="numeric" placeholder="例：68">'
 +'<label class="flabel" for="offDate">日期</label><input type="text" id="offDate" value="'+todayStr()+'" placeholder="YYYY-MM-DD">'
@@ -3347,6 +3375,7 @@ r.readAsText(file);
 
 /* --- 10 更新通知中心 --- */
 var CHANGELOG=[
+{v:"v19 資源掃描更新（2026-12-21）",date:"2026-12-21",items:["新增 7 條 Microsoft Learn 官方 AZ-802 學習路徑（AD DS／Hybrid／VM／Networking／Storage／Secure／Monitor），逐模塊 Learn 連結改為對應路徑直達，唔再全部指向 Study Guide","新增 9 個 MicrosoftLearning 官方免費 Lab 指示頁（AZ-800/AZ-801 課程 Lab 對應 AZ-802 考點）；誠實標示要自己 VM／部分要 Azure 訂閱，唔係撳入去就有沙盒，唔好執行不明腳本","Study Guide 考綱 2026-12-21 再核實 7 大範疇權重不變；Practice Assessment 入口已列出但認證頁講未推出，登入後先確認到唔到；已購 Udemy／John Savill／Cyber Simon 今次未見值得新增嘅新片或更新，保留搜尋關鍵字"]},
 {v:"v18 下一批改善八項",date:"2026-12-20",items:["今日任務自動三節排程：按進度/錯題/倒數排重溫補底、新課堂主攻、練習模擬收尾，預設每日 150 分鐘（2.5 小時）","專注模式：全屏當前一步＋番茄鐘，課堂同首頁一撳入","弱點自動補底：最弱 3 模塊白話講解＋口訣＋變體題驗證","行業 Case 難度階梯：引導→標準→計時→考試，建議級別自動標示","全程語音答題：廣東話講解＋英文題幹雙聲，撳 A–D 大掣作答即時講解","進度一眼睇：模塊掌握度、模擬走勢、目標差距逐項證據，數據不足誠實標示唔俾假信心","離線溫習包誠實表：邊啲離線可用、邊啲要網逐項列明","考前 14/7/3/1 日自動作戰模式：排程權重、作戰室必做清單隨階段收緊"]},
 {v:"v17 簡化版面＋設定頁",date:"2026-12-20",items:["全部設定集中「⚙️ 設定」頁：考試日/每日分鐘/提醒、顯示名稱、主題字體高對比減少動畫、雙聲音語速音調、起始頁底部入口首頁卡片、任務強度影片倍速題庫批次、AI Key 最多 5 槽/本地 Agent、雲端 Client ID、備份匯出匯入、PWA/離線、更新提示、無障礙；分組收起、搜尋設定、一般/進階、回復預設確認；其他頁設定入口跳去對應分組，唔重複兩套","首頁瘦身：首屏只留今日溫乜大卡＋繼續上堂大掣，其餘入展開更多","導航精簡主入口五個：今日/課堂/練習/筆記/設定，其他入更多分組；一般模式只見課堂練習筆記為主，進階先見分析/虛擬 Lab/同步","課堂預設今堂九步逐個出現：重溫/重點/概念/影片/行業 Case/引導答題/Lab/小測題庫/總結","頂欄縮矮加搜尋直達功能考點筆記 Case；新手引導只教 3 步，提示合併去重"]},
 {v:"v16 每課3行業Case＋筆記十項改善",date:"2026-12-20",items:["每課至少 3 個不同行業原創 Case Reference（10 課共 30 個，行業唔重複）：背景／規模／問題／限制／逐步處理／考點／陷阱／官方連結，引導逐步睇、轉練習題、加筆記，Case Reference 庫行業＋模塊篩選，模塊頁直接顯示該課 3 個","浮動快速記大掣任何頁一撳即記自動連出處；手寫多頁／螢光筆／方格線條點點紙／相片上寫字標註","相片本機 OCR 認英文術語（相片唔上傳，首次下載引擎，中文手寫模糊會唔準要核對）；廣東話語音轉文字","整理重點：有 AI Key 先預覽確認先傳送摘要抽重點，無 Key 本機規則整理唔扮 AI；生成翻卡同練習","筆記 1/3/7/14 日間隔重溫記得唔記得；全文搜尋連標籤行業 Case 出處，顏色分類／收藏／置頂","匯出小冊（開啟列印存 PDF）／逐課／Anki TSV／備份連多頁圖片剔 Key；同步衝突逐則揀版本；考前最弱 20 條精華包"]},
@@ -3550,6 +3579,7 @@ function b3(key,def){
  return S[key];
 }
 var VERIFIED_DATE="2026-12-19";
+var STUDY_GUIDE_VERIFIED="2026-12-21"; /* Study Guide 考綱權重再核實日期（權重不變） */
 
 /* --- 1 考綱逐點覆蓋審計（Microsoft AZ-802 官方 Study Guide） --- */
 /* [官方技能領域, 官方考點(EN), 中文說明, 對應模塊 index, 題庫關鍵字] */
@@ -3606,7 +3636,7 @@ function viewAudit(){
  var rows=auditRows(),gaps=rows.filter(function(r){return r.gap>0});
  var shown=auditFilter==="gap"?gaps:rows;
  var h='<section class="card"><h2>🔍 1 考綱逐點覆蓋審計（AZ-802 官方考點）</h2>'
- +'<p class="lead">考點清單按 <a href="'+LEARN_URL+'" target="_blank" rel="noopener">Microsoft Learn 官方 AZ-802 Study Guide</a>（核實日期：'+VERIFIED_DATE+'）嘅 Windows Server 技能領域整理，對應平台 10 模塊。每點目標至少 <strong>2 題</strong>覆蓋，題量按模塊題庫關鍵字自動點算，缺口會標出俾你優先補。</p>'
+ +'<p class="lead">考點清單按 <a href="'+LEARN_URL+'" target="_blank" rel="noopener">Microsoft Learn 官方 AZ-802 Study Guide</a>（核實日期：'+STUDY_GUIDE_VERIFIED+'）嘅 Windows Server 技能領域整理，對應平台 10 模塊。每點目標至少 <strong>2 題</strong>覆蓋，題量按模塊題庫關鍵字自動點算，缺口會標出俾你優先補。</p>'
  +'<div class="callout '+(gaps.length?"":"green")+'"><strong>審計結果：'+rows.length+' 個官方考點，'+(rows.length-gaps.length)+' 個達標（≥2 題），'+gaps.length+' 個有缺口。</strong>'
  +(gaps.length?'<br>缺口考點優先去對應模塊題庫練習；平台資源掃描（星期一、四）核實官方考綱更新後會同步呢度。':'<br>🎉 全部考點題量達標，維持錯題清零同模擬考節奏。')+'</div>'
  +'<p><button class="btn small" aria-pressed="'+(auditFilter==="all")+'" onclick="auditFilter=\'all\';render()">全部考點</button> '
@@ -3629,7 +3659,7 @@ function viewAudit(){
 function auditSummaryHTML(){
  var rows=auditRows(),gaps=rows.filter(function(r){return r.gap>0});
  return '<div class="callout '+(gaps.length?"":"green")+'"><h3 style="margin-top:0">🔍 考綱逐點審計摘要</h3>'
- +'<p>官方 AZ-802 考點 '+rows.length+' 個，'+(rows.length-gaps.length)+' 個題量達標（≥2 題），'+gaps.length+' 個有缺口。核實日期：'+VERIFIED_DATE+'，以 <a href="'+LEARN_URL+'" target="_blank" rel="noopener">Microsoft Learn 官方 Study Guide</a> 為準。</p>'
+ +'<p>官方 AZ-802 考點 '+rows.length+' 個，'+(rows.length-gaps.length)+' 個題量達標（≥2 題），'+gaps.length+' 個有缺口。核實日期：'+STUDY_GUIDE_VERIFIED+'，以 <a href="'+LEARN_URL+'" target="_blank" rel="noopener">Microsoft Learn 官方 Study Guide</a> 為準。</p>'
  +'<p><button class="btn small primary" onclick="go(\'audit\')">睇逐點審計同缺口</button></p></div>';
 }
 /* --- 2 Case Study 專項訓練場 --- */
@@ -4127,7 +4157,7 @@ function videoRows(){
       var who=kw.indexOf("Cyber Simon")>=0?"Cyber Simon":kw.indexOf("John Savill")>=0?"John Savill":"YouTube 名師";
       rows.push({mi:mi,m:m,kind:"opt",source:who,title:kw,url:ytSearchURL(kw),linkType:"YouTube 精準搜尋連結（非直接影片，揀最新/官方頻道嗰條）",speed:"1.25x–1.5x，卡關先睇",mins:20,points:m.concepts[yi%m.concepts.length][0],key:m.id+"-yt"+yi});
     });
-    rows.push({mi:mi,m:m,kind:"opt",source:"Microsoft Learn",title:m.sandbox,url:LEARN_URL,linkType:"官方 Study Guide 連結（入去搵對應學習路徑/實驗）",speed:"邊做邊睇，唔使倍速",mins:30,points:m.concepts.map(function(c){return c[0]}).join("、"),key:m.id+"-learn"});
+    rows.push({mi:mi,m:m,kind:"opt",source:"Microsoft Learn",title:m.sandbox,url:LEARN_PATH_BY_MOD[mi][1],linkType:"官方 AZ-802 學習路徑直達連結（"+LEARN_PATH_BY_MOD[mi][0]+"；helps you prepare for Exam AZ-802）",speed:"邊做邊睇，唔使倍速",mins:30,points:m.concepts.map(function(c){return c[0]}).join("、"),key:m.id+"-learn"});
   });
   return rows;
 }
@@ -4150,7 +4180,7 @@ function viewVideos(){
   +'<p><button class="btn small" aria-pressed="'+(videoFilter==="all")+'" onclick="videoFilter=\'all\';render()">全部</button> '
   +'<button class="btn small" aria-pressed="'+(videoFilter==="must")+'" onclick="videoFilter=\'must\';render()">只睇必看</button> '
   +'<button class="btn small" aria-pressed="'+(videoFilter==="opt")+'" onclick="videoFilter=\'opt\';render()">只睇選看</button></p>'
-  +'<p><small>連結誠實標示：Udemy 係課程連結（入去按章節名揀）；YouTube 係精準搜尋連結，唔係直接影片連結（唔估造假影片 ID，入去揀名師官方頻道最新嗰條）；Microsoft Learn 係官方 Study Guide 連結。核實日期：'+VERIFIED_DATE+'。</small></p>';
+  +'<p><small>連結誠實標示：Udemy 係課程連結（入去按章節名揀）；YouTube 係精準搜尋連結，唔係直接影片連結（唔估造假影片 ID，入去揀名師官方頻道最新嗰條）；Microsoft Learn 係每模塊對應嘅官方 AZ-802 學習路徑直達連結。核實日期：2026-12-21。</small></p>';
   MODULES.forEach(function(m,mi){
     var rows=vp.rows.filter(function(r){return r.mi===mi&&(videoFilter==="all"||r.kind===videoFilter)});
     if(!rows.length)return;
@@ -4892,7 +4922,7 @@ function cloudSettingsHTML(){
 
 
 /* ============ 第四批十項（按優先次序，2026-12-19）============ */
-var APP_VERSION="v18",APP_VERSION_LABEL="v18 三節排程＋專注＋弱點補底＋Case階梯＋全程語音（2026-12-20）";
+var APP_VERSION="v19",APP_VERSION_LABEL="v19 資源掃描更新：官方路徑＋官方 Lab（2026-12-21）";
 function b4(){
   var st=b3("batch4",{});
   var def={variant:{},voice:{idx:0,sessions:0,attempts:0,correct:0,rate:0.95},
@@ -6850,16 +6880,16 @@ var resF={q:"",mod:"all",type:"all",diff:"all"};
 function resourceList(){
  var list=[];
  RESLIB.forEach(function(r,i){
-  list.push({id:"reslib-"+i,title:r.name,type:r.cat.indexOf("YouTube")>=0||r.cat.indexOf("Udemy")>=0?"影片":r.cat.indexOf("Lab")>=0?"Lab":"文章",
-   source:r.cat,lang:r.lang,price:r.price,time:r.time,diff:"零基礎入門",mod:-1,point:r.mods,url:r.url||"",kw:r.kw||"",must:r.price==="已購"||r.cat.indexOf("官方")>=0,reason:r.reason});
+  list.push({id:r.id||("reslib-"+i),title:r.name,type:r.cat.indexOf("YouTube")>=0||r.cat.indexOf("Udemy")>=0?"影片":r.cat.indexOf("Lab")>=0?"Lab":r.cat.indexOf("路徑")>=0?"官方文件":"文章",
+   source:r.cat,lang:r.lang,price:r.price,time:r.time,verified:r.verified,diff:"零基礎入門",mod:-1,point:r.mods,url:r.url||"",kw:r.kw||"",must:r.price==="已購"||r.cat.indexOf("官方")>=0,reason:r.reason});
  });
  MODULES.forEach(function(m,mi){
   list.push({id:"udemy-"+mi,title:"Udemy 已購章節："+m.udemy,type:"影片",source:"Udemy（已購）",lang:"英文",price:"已購",time:"按章節分段",diff:"零基礎入門",mod:mi,point:m.concepts[0][0],url:"https://www.udemy.com/course/az-800-course-administering-windows-server-hybrid-core-inf/",kw:"",must:true,reason:"必看主線。概念 1.25x，PowerShell 實機 1.0x 跟打。"});
   m.yt.forEach(function(k,ki){
    list.push({id:"yt-"+mi+"-"+ki,title:"YouTube 精準搜尋："+k,type:"影片",source:ki===0?"John Savill / 名師搜尋":"YouTube 搜尋連結",lang:"英文",price:"免費",time:"10-30 分鐘",diff:ki===0?"零基礎入門":"進階",mod:mi,point:m.concepts[ki%m.concepts.length][0],url:"",kw:k,must:false,reason:"選看卡關補強。核實唔到直接影片 ID，用搜尋連結唔估造假。"});
   });
-  list.push({id:"learn-"+mi,title:"Microsoft Learn 模組/實驗："+m.sandbox,type:"Lab",source:"Microsoft Learn 官方",lang:"英文",price:"免費",time:"20-45 分鐘",diff:"零基礎入門",mod:mi,point:m.concepts[1%m.concepts.length][0],url:"https://learn.microsoft.com/en-us/credentials/certifications/resources/study-guides/az-802",kw:"",must:true,reason:"官方 Lab/沙盒，唔使自己裝機。"});
-  list.push({id:"doc-"+mi,title:"官方文件對照："+m.code+" "+m.title.split("、")[0],type:"官方文件",source:"Microsoft Learn 官方",lang:"英文",price:"免費",time:"查閱式",diff:"進階",mod:mi,point:m.concepts[2%m.concepts.length][0],url:"https://learn.microsoft.com/en-us/credentials/certifications/resources/study-guides/az-802",kw:"",must:false,reason:"考綱同文件以官方為準，溫習後對照。"});
+  list.push({id:"learn-"+mi,title:"Microsoft Learn 官方路徑："+LEARN_PATH_BY_MOD[mi][0],type:"官方文件",source:"Microsoft Learn 官方",lang:"英文",price:"免費",time:"按模組逐個做",verified:"2026-12-21",diff:"零基礎入門",mod:mi,point:m.concepts[1%m.concepts.length][0],url:LEARN_PATH_BY_MOD[mi][1],kw:"",must:true,reason:"官方頁面明示 helps you prepare for Exam AZ-802，對應 "+m.code+"。路徑內練習形式按模組而定，部分要 Azure 訂閱或自己 VM，唔保證有瀏覽器沙盒。"});
+  list.push({id:"doc-"+mi,title:"官方文件對照："+m.code+" "+m.title.split("、")[0],type:"官方文件",source:"Microsoft Learn 官方",lang:"英文",price:"免費",time:"查閱式",diff:"進階",mod:mi,point:m.concepts[2%m.concepts.length][0],url:"https://learn.microsoft.com/en-us/credentials/certifications/resources/study-guides/az-802",kw:"",must:false,reason:"考綱同文件以官方為準，溫習後對照。2026-12-21 再核實 7 大範疇權重不變。",verified:"2026-12-21"});
  });
  CASES.forEach(function(c){
   var l=OFFICIAL_LINKS[c.link];
@@ -6873,7 +6903,8 @@ function viewResources(){
  var all=resourceList(),st=resState();
  var weak=localAnalysis().weak[0];
  var h='<section class="card"><h2>🎬📚 資源配套中心（影片＋文章）</h2>'
- +'<p class="lead">共 '+all.length+' 項資源：官方文件、已購 Udemy、YouTube 精準搜尋連結、Microsoft Learn Lab。核實唔到直接連結就用搜尋連結，唔估造假 ID；嚴禁 exam dumps/盜版。</p>'
+ +'<p class="lead">共 '+all.length+' 項資源：官方文件、已購 Udemy、YouTube 精準搜尋連結、Microsoft Learn 官方路徑同 Lab。核實唔到直接連結就用搜尋連結，唔估造假 ID；嚴禁 exam dumps/盜版。2026-12-21 新增 7 條官方 AZ-802 學習路徑同 9 個官方免費 Lab 指示頁。</p>'
+ +'<div class="callout"><strong>🧪 官方 Lab 誠實標示：</strong>MicrosoftLearning Lab 指示頁要自己嘅 VM／部分要 Azure 訂閱先做到，唔係撳入去就有沙盒；唔好執行不明腳本，先睇清先做，做完記得清理 Azure 資源。</div>'
  +(weak?'<div class="callout"><strong>🎯 弱點推介：</strong>你目前弱點係 '+weak.m.code+'，下面已優先推介對應影片文章。<button class="btn small" onclick="resF.mod=\''+weak.i+'\';render()">只睇弱點模塊資源</button></div>':"")
  +'<label class="flabel" for="resQ2">搜尋資源（模塊/考點/關鍵字）</label><input type="text" id="resQ2" value="'+esc(resF.q)+'" placeholder="例：RODC、FSMO、影片" oninput="resF.q=this.value;renderResList()">'
  +'<div class="grid" style="margin-top:10px">'
@@ -6896,7 +6927,7 @@ function resListHTML(){
   if(resF.mod!=="all"&&r.mod!==parseInt(resF.mod,10)&&r.mod!==-1)return false;
   if(resF.type!=="all"&&r.type!==resF.type)return false;
   if(resF.diff!=="all"&&r.diff!==resF.diff)return false;
-  if(q&&(r.title+r.source+r.point+r.reason).toLowerCase().indexOf(q)<0)return false;
+  if(q&&(r.title+r.source+r.point+r.reason+r.type+(r.verified||"")).toLowerCase().indexOf(q)<0)return false;
   return true;
  });
  if(!list.length)return '<div class="callout">搵唔到符合資源，試下清走篩選。</div>';
@@ -6904,7 +6935,7 @@ function resListHTML(){
   return '<div class="mini"><span class="tag blue">'+esc(r.type)+'</span><span class="tag">'+esc(r.price)+'</span><span class="tag">'+(r.must?"必看/必做":"選看")+'</span>'
   +(st.done[r.id]?'<span class="tag green">✓ 已完成</span>':"")
   +'<h4>'+esc(r.title)+'</h4><p>來源：'+esc(r.source)+'<br>語言：'+esc(r.lang)+'｜時間：'+esc(r.time)+'｜難度：'+esc(r.diff)
-  +'<br>對應考點：'+esc(r.point)+(r.mod>=0?"｜"+MODULES[r.mod].code:"")+'</p><p>'+esc(r.reason)+'</p>'
+  +'<br>對應考點：'+esc(r.point)+(r.mod>=0?"｜"+MODULES[r.mod].code:"")+(r.verified?'<br>核實日期：'+esc(r.verified):"")+'</p><p>'+esc(r.reason)+'</p>'
   +(r.url?'<p><a href="'+r.url+'" target="_blank" rel="noopener">開啟資源 ↗</a></p>'
     :'<p><a href="https://www.youtube.com/results?search_query='+encodeURIComponent(r.kw)+'" target="_blank" rel="noopener">YouTube 搜尋連結 ↗</a> <small>（搜尋連結，唔係估造假影片 ID）</small></p>')
   +'<label class="checkline"><input type="checkbox" '+(st.done[r.id]?"checked":"")+' onchange="toggleResource(\''+r.id+'\',this.checked)"> 完成呢項資源</label></div>';

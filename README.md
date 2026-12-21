@@ -1,6 +1,6 @@
 # AZ-802 互動教學平台 · AZ802 Interactive Academy
 
-**版本 v1.4.5** ｜ 繁體中文學習、全英文考試應試 ｜ 單一檔案 WebApp（PWA）
+**版本 v1.4.6** ｜ 繁體中文學習、全英文考試應試 ｜ 單一檔案 WebApp（PWA）
 
 為剛完成 CCNA 網絡基礎、以繁體中文學習但應付全英文 Microsoft AZ-802 考試嘅考生而設嘅 All-in-One 互動學習平台。重疊網絡概念標註「承接 CCNA 已學基礎」，唔重複從零教；重心放喺 AD DS 與混合身份、儲存體與檔案服務、監控排錯／高可用／災難復原。
 
@@ -28,6 +28,7 @@
 - **筆記十項改善**：快速記、多頁手寫／螢光筆、相片 OCR、語音轉文字、AI 整理、間隔重溫、全文搜尋、匯出分享、同步提示、考前最弱筆記包
 - **設定頁集中＋頁面簡化**：全部設定入獨立設定頁、五個主入口（今日／課堂／練習／筆記／設定）、首頁今日大卡、一般／進階模式分清
 - **八項學習改善**：今日自動排三節、專注模式、弱點自動補底、Case 難度階梯、全程語音、進度一眼睇、離線溫習包、考前作戰自動切換
+- **資源掃描更新（2026-12-21）**：7 條 Microsoft Learn 官方學習路徑＋9 個 MicrosoftLearning 官方免費 Lab，逐模塊直達連結
 - **全站無廣告**：無廣告位、無付費去廣告開關
 
 ## 點開／點用
@@ -63,7 +64,7 @@ LICENSE                     授權與商標聲明
 python3 scripts/automate.py
 ```
 
-一鍵完成測試、密鑰／私隱掃描、打包 `dist/az802-interactive-academy-v1.4.5.zip`、計算 SHA-256 並生成 manifest。GitHub Actions 喺每次 push 自動跑同一流水線並上載打包 artifact（唔自動出公開 Release）。
+一鍵完成測試、密鑰／私隱掃描、打包 `dist/az802-interactive-academy-v1.4.6.zip`、計算 SHA-256 並生成 manifest。GitHub Actions 喺每次 push 自動跑同一流水線並上載打包 artifact（唔自動出公開 Release）。
 
 ## 授權
 
