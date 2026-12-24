@@ -1,5 +1,12 @@
 # 更新紀錄 Changelog
 
+## v1.4.7 — 2026-12-24
+
+資源掃描更新版（平台內部版本 v20）。
+
+- 新增 Microsoft Support KB5143078 資源：JEA／受限 Windows PowerShell remoting 端點 nested pipeline 保安強化，免費官方資源，核實日期 2026-12-24
+- 全站無廣告、更新提示內置唔漏 code
+
 ## v1.4.6 — 2026-12-21
 
 資源掃描更新版（平台內部版本 v19）。
